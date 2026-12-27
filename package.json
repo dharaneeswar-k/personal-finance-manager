@@ -1,0 +1,24 @@
+{
+  "name": "money-app",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "lint": "oxlint web/src web/vite.config.ts e2e",
+    "test": "npm test -w web",
+    "compare": "node ui-reference/compare.mjs home http://localhost:5173/__reference/home",
+    "e2e": "playwright test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "26.6.12",
+    "oxlint": "1.99.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0"
+  }
+}

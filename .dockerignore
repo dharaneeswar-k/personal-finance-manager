@@ -1,0 +1,11 @@
+**/node_modules
+**/target
+**/dist
+.git
+.env
+.venv
+bank-sms
+statements
+backups
+e2e
+ui-compare

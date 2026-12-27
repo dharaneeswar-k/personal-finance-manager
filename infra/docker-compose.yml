@@ -1,0 +1,41 @@
+# Local run: http://localhost:8080. Hosting settings come in Phase 11.
+name: money
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: money
+      POSTGRES_USER: money
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run ./start.sh, it makes the .env file}
+    volumes: [db:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, money]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: { context: .., dockerfile: api/Dockerfile }
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/money
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      APP_USERNAME: ${APP_USERNAME:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+      APP_NAME: ${APP_NAME:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: [CMD-SHELL, "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081 && printf \"GET /api/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  ml:
+    build: { context: .., dockerfile: ml/Dockerfile }
+    restart: unless-stopped
+  web:
+    build: { context: .., dockerfile: web/Dockerfile }
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+volumes:
+  db:
