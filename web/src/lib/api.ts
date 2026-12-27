@@ -9,9 +9,16 @@ export class ApiError extends Error {
 
 const cookie = (name: string) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 
-export const api = <T = void>(path: string, method = 'GET', body?: unknown): Promise<T> => call<T>(path, method, body);
+/** Set by lib/offline: hears after every call if the server was reached. */
+export const reach = { tell: (_reached: boolean) => {} };
+/** No answer from the server, so trying again later makes sense. */
+export const notReached = (e: unknown) => e instanceof ApiError && [0, 502, 503, 504].includes(e.status);
+
+export const api = <T = void>(path: string, method = 'GET', body?: unknown): Promise<T> => call<T>(`/api${path}`, method, body);
+/** Spring Security's own addresses for passkeys are not under /api. */
+export const passkeyApi = <T>(path: string, body?: unknown): Promise<T> => call<T>(path, 'POST', body);
 /** A form with a file in it. */
-export const send = <T = void>(path: string, form: FormData): Promise<T> => call<T>(path, 'POST', form);
+export const send = <T = void>(path: string, form: FormData): Promise<T> => call<T>(`/api${path}`, 'POST', form);
 
 async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
@@ -21,10 +28,12 @@ async function call<T>(path: string, method: string, body?: unknown): Promise<T>
   if (token && method !== 'GET') headers['x-xsrf-token'] = decodeURIComponent(token);
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(path, { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) });
   } catch {
+    reach.tell(false);
     throw new ApiError(0, 'OFFLINE', 'You are offline. Check your connection, then try again.');
   }
+  reach.tell(![502, 503, 504].includes(res.status));
   const text = await res.text();
   if (res.ok) return (text ? JSON.parse(text) : undefined) as T;
   let error = { code: 'SERVER', message: 'The server did not answer. Try again in a minute.' };
@@ -32,12 +41,12 @@ async function call<T>(path: string, method: string, body?: unknown): Promise<T>
     const parsed = JSON.parse(text);
     if (parsed.message) error = parsed;
   } catch { /* not our error shape */ }
-  if (res.status === 401 && error.code === 'LOGIN_NEEDED' && path !== '/auth/me') queries.setQueryData(['me'], null);
+  if (res.status === 401 && error.code === 'LOGIN_NEEDED' && path !== '/api/auth/me') queries.setQueryData(['me'], null);
   throw new ApiError(res.status, error.code, error.message);
 }
 
 export const queries = new QueryClient({
-  defaultOptions: { queries: { staleTime: 10_000, retry: (n, e) => n < 1 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } },
+  defaultOptions: { queries: { staleTime: 10_000, networkMode: 'always', refetchOnReconnect: true, retry: (n, e) => n < 1 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } },
 });
 
 /**

@@ -2,18 +2,18 @@ import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { Box, message } from '../components/ui';
 import { api, queries } from '../lib/api';
+import { canUsePasskey, passkeyLogin } from '../lib/passkey';
 
 export function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const enter = async (login: () => Promise<unknown>) => {
     setBusy(true);
     setError('');
     try {
-      const me = await api('/auth/login', 'POST', { username, password });
+      const me = await login();
       queries.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
       queries.setQueryData(['me'], me);
     } catch (err) {
@@ -21,6 +21,7 @@ export function Login() {
       setBusy(false);
     }
   };
+  const submit = (e: FormEvent) => { e.preventDefault(); void enter(() => api('/auth/login', 'POST', { username, password })); };
   return (
     <form className="screen centre" onSubmit={submit}>
       <div className="stack">
@@ -31,6 +32,7 @@ export function Login() {
         {error && <p className="error" role="alert">{error}</p>}
       </div>
       <button type="submit" className="wide" disabled={busy || !username || !password}>Log in</button>
+      {canUsePasskey() && <button type="button" className="link" disabled={busy} onClick={() => enter(passkeyLogin)}>Use Face ID or a passkey</button>}
     </form>
   );
 }

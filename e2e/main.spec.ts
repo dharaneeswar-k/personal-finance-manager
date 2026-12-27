@@ -166,17 +166,3 @@ test('Settings: opening balance, large amounts, category switch, hidden amounts'
   await page.goto('/settings');
   await expect(page.getByLabel('What you can spend in a day')).toHaveValue('');
 });
-
-test('offline: an entry is not lost and is saved once', async ({ page, context, errors }) => {
-  await login(page);
-  await page.getByRole('link', { name: 'Add a transaction' }).tap();
-  await type(page, '15');
-  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' }).tap();
-  await context.setOffline(true);
-  await page.getByRole('button', { name: 'Save expense' }).tap();
-  await expect(page.getByRole('alert')).toContainText('You are offline');
-  await context.setOffline(false);
-  await page.getByRole('button', { name: 'Save expense' }).tap();
-  await expect(page.locator('.list a')).toHaveCount(1);
-  errors.length = 0; // the browser reports the failed send itself
-});

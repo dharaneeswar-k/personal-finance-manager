@@ -13,5 +13,7 @@ export default defineConfig({
   webServer: [
     { command: './server.sh', url: 'http://localhost:8082/api/health', timeout: 90_000, reuseExistingServer: true, gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 } },
     { command: 'npm run dev -w web -- --port 5174', cwd: '..', env: { API_URL: 'http://localhost:8082' }, url: 'http://localhost:5174', reuseExistingServer: true },
+    // The real build, for what exists only there: the service worker.
+    { command: 'npm run build -w web && npm exec -w web -- vite preview --port 5175 --strictPort', cwd: '..', env: { API_URL: 'http://localhost:8082' }, url: 'http://localhost:5175', reuseExistingServer: true },
   ],
 });

@@ -1,9 +1,11 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
-import { HideProvider, ToastProvider, Wait } from './components/ui';
+import { Amt, HideProvider, ToastProvider, useToast, Wait } from './components/ui';
 import { api, ApiError, queries, refreshAll } from './lib/api';
 import { untilIndiaMidnight } from './lib/dates';
+import { rupees } from './lib/money';
+import { forget, useOffline } from './lib/offline';
 import { Add } from './screens/Add';
 import { BankSms } from './screens/BankSms';
 import { Check } from './screens/Check';
@@ -27,6 +29,7 @@ import { Plan } from './screens/plan/Plan';
 import { YearPlan } from './screens/plan/Year';
 import { Import } from './screens/Import';
 import { NotFound } from './screens/NotFound';
+import { Safety } from './screens/Safety';
 import { Undiyal } from './screens/Undiyal';
 
 // This branch is removed from the real build.
@@ -39,6 +42,7 @@ export function App() {
         <ToastProvider>
           <BrowserRouter>
             <ToTop />
+            <OfflineLine />
             <Routes>
               {Reference && ['home', 'investments', 'add-fd'].map((s) => <Route key={s} path={`/__reference/${s}`} element={<Suspense><Reference screen={s} /></Suspense>} />)}
               <Route path="*" element={<Private />} />
@@ -72,6 +76,7 @@ function Private() {
       <Route path="/check" element={<Check />} />
       <Route path="/settings/bank-sms" element={<BankSms />} />
       <Route path="/settings/import" element={<Import />} />
+      <Route path="/settings/safety" element={<Safety />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/plan" element={<Plan />} />
       <Route path="/budget/new" element={<NewBudget />} />
@@ -107,6 +112,20 @@ function useNewDay() {
     wait();
     return () => clearTimeout(timer);
   }, []);
+}
+
+/** Only there when something is wrong, so the designed screens stay as they are. */
+function OfflineLine() {
+  const { offline, waiting, refused } = useOffline();
+  const toast = useToast();
+  if (!offline && !waiting && !refused.length) return null;
+  const entries = `${waiting} ${waiting === 1 ? 'entry waits' : 'entries wait'} on this phone.`;
+  return (
+    <div className="offline" role="status">
+      {offline ? <span>You are offline. These are the last numbers I saw.{waiting > 0 && ` ${entries}`}</span> : waiting > 0 && <span>{entries}</span>}
+      {refused.map((r) => <span key={r.clientKey}>An entry of <Amt>{rupees(r.amountPaise)}</Amt> was not accepted: {r.why} <button type="button" className="link" onClick={() => { forget(r.clientKey); toast({ text: 'Removed. Add it again.' }); }}>Remove it</button></span>)}
+    </div>
+  );
 }
 
 function ToTop() {

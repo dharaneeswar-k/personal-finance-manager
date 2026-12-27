@@ -30,6 +30,8 @@ management:
     base-path: /api
     exposure.include: health
 app:
+  url: ${APP_URL:http://localhost:8080} # the address he opens; passkeys belong to it
+  push.hosts: push.apple.com, fcm.googleapis.com, push.services.mozilla.com, notify.windows.com
   user:
     username: ${APP_USERNAME:}
     password: ${APP_PASSWORD:}

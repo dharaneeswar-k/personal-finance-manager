@@ -51,7 +51,7 @@ class AuthController {
             context.setAuthentication(auth);
             SecurityContextHolder.setContext(context);
             contexts.saveContext(context, request, response);
-            return me();
+            return me(request);
         } catch (AuthenticationException e) {
             throttle.wrong(address);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "WRONG_LOGIN", "The username or password is wrong. Try again.");
@@ -66,7 +66,10 @@ class AuthController {
     }
 
     @GetMapping("/me")
-    Me me() {
+    Me me(HttpServletRequest request) {
+        // Both kinds of login, password and passkey, come here first.
+        var session = request.getSession(false);
+        if (session != null && session.getAttribute(Devices.NAME) == null) session.setAttribute(Devices.NAME, Devices.describe(request.getHeader("User-Agent")));
         return new Me(users.theUser().getDisplayName());
     }
 }

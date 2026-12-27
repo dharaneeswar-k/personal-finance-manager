@@ -3,9 +3,10 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Box, CategoryStrip, Chips, DateBox, message, Switch, useBack, useToast } from '../components/ui';
-import { api, newKey, refreshAll, type Favourite, type Txn } from '../lib/api';
+import { api, newKey, notReached, refreshAll, type Favourite, type Txn } from '../lib/api';
 import { usable, useAccounts, useCategories } from '../lib/data';
 import { indiaToday } from '../lib/dates';
+import { sendLater } from '../lib/offline';
 import { press, rupees, toPaise, typedRupees } from '../lib/money';
 
 const KINDS = [['EXPENSE', 'Expense'], ['INCOME', 'Income'], ['TRANSFER_OUT', 'Transfer']] as const;
@@ -14,6 +15,9 @@ const LAST = 'last-account';
 const lastAccount = () => { try { return Number(localStorage.getItem(LAST)) || null; } catch { return null; } };
 const keepAccount = (id: number) => { try { localStorage.setItem(LAST, String(id)); } catch { /* private mode */ } };
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
+
+/** Without the empty ones, so they do not hide the date of today. */
+const clean = (body: object) => Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined));
 
 export function Add() {
   const navigate = useNavigate();
@@ -65,6 +69,12 @@ export function Add() {
       navigate('/', { replace: true });
       toast({ text: done, undo: () => api(`/transactions/${saved.id}`, 'DELETE').then(() => refreshAll()) });
     } catch (e) {
+      if (notReached(e) && !favourite) {
+        keepAccount(keep);
+        sendLater({ date: indiaToday(), ...clean(body), clientKey: key.current });
+        navigate('/', { replace: true });
+        return toast({ text: 'Saved on this phone. I will send it when you are online.' });
+      }
       setError(message(e));
       setBusy(false);
     }

@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Amt, BackHeader, Box, Chips, message, Switch, useHide, useToast, Wait } from '../components/ui';
 import { api, queries, refreshAll, type Account, type Category, type Favourite, type Rule, type Settings as SettingsData } from '../lib/api';
 import { useAccounts, useCategories } from '../lib/data';
 import { rupees, toInput, toPaise } from '../lib/money';
+import { notifyOff, notifyOn, notifyState, type NotifyState } from '../lib/push';
 import { useLearning } from '../lib/report';
 import { POT } from '../lib/pot';
 
@@ -32,6 +33,7 @@ export function Settings() {
   };
   const logOut = async () => {
     try {
+      await notifyOff().catch(() => {});
       await api('/auth/logout', 'POST');
       queries.setQueryData(['me'], null);
     } catch (e) {
@@ -66,8 +68,10 @@ export function Settings() {
           <Link to="/settings/import" className="label"><span>Import a statement, sheet or note</span><Icon name="line-chevron" /></Link>
           <a href="/api/export.xlsx" download className="label"><span>Export to Excel</span><Icon name="line-chevron" /></a>
           <a href="/api/export.csv" download className="label"><span>Export to CSV</span><Icon name="line-chevron" /></a>
+          <Link to="/settings/safety" className="label"><span>Passkey, logins and backup</span><Icon name="line-chevron" /></Link>
         </div>
       </Part>
+      <Notify />
       <Part title="Categories">
         <p className="soft">Tap one to change it. "Daily" means it counts in your daily limit.</p>
         <CategoryList kind="EXPENSE" items={categories.data} save={save} />
@@ -90,6 +94,32 @@ export function Settings() {
         <button type="button" className="label loss" onClick={logOut}>Log out</button>
       </div>
     </div>
+  );
+}
+
+/** Off until he turns it on. On an iPhone it exists only in the installed app. */
+function Notify() {
+  const [state, setState] = useState<NotifyState>();
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  useEffect(() => { void notifyState().then(setState); }, []);
+  if (!state) return null;
+  const change = async (on: boolean) => {
+    setBusy(true);
+    try {
+      await (on ? notifyOn() : notifyOff());
+      toast({ text: on ? 'Notifications are on' : 'Notifications are off' });
+    } catch (e) {
+      toast({ text: message(e) });
+    }
+    setState(await notifyState());
+    setBusy(false);
+  };
+  return (
+    <Part title="Notifications">
+      {state === 'NONE' ? <div className="glass empty"><div className="label">Put the app on your Home Screen first</div><p className="soft">In Safari tap Share, then Add to Home Screen. Open it from there and turn them on here.</p></div>
+        : <Switch on={state === 'ON'} title="Tell me on this phone" detail={state === 'BLOCKED' ? 'Blocked. Allow it in your phone settings first.' : 'Bills, budgets and unusual spending. No amounts on the lock screen.'} onChange={(on) => { if (!busy && state !== 'BLOCKED') void change(on); }} />}
+    </Part>
   );
 }
 

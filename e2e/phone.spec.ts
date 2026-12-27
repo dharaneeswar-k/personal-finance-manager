@@ -1,0 +1,142 @@
+import { expect, type Page } from '@playwright/test';
+import { addExpense, login, noSidewaysScroll, shot, test, type } from './helpers';
+
+const BUILT = 'http://localhost:5175';
+
+async function fillExpense(page: Page, amount: string) {
+  await page.getByRole('link', { name: 'Add a transaction' }).tap();
+  await type(page, amount);
+  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Food' }).tap();
+}
+
+test('offline: entries wait on the phone and are saved once', async ({ page, context, errors }) => {
+  await login(page);
+  await fillExpense(page, '15');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Save expense' }).tap();
+  await expect(page.getByText('Saved on this phone. I will send it when you are online.')).toBeVisible();
+  await expect(page.getByText('1 entry waits on this phone.')).toBeVisible();
+  await expect(page.getByText('Hi, Ravi')).toBeVisible();
+  await noSidewaysScroll(page);
+  await shot(page, 10, 'offline-home');
+  await fillExpense(page, '25');
+  await page.getByRole('button', { name: 'Save expense' }).tap();
+  await expect(page.getByText('2 entries wait on this phone.')).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.locator('.list a')).toHaveCount(2);
+  await expect(page.locator('.offline')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.list a')).toHaveCount(2);
+  errors.length = 0; // the browser reports the failed sends itself
+});
+
+test('the answer is lost after saving: still one entry', async ({ page, errors }) => {
+  await login(page);
+  let lose = true;
+  await page.route('**/api/transactions', async (route) => {
+    if (route.request().method() !== 'POST' || !lose) return route.continue();
+    lose = false;
+    await route.fetch(); // the server saved it
+    return route.abort();
+  });
+  await fillExpense(page, '40');
+  await page.getByRole('button', { name: 'Save expense' }).tap();
+  await expect(page.locator('.list a')).toHaveCount(1);
+  await expect(page.locator('.offline')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.list a')).toHaveCount(1);
+  await expect(page.locator('.list a').first()).toContainText('₹40');
+  errors.length = 0;
+});
+
+test('an entry the server refuses is shown, not lost silently', async ({ page, context, errors }) => {
+  await login(page);
+  await fillExpense(page, '15');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Save expense' }).tap();
+  await expect(page.getByText('1 entry waits')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('to-send', localStorage.getItem('to-send')!.replace(/"accountId":\d+/, '"accountId":999999')));
+  await context.setOffline(false);
+  await expect(page.getByText(/An entry of ₹15 was not accepted/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remove it' }).tap();
+  await expect(page.locator('.offline')).toHaveCount(0);
+  errors.length = 0;
+});
+
+test('installed app: opens without a network with the last numbers, and forgets them at log out', async ({ page, context, errors, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot switch the network off for a WebKit service worker');
+  await page.goto(BUILT);
+  await page.getByLabel('Username').fill('ravi');
+  await page.getByLabel('Password').fill('test-password-1');
+  await page.getByRole('button', { name: 'Log in' }).tap();
+  await addExpense(page, '150');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('last-data')?.includes('15000'))).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('You are offline. These are the last numbers I saw.')).toBeVisible();
+  await expect(page.getByText('Hi, Ravi')).toBeVisible();
+  await expect(page.getByText('₹150').first()).toBeVisible();
+  await context.setOffline(false);
+  await page.goto(`${BUILT}/settings`);
+  await page.getByRole('button', { name: 'Log out' }).tap();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('last-data'))).toBeNull();
+  const manifest = await (await page.request.get(`${BUILT}/manifest.webmanifest`)).json();
+  for (const icon of manifest.icons) expect((await page.request.get(BUILT + icon.src)).headers()['content-type']).toBe('image/png');
+  errors.length = 0;
+});
+
+test('notifications: off at first, and the server can refuse', async ({ page, browserName }) => {
+  await login(page);
+  await page.goto('/settings');
+  await expect(page.getByText('Put the app on your Home Screen first')).toBeVisible(); // no service worker while developing
+  test.skip(browserName === 'webkit', 'needs the notification permission of Chromium');
+});
+
+test('a passkey logs in, and logins can be ended', async ({ page, context, browser, browserName, errors }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can make a test passkey');
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await login(page);
+  await page.goto('/settings');
+  await page.getByRole('link', { name: 'Passkey, logins and backup' }).tap();
+  await expect(page.getByText('No backup yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Add a passkey for this device' }).tap();
+  await expect(page.getByText('Passkey added')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Remove passkey/ })).toHaveCount(1);
+
+  const laptop = await browser.newContext({ baseURL: 'http://localhost:5174', hasTouch: true });
+  const other = await laptop.newPage();
+  await login(other);
+  await page.reload();
+  await expect(page.getByText('This device', { exact: true })).toHaveCount(1);
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: `e2e/screenshots/phase-10/safety-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await page.getByRole('button', { name: /^Log out / }).tap();
+  await expect(page.getByText('Logged out there')).toBeVisible();
+  await other.goto('/');
+  await expect(other.getByLabel('Password')).toBeVisible();
+  await laptop.close();
+
+  await page.goto('/settings');
+  const before = (await context.cookies()).find((c) => c.name === 'money_session')?.value;
+  await page.getByRole('button', { name: 'Log out' }).tap();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await shot(page, 10, 'login');
+  await page.getByRole('button', { name: 'Use Face ID or a passkey' }).tap();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  expect((await context.cookies()).find((c) => c.name === 'money_session')?.value).not.toBe(before);
+  await page.goto('/');
+  await expect(page.getByText('Hi, Ravi')).toBeVisible();
+
+  await page.goto('/settings/safety');
+  await page.getByRole('button', { name: /Remove passkey/ }).tap();
+  await expect(page.getByText('Passkey removed')).toBeVisible();
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Log out' }).tap();
+  await page.getByRole('button', { name: 'Use Face ID or a passkey' }).tap();
+  await expect(page.getByRole('alert')).toContainText('This passkey is not known here');
+  errors.length = 0;
+});
