@@ -38,6 +38,8 @@ public class Category {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public Kind getKind() { return kind; }
+    /** One of the eight categories of the approved Home screen. */
+    public boolean isStarting() { return kind == Kind.EXPENSE && sort <= 8; }
     public String getIcon() { return icon; }
     public String getColour() { return colour; }
     public boolean isCountsInDailyLimit() { return countsInDailyLimit; }

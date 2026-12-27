@@ -42,9 +42,9 @@ public class TransactionService {
         this.time = time;
     }
 
-    /** toAccountId makes it a transfer. clientKey stops a repeated send from saving twice. */
+    /** toAccountId makes it a transfer. clientKey stops a repeated send from saving twice. source is MANUAL when null. */
     public record NewTxn(TxnType type, long amount, long accountId, Long toAccountId, Long categoryId,
-                         String merchant, String note, LocalDate date, Long refundOf, String clientKey) {}
+                         String merchant, String note, LocalDate date, Long refundOf, String clientKey, Long personId, TxnSource.Source source) {}
 
     /** Null means "leave as it is". */
     public record Changes(Long amount, Long accountId, Long toAccountId, Long categoryId, String note, LocalDate date) {}
@@ -60,6 +60,7 @@ public class TransactionService {
         Txn txn = new Txn(n.accountId(), n.type(), n.amount(), at);
         txn.setMerchant(clean(n.merchant()));
         txn.setNote(clean(n.note()));
+        txn.setPersonId(n.personId());
         switch (n.type()) {
             case EXPENSE -> txn.setCategoryId(category(n.categoryId(), Category.Kind.EXPENSE));
             case INCOME -> txn.setCategoryId(category(n.categoryId(), Category.Kind.INCOME));
@@ -75,7 +76,7 @@ public class TransactionService {
         }
         txns.save(txn);
         if (n.type() == TxnType.TRANSFER_OUT) txns.save(otherHalf(txn, n.toAccountId()));
-        sources.save(new TxnSource(txn.getId(), TxnSource.Source.MANUAL, n.clientKey(), time.now()));
+        sources.save(new TxnSource(txn.getId(), n.source() == null ? TxnSource.Source.MANUAL : n.source(), n.clientKey(), time.now()));
         return view(txn);
     }
 
@@ -124,6 +125,27 @@ public class TransactionService {
     public void delete(long id) {
         Instant now = time.now();
         for (Txn t : wholeGroup(find(id))) t.setDeletedAt(now);
+    }
+
+    @Transactional
+    public void deleteIfThere(long id) {
+        txns.findById(id).filter(t -> !t.isDeleted()).ifPresent(t -> delete(id));
+    }
+
+    /** Turns an expense or income into money between him and a friend. */
+    @Transactional
+    public void assignPerson(long id, long personId, String name, TxnType type) {
+        Txn txn = find(id);
+        if (txn.getType() != TxnType.EXPENSE && txn.getType() != TxnType.INCOME || type.isMoneyIn() != txn.getType().isMoneyIn()) {
+            throw ApiException.bad("INVALID", "This entry cannot be changed to that.");
+        }
+        if (txns.refundedApartFrom(id, 0) > 0) throw ApiException.bad("REFUNDED", "This has a refund linked to it.");
+        splits.removeAllOf(id);
+        txn.setType(type);
+        txn.setCategoryId(null);
+        txn.setPersonId(personId);
+        txn.setMerchant(name);
+        txn.setStatus(TxnStatus.OK);
     }
 
     @Transactional

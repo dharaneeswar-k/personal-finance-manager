@@ -33,6 +33,7 @@ public class Txn {
     private TxnStatus status = TxnStatus.OK;
     private UUID transferGroup;
     private Long refundOf;
+    private Long personId;
     private Instant deletedAt;
 
     protected Txn() {}
@@ -70,6 +71,8 @@ public class Txn {
     public void setTransferGroup(UUID group) { this.transferGroup = group; }
     public Long getRefundOf() { return refundOf; }
     public void setRefundOf(Long refundOf) { this.refundOf = refundOf; }
+    public Long getPersonId() { return personId; }
+    public void setPersonId(Long personId) { this.personId = personId; }
     public boolean isDeleted() { return deletedAt != null; }
     public void setDeletedAt(Instant deletedAt) { this.deletedAt = deletedAt; }
 

@@ -1,6 +1,7 @@
 package app.money.transaction;
 
 import app.money.common.ApiException;
+import app.money.common.Money;
 import app.money.rules.TxnType;
 import app.money.transaction.TransactionService.Changes;
 import app.money.transaction.TransactionService.NewTxn;
@@ -25,9 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/transactions")
 class TransactionController {
-    private static final long MAX = 100_000_000_000L; // 100 crore rupees
-    private static final String TOO_SMALL = "Type an amount above ₹0.";
-    private static final String TOO_LARGE = "This amount is too large.";
+    private static final long MAX = Money.MAX;
+    private static final String TOO_SMALL = Money.TOO_SMALL, TOO_LARGE = Money.TOO_LARGE;
     private static final String LONG_NOTE = "Use a shorter note.";
 
     private final TransactionService service;
@@ -67,7 +67,7 @@ class TransactionController {
     @PostMapping
     TxnView add(@Valid @RequestBody Add b) {
         return service.add(new NewTxn(b.type(), b.amountPaise(), b.accountId(), b.toAccountId(), b.categoryId(),
-                b.merchant(), b.note(), b.date(), b.refundOf(), b.clientKey()));
+                b.merchant(), b.note(), b.date(), b.refundOf(), b.clientKey(), null, null));
     }
 
     @PatchMapping("/{id}")

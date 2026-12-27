@@ -15,6 +15,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface Txns extends JpaRepository<Txn, Long>, JpaSpecificationExecutor<Txn> {
     List<Txn> findByTransferGroup(UUID group);
 
+    List<Txn> findByPersonIdAndDeletedAtIsNullOrderByTxnAtDesc(long personId);
+
     List<Txn> findByTransferGroupInAndDeletedAtIsNull(Collection<UUID> groups);
 
     long countByStatusAndDeletedAtIsNull(TxnStatus status);
