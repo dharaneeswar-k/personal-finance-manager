@@ -1,8 +1,6 @@
-package app.money.sms;
+package app.money.transaction;
 
 import app.money.rules.TxnType;
-import app.money.transaction.Txn;
-import app.money.transaction.Txns;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /** Finds entries that may be the same money. It only finds: he decides, unless the reference numbers agree. */
 @Component
-class Matches {
+public class Matches {
     private static final Duration TRANSFER_TIME = Duration.ofHours(2);
     private final Txns txns;
 
@@ -21,7 +19,7 @@ class Matches {
     }
 
     /** The other side of a transfer: other account, other direction, same amount, within 2 hours. Same reference wins. */
-    Optional<Txn> transfer(Txn t) {
+    public Optional<Txn> transfer(Txn t) {
         if (t.getType() != TxnType.EXPENSE && t.getType() != TxnType.INCOME) return Optional.empty();
         TxnType other = t.getType() == TxnType.EXPENSE ? TxnType.INCOME : TxnType.EXPENSE;
         return txns.otherSides(other, t.getAmount(), t.getAccountId(), t.getTxnAt().minus(TRANSFER_TIME), t.getTxnAt().plus(TRANSFER_TIME)).stream()
@@ -29,12 +27,12 @@ class Matches {
     }
 
     /** Something he typed himself for the same payment: same account, amount and direction, at most a day apart. */
-    Optional<Txn> typedByHand(Txn t) {
+    public Optional<Txn> typedByHand(Txn t) {
         return same(t).min(nearest(t));
     }
 
     /** The empty half of a transfer whose other half has this same reference number. */
-    Optional<Txn> waitingHalf(Txn t) {
+    public Optional<Txn> waitingHalf(Txn t) {
         if (t.getRefNo() == null) return Optional.empty();
         return same(t).filter(o -> o.getTransferGroup() != null && txns.findByTransferGroup(o.getTransferGroup()).stream()
                 .anyMatch(h -> !h.isDeleted() && t.getRefNo().equals(h.getRefNo()))).findFirst();

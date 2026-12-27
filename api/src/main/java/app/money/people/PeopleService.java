@@ -48,6 +48,12 @@ public class PeopleService {
                 .orElseGet(() -> db.sql("insert into person (name, opening) values (?, ?) returning id").param(clean).param(opening).query(Long.class).single());
     }
 
+    /** The person with this name, made if new. For import. */
+    @Transactional
+    public long idOf(String name) {
+        return add(name, 0);
+    }
+
     @Transactional
     public void change(long id, String name, long opening) {
         String clean = name.strip();

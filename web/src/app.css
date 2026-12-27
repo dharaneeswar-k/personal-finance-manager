@@ -206,3 +206,38 @@ select.chip option { color: var(--ink); background: #fff; }
 .last .error { margin-bottom: 12px; }
 .found { max-height: 300px; overflow-y: auto; }
 section[id] { scroll-margin-top: 20px; }
+.between { gap: 12px; }
+.dark { color: var(--ink); }
+a.wide, a.chip { display: grid; place-items: center; }
+
+/* Reports */
+.period .label { text-align: center; }
+.flip { transform: scaleX(-1); }
+.bar-key { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+.bar-key > span { width: 10px; height: 10px; border-radius: 3px; }
+.bar-key > .k-out { margin-left: 8px; }
+.k-in { background: #178A54; }
+.k-out { background: #6A44D6; }
+.bars { display: flex; margin-top: 18px; }
+.bars > button { flex: 1; min-width: 0; border-radius: 12px; padding: 8px 0 6px; }
+.bars > [aria-pressed="true"] { background: rgba(255,255,255,.75); }
+.pair { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 130px; border-bottom: 1px solid rgba(27,24,66,.2); }
+.pair > span { width: 34%; max-width: 14px; border-radius: 4px 4px 0 0; }
+.bar-name { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+.bars > [aria-pressed="true"] .bar-name { color: var(--ink); font-weight: 600; }
+.numbers { width: 100%; border-collapse: collapse; font-size: 15px; }
+.numbers th, .numbers td { padding: 9px 0; border-top: 1px solid var(--line); text-align: right; }
+.numbers th { font-weight: 500; color: var(--ink-soft); }
+.numbers th:first-child { text-align: left; }
+.numbers td { font-weight: 600; }
+.thing-bar.slim { margin-top: 8px; }
+.worth { font-size: 26px; font-weight: 600; line-height: 1.3; }
+.worth-line { display: block; width: 100%; margin-top: 12px; touch-action: pan-y; }
+.worth-parts { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* Import */
+.area textarea { display: block; width: 100%; margin-top: 6px; border: 0; padding: 0; background: transparent; font: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); resize: vertical; }
+.area:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.area textarea:focus { outline: none; }
+.tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--ink-soft); display: grid; place-items: center; }
+[aria-checked="true"] > .tick { background: var(--deep); border-color: var(--deep); }

@@ -59,7 +59,14 @@ export function Settings() {
         <div className="glass list">{accounts.data.map((a) => <AccountRow key={a.id} account={a} save={save} />)}</div>
         <AddAccount save={save} />
       </Part>
-      <div className="glass list"><Link to="/settings/bank-sms" className="label"><span>Set up bank SMS</span><Icon name="line-chevron" /></Link></div>
+      <Part title="Your data">
+        <div className="glass list">
+          <Link to="/settings/bank-sms" className="label"><span>Set up bank SMS</span><Icon name="line-chevron" /></Link>
+          <Link to="/settings/import" className="label"><span>Import a statement, sheet or note</span><Icon name="line-chevron" /></Link>
+          <a href="/api/export.xlsx" download className="label"><span>Export to Excel</span><Icon name="line-chevron" /></a>
+          <a href="/api/export.csv" download className="label"><span>Export to CSV</span><Icon name="line-chevron" /></a>
+        </div>
+      </Part>
       <Part title="Categories">
         <p className="soft">Tap one to change it. "Daily" means it counts in your daily limit.</p>
         <CategoryList kind="EXPENSE" items={categories.data} save={save} />

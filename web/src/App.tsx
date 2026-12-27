@@ -15,6 +15,7 @@ import { FdPage } from './screens/invest/FdPage';
 import { HoldingPage } from './screens/invest/HoldingPage';
 import { AddFd, ChooseKind, Investments } from './screens/invest/Investments';
 import { Login } from './screens/Login';
+import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { Notifications } from './screens/Notifications';
 import { BillForm, Bills } from './screens/plan/Bills';
@@ -23,7 +24,8 @@ import { GoalForm, Goals } from './screens/plan/Goals';
 import { People, PersonPage } from './screens/plan/People';
 import { Plan } from './screens/plan/Plan';
 import { YearPlan } from './screens/plan/Year';
-import { NotFound, Soon } from './screens/Soon';
+import { Import } from './screens/Import';
+import { NotFound } from './screens/NotFound';
 import { Undiyal } from './screens/Undiyal';
 
 // This branch is removed from the real build.
@@ -68,6 +70,7 @@ function Private() {
       <Route path="/undiyal" element={<Undiyal />} />
       <Route path="/check" element={<Check />} />
       <Route path="/settings/bank-sms" element={<BankSms />} />
+      <Route path="/settings/import" element={<Import />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/plan" element={<Plan />} />
       <Route path="/budget/new" element={<NewBudget />} />
@@ -85,7 +88,7 @@ function Private() {
       <Route path="/investments/add/:kind" element={<AddHolding />} />
       <Route path="/investments/fd/:id" element={<FdPage />} />
       <Route path="/investments/:id" element={<HoldingPage />} />
-      <Route path="/reports" element={<Soon tab="Reports" text="Your weekly, monthly and yearly reports will be here." />} />
+      <Route path="/reports" element={<Reports />} />
       <Route path="/notifications" element={<Notifications />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

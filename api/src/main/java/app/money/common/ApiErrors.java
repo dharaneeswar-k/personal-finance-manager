@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Every error has the same shape. Logs hold the kind of error only, never amounts or text he typed. */
@@ -33,6 +34,11 @@ public class ApiErrors {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ResponseEntity<ErrorBody> unreadable(Exception e) {
         return body(HttpStatus.BAD_REQUEST, "INVALID", "Something in this request is not in the right form.");
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorBody> tooLarge(MaxUploadSizeExceededException e) {
+        return body(HttpStatus.CONTENT_TOO_LARGE, "TOO_LARGE", "This file is too large. The most is 5 MB.");
     }
 
     @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})

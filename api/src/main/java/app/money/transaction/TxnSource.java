@@ -31,6 +31,7 @@ public class TxnSource {
         this.receivedAt = receivedAt;
     }
 
+    public Source getSource() { return source; }
     public Long getTxnId() { return txnId; }
     public void setTxnId(long txnId) { this.txnId = txnId; }
 }

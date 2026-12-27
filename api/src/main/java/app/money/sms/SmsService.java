@@ -7,6 +7,7 @@ import app.money.category.MerchantRules;
 import app.money.common.IndiaTime;
 import app.money.rules.TxnStatus;
 import app.money.rules.TxnType;
+import app.money.transaction.Matches;
 import app.money.transaction.TransactionService;
 import app.money.transaction.Txn;
 import app.money.transaction.TxnSource;
@@ -33,6 +34,8 @@ public class SmsService {
     }
 
     private record Read(BankParser parser, ParsedSms sms) {}
+    /** One line of his "Spends 2027" note. sms is null when it looks like a payment but could not be read. */
+    public record NoteLine(ParsedSms sms, Long accountId) {}
 
     private final List<BankParser> parsers;
     private final SmsInbox inbox;
@@ -65,12 +68,12 @@ public class SmsService {
         String hash = IngestTokens.hash(text);
         if (inbox.seenInLastTwoMinutes(hash)) return Result.DUPLICATE;
 
-        List<BankParser> banks = parsers.stream().filter(p -> p.isFrom(text)).toList();
-        List<Read> read = banks.stream().flatMap(p -> p.parse(text).map(s -> new Read(p, s)).stream()).toList();
+        List<BankParser> banks = banks(text);
+        List<Read> read = read(banks, text);
         boolean notFinished = SmsText.notFinished(text);
         if (read.size() == 1 && !notFinished) {
             Read r = read.getFirst();
-            Optional<Account> account = account(r.parser().bankCode(), r.sms().accountDigits());
+            Optional<Account> account = account(r.parser().bankCode(), r.sms().accountDigits(), true);
             boolean dateMakesSense = instant(r.sms()).isBefore(time.now().plus(Duration.ofDays(1)));
             if (account.isPresent() && dateMakesSense) return save(r, account.get(), hash);
         } else if (read.isEmpty() && !SmsText.looksLikePayment(text, !banks.isEmpty())) {
@@ -79,6 +82,28 @@ public class SmsService {
         BankParser bank = !read.isEmpty() ? read.getFirst().parser() : banks.isEmpty() ? null : banks.getFirst();
         inbox.unread(hash, bank == null ? "OTHER" : bank.bankCode(), bank == null ? 0 : bank.version(), text);
         return Result.TO_CHECK;
+    }
+
+    /** Reads one message without saving anything. Empty for an OTP, an advert or any other text. */
+    public Optional<NoteLine> look(String raw) {
+        String text = SmsText.tidy(raw);
+        if (text.length() < 10 || SmsText.hasOtp(text)) return Optional.empty();
+        List<BankParser> banks = banks(text);
+        List<Read> read = read(banks, text);
+        if (read.size() == 1 && !SmsText.notFinished(text)) {
+            Read r = read.getFirst();
+            Optional<Account> account = account(r.parser().bankCode(), r.sms().accountDigits(), false);
+            if (account.isPresent()) return Optional.of(new NoteLine(r.sms(), account.get().getId()));
+        }
+        return !read.isEmpty() || SmsText.looksLikePayment(text, !banks.isEmpty()) ? Optional.of(new NoteLine(null, null)) : Optional.empty();
+    }
+
+    private List<BankParser> banks(String text) {
+        return parsers.stream().filter(p -> p.isFrom(text)).toList();
+    }
+
+    private static List<Read> read(List<BankParser> banks, String text) {
+        return banks.stream().flatMap(p -> p.parse(text).map(s -> new Read(p, s)).stream()).toList();
     }
 
     private Result save(Read read, Account account, String hash) {
@@ -125,13 +150,13 @@ public class SmsService {
     }
 
     /** The first message from a bank teaches the account's last digits. Other digits are another account: do not guess. */
-    private Optional<Account> account(String bank, String digits) {
+    private Optional<Account> account(String bank, String digits, boolean learn) {
         List<Account> ofBank = accounts.findAllByOrderBySortAscIdAsc().stream().filter(a -> bank.equals(a.getBankCode())).toList();
         Optional<Account> known = ofBank.stream()
                 .filter(a -> a.getLast4() != null && (a.getLast4().endsWith(digits) || digits.endsWith(a.getLast4()))).findFirst();
         if (known.isPresent()) return known;
         Optional<Account> fresh = ofBank.stream().filter(a -> a.getLast4() == null).findFirst();
-        fresh.ifPresent(a -> a.setLast4(digits));
+        if (learn) fresh.ifPresent(a -> a.setLast4(digits));
         return fresh;
     }
 

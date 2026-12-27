@@ -9,14 +9,19 @@ export class ApiError extends Error {
 
 const cookie = (name: string) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 
-export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export const api = <T = void>(path: string, method = 'GET', body?: unknown): Promise<T> => call<T>(path, method, body);
+/** A form with a file in it. */
+export const send = <T = void>(path: string, form: FormData): Promise<T> => call<T>(path, 'POST', form);
+
+async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers['content-type'] = 'application/json';
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers['content-type'] = 'application/json';
   const token = cookie('XSRF-TOKEN');
   if (token && method !== 'GET') headers['x-xsrf-token'] = decodeURIComponent(token);
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(`/api${path}`, { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new ApiError(0, 'OFFLINE', 'You are offline. Check your connection, then try again.');
   }
