@@ -1,6 +1,8 @@
 # Money app
 
-A personal money app for one person: daily limit, Undiyal (savings pot), accounts, history. React, Spring Boot, Python, Postgres.
+A personal money app for one person: daily limit, Undiyal (savings pot), bank SMS, budgets, bills, goals, friends, investments and reports. It installs on the iPhone and works offline. React, Spring Boot, Python, Postgres.
+
+How it is built: `docs/14-architecture.md`. Putting it on a server: `docs/13-server-guide.md`.
 
 ## Run it
 
@@ -20,6 +22,12 @@ To stop:
 docker compose --env-file .env -f infra/docker-compose.yml down
 ```
 
+To make an encrypted backup in `backups/`. Keep `BACKUP_KEY` from `.env` in your password manager, without it a backup cannot be opened:
+
+```bash
+infra/backup.sh
+```
+
 ## Work on the code
 
 You need Docker, Java 25, Maven and Node 22. This runs everything with live reload at http://localhost:5173.
@@ -30,7 +38,7 @@ You need Docker, Java 25, Maven and Node 22. This runs everything with live relo
 
 | Test | Command |
 |---|---|
-| Money rules, database, API | `cd api && mvn test` |
+| Money rules, database, API, architecture | `cd api && mvn test` |
 | Web units | `npm test` |
 | Browser (starts its own empty app) | `npm run e2e` |
 | Home against the design (with `./dev.sh` running) | `npm run compare` |
@@ -40,8 +48,8 @@ You need Docker, Java 25, Maven and Node 22. This runs everything with live relo
 |---|---|
 | `api/` | Spring Boot. The money rules are plain Java in `app.money.rules` |
 | `web/` | React app |
-| `ml/` | Python service (only a health check until Phase 9) |
-| `infra/` | Docker Compose and Caddy |
+| `ml/` | Python service for the forecast, unusual spending and the category model. How to train it: `ml/README.md` |
+| `infra/` | Docker Compose, Caddy, backup, restore, update, rollback |
 | `e2e/` | Browser tests and screenshots |
 
 # Starter kit

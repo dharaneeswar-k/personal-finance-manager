@@ -1,7 +1,14 @@
-# Local run: http://localhost:8080. Hosting settings come in Phase 11.
+# The whole app at http://localhost:8080. On a server, docker-compose.prod.yml is added to this one.
 name: money
+
+x-safe: &safe
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
 services:
   db:
+    <<: *safe
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: money
@@ -12,8 +19,9 @@ services:
       test: [CMD, pg_isready, -h, 127.0.0.1, -U, money]
       interval: 3s
       retries: 20
-    restart: unless-stopped
   api:
+    <<: *safe
+    image: money-api:${TAG:-latest}
     build: { context: .., dockerfile: api/Dockerfile }
     environment:
       DB_URL: jdbc:postgresql://db:5432/money
@@ -21,21 +29,33 @@ services:
       APP_USERNAME: ${APP_USERNAME:?}
       APP_PASSWORD: ${APP_PASSWORD:?}
       APP_NAME: ${APP_NAME:-}
+      APP_URL: ${APP_URL:-http://localhost:8080}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ML_URL: http://ml:8000
       SERVER_FORWARD_HEADERS_STRATEGY: native
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 900m
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: [CMD-SHELL, "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081 && printf \"GET /api/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
       interval: 5s
       retries: 30
-    restart: unless-stopped
   ml:
+    <<: *safe
+    image: money-ml:${TAG:-latest}
     build: { context: .., dockerfile: ml/Dockerfile }
-    restart: unless-stopped
+    volumes: ["../ml/models:/app/ml/models:ro"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 500m
   web:
+    <<: *safe
+    image: money-web:${TAG:-latest}
     build: { context: .., dockerfile: web/Dockerfile }
     ports: ["127.0.0.1:8080:80"]
     depends_on: { api: { condition: service_healthy } }
-    restart: unless-stopped
 volumes:
   db:

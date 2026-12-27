@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Amt, BottomBar, Wait } from '../components/ui';
+import { Amt, BottomBar, DateBox, Wait } from '../components/ui';
 import { api, type HistoryPage, type Txn } from '../lib/api';
 import { useAccounts, useCategories } from '../lib/data';
 import { addDays, dayName, indiaToday } from '../lib/dates';
@@ -73,8 +73,8 @@ export function History() {
           </select>
         </div>
         {when === 'choose' && <>
-          <label className="glass box line"><span className="soft">From</span><input type="date" max={today} value={get('from')} onChange={(e) => set('from', e.target.value)} /></label>
-          <label className="glass box line"><span className="soft">To</span><input type="date" max={today} value={get('to')} onChange={(e) => set('to', e.target.value)} /></label>
+          <DateBox label="From" max={today} value={get('from')} onChange={(d) => set('from', d)} />
+          <DateBox label="To" max={today} value={get('to')} onChange={(d) => set('to', d)} />
         </>}
       </div>
 

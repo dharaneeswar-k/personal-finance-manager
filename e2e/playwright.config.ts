@@ -8,9 +8,9 @@ export default defineConfig({
   outputDir: '../test-results',
   workers: 1, // one user, one database
   timeout: 30_000,
-  use: { baseURL: 'http://localhost:5174', reducedMotion: 'reduce', timezoneId: 'America/New_York' }, // a phone in another zone must still show India's day
-  projects: [webkit ? { name: 'webkit', use: { ...devices['Desktop Safari'], ...phone } } : { name: 'chromium', use: { ...devices['Desktop Chrome'], ...phone } }],
-  webServer: [
+  use: { baseURL: process.env.STACK ?? 'http://localhost:5174', ignoreHTTPSErrors: true, reducedMotion: 'reduce', timezoneId: 'America/New_York' }, // a phone in another zone must still show India's day
+  projects: [webkit ? { name: 'webkit', use: { ...devices['Desktop Safari'], ...phone } } : { name: 'chromium', use: { ...devices['Desktop Chrome'], ...phone, launchOptions: { args: process.env.STACK ? ['--ignore-certificate-errors'] : [] } } }],
+  webServer: process.env.STACK ? [] : [
     { command: './server.sh', url: 'http://localhost:8082/api/health', timeout: 90_000, reuseExistingServer: true, gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 } },
     { command: 'npm run dev -w web -- --port 5174', cwd: '..', env: { API_URL: 'http://localhost:8082' }, url: 'http://localhost:5174', reuseExistingServer: true },
     // The real build, for what exists only there: the service worker.

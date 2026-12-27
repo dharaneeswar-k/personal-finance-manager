@@ -9,7 +9,6 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockHttpSession;
 
 class LoginTest extends ApiTest {
 
@@ -35,11 +34,11 @@ class LoginTest extends ApiTest {
     @Test
     void rightPasswordOpensASession() throws Exception {
         Cookie token = mvc.perform(get("/api/auth/me")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-        var session = (MockHttpSession) mvc.perform(post("/api/auth/login").cookie(token).header("X-XSRF-TOKEN", token.getValue())
+        var opened = mvc.perform(post("/api/auth/login").cookie(token).header("X-XSRF-TOKEN", token.getValue())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"username\":\"ravi\",\"password\":\"test-password-1\"}"))
-                .andReturn().getRequest().getSession(false);
-        assertThat(session).isNotNull();
-        assertThat(mvc.perform(get("/api/home").session(session)).andReturn().getResponse().getStatus()).isEqualTo(200);
+                .andReturn().getResponse();
+        Cookie session = java.util.Arrays.stream(opened.getCookies()).filter(c -> !c.getName().equals("XSRF-TOKEN")).findFirst().orElseThrow();
+        assertThat(mvc.perform(get("/api/home").cookie(session)).andReturn().getResponse().getStatus()).isEqualTo(200);
     }
 
     @Test

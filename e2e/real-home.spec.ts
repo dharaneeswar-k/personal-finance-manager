@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-import { login, setClock, test } from './helpers';
+import { API_ROOT, login, setClock, STACK, test } from './helpers';
 
 /**
  * The strongest check of the design: the sample numbers are typed into the real app, over four days, through the real API.
@@ -53,7 +53,7 @@ test('the real Home is the approved picture', async ({ page, browser }, info) =>
   }
   const { token: key } = await send<{ token: string }>('POST', '/sms/token');
   for (const ref of ['123456789012', '123456789013']) {
-    await page.request.post('http://localhost:8082/api/ingest/sms', { headers: { authorization: key.startsWith('Bearer') ? key : `Bearer ${key}` }, data: { text: `ICICI Bank Acct XX123 debited for Rs 75.00 on 27-Dec-26; RAVI KUMAR credited. UPI:${ref}` } });
+    await page.request.post(API_ROOT + '/api/ingest/sms', { headers: { authorization: key.startsWith('Bearer') ? key : `Bearer ${key}` }, data: { text: `ICICI Bank Acct XX123 debited for Rs 75.00 on 27-Dec-26; RAVI KUMAR credited. UPI:${ref}` } });
   }
 
   const options = { viewport: { width: 390, height: 1922 }, deviceScaleFactor: 2, reducedMotion: 'reduce' as const, timezoneId: 'Asia/Kolkata' };
@@ -61,7 +61,7 @@ test('the real Home is the approved picture', async ({ page, browser }, info) =>
   await design.goto(`file://${path.resolve('ui-reference/home.html')}`);
   await design.evaluate(() => document.fonts.ready);
   const real = await (await browser.newContext({ ...options, storageState: await page.context().storageState() })).newPage();
-  await real.goto('http://localhost:5174/');
+  await real.goto(`${STACK ?? 'http://localhost:5174'}/`);
   await expect(real.getByText('Hi, Ravi')).toBeVisible();
   await real.locator('.head .title').evaluate((e) => { e.textContent = 'Hi, Dharaneeswar'; });
   await real.evaluate(() => document.fonts.ready);

@@ -9,6 +9,6 @@ docker start money-dev-db >/dev/null 2>&1 || docker run -d --name money-dev-db -
 until docker exec money-dev-db pg_isready -h 127.0.0.1 -U money >/dev/null 2>&1; do sleep 0.3; done
 [ -d node_modules ] || npm ci
 trap 'kill 0' EXIT
-(cd api && COOKIE_SECURE=false mvn -q spring-boot:run) &
+(cd api && COOKIE_SECURE=false APP_URL=http://localhost:5173 mvn -q spring-boot:run) &
 npm run dev &
 wait

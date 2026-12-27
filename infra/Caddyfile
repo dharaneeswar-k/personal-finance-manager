@@ -2,21 +2,31 @@
 	admin off
 }
 
-:80 {
+# On this computer SITE is ":80". On a server it is the name, and Caddy gets the HTTPS certificate by itself.
+{$SITE::80} {
 	encode zstd gzip
 	header {
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		-Server
 	}
-	handle /api/* {
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000"
+	@api path /api/* /webauthn/* /login/webauthn
+	handle @api {
+		request_body {
+			max_size 6MB
+		}
 		reverse_proxy api:8081
 	}
 	handle {
 		root * /srv
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/* /start/* /icon-*
+		header @pages Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}

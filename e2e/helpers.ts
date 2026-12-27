@@ -1,7 +1,13 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
-const API = 'http://localhost:8082/api/test';
+/** STACK is set when the finished containers are tested instead of the development server. */
+export const STACK = process.env.STACK;
+export const API_ROOT = STACK ?? 'http://localhost:8082';
+const API = `${API_ROOT}/api/test`;
 export const PASSWORD = 'test-password-1';
+
+/** Safari's words for a request to our own server that stopped because the test opened another page. */
+const cancelled = (text: string) => /localhost:\d+\/api\/\S+ due to access control checks\.$/.test(text);
 
 /** Every test starts empty at 10:00 on 10 January 2027 in India, and fails on any browser error. */
 export const test = base.extend<{ errors: string[] }>({
@@ -10,8 +16,8 @@ export const test = base.extend<{ errors: string[] }>({
     await request.post(`${API}/reset`);
     await page.clock.install({ time: new Date('2027-01-10T04:30:00Z') });
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('401')) errors.push(m.text()); });
+    page.on('pageerror', (e) => { if (!cancelled(e.message)) errors.push(e.message); });
+    page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('401') && !cancelled(m.text())) errors.push(m.text()); });
     await use(errors);
     expect(errors).toEqual([]);
   }, { auto: true }],

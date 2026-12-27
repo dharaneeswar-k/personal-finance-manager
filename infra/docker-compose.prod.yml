@@ -1,0 +1,16 @@
+# Added on a server. Only Caddy can be reached from outside; the database and Python have no open port.
+services:
+  api:
+    environment:
+      APP_URL: https://${SITE:?The name of the site, for example money.example.com}
+      COOKIE_SECURE: "true"
+  web:
+    environment:
+      SITE: ${SITE}
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes: [caddy:/data]
+volumes:
+  caddy:

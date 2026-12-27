@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Icon } from '../components/Icon';
-import { BackHeader, Box, CategoryStrip, Chips, message, useToast, Wait } from '../components/ui';
+import { BackHeader, Box, CategoryStrip, Chips, DateBox, message, useToast, Wait } from '../components/ui';
 import { api, newKey, queries, refreshAll, type Account, type Category, type Txn } from '../lib/api';
 import { usable, useAccounts, useCategories } from '../lib/data';
 import { indiaToday } from '../lib/dates';
@@ -77,7 +77,7 @@ function Edit({ txn, accounts, categories }: { txn: Txn; accounts: Account[]; ca
         {txn.merchant && <div className="label">{txn.merchant}</div>}
         <Box money label="Amount" value={amount} onChange={setAmount} />
         <Box label="Note" value={note} onChange={setNote} maxLength={200} />
-        <label className="glass box line"><span className="soft">Date</span><input type="date" required max={indiaToday()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
+        <DateBox label="Date" max={indiaToday()} value={date} onChange={(d) => d && setDate(d)} />
       </div>
       {split ? (
         <section>

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { addExpense, login, noSidewaysScroll, setLimit, shot, test } from './helpers';
+import { addExpense, API_ROOT, login, noSidewaysScroll, setLimit, shot, test } from './helpers';
 
 // Made-up numbers and names, in the style of his real messages.
 const SWIGGY = 'ICICI Bank Savings Account XX123 is debited for Rs 250.00 on 10-Jan-27 at 09:10:02 for payment to SWIGGY from UPI App. UPI Ref. No.: 222233334444. Call 18000000 for dispute.';
@@ -15,7 +15,7 @@ async function phone(page: Page) {
   await page.getByRole('button', { name: 'Make my key' }).tap();
   const key = await page.getByText(/^Bearer /).textContent();
   return async (text: string, word: string) => {
-    const res = await fetch('http://localhost:8082/api/ingest/sms', { method: 'POST', headers: { authorization: key!, 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const res = await fetch(API_ROOT + '/api/ingest/sms', { method: 'POST', headers: { authorization: key!, 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
     expect([res.status, await res.text()]).toEqual([202, word]);
   };
 }

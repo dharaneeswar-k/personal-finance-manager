@@ -1,5 +1,7 @@
 import { expect } from '@playwright/test';
-import { noSidewaysScroll, test } from './helpers';
+import { noSidewaysScroll, STACK, test } from './helpers';
+
+test.skip(!!STACK, 'The sample screens are not in the real build');
 
 for (const width of [360, 390, 430]) {
   test(`Home with the sample numbers at ${width} px`, async ({ page }, info) => {

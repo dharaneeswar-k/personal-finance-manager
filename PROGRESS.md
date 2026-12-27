@@ -2,8 +2,8 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 6
-**Waiting for the user:** nothing blocks the build. Later: more SMS kinds (card, ATM, failed), one slice email, one statement per bank
+**Current phase:** all 11 built. Stopped before anything goes online, as planned
+**Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
 | Phase | Status | Proof (test run, screenshot, commit) |
 |---|---|---|
@@ -13,14 +13,15 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 3. Add, History, live Home | Done | `e2e/main.spec.ts`, `e2e/screenshots/phase-3/` |
 | 4. Daily limit and Undiyal | Done | `UndiyalTest`, `UndiyalApiTest`, midnight browser test, `e2e/screenshots/phase-4/` |
 | 5. Bank SMS | Done for ICICI and Union Bank | `ParserTest`, `SmsApiTest`, `e2e/sms.spec.ts`. All 5 real messages read correctly (checked outside git) |
-| 6. Plan | Not started | |
-| 7. Investments | Not started | |
-| 8. Reports, import, export | Not started | |
-| 9. Python | Not started (only a `/health` stub) | |
-| 10. Phone app and safety | Not started | |
-| 11. Ready to host | Not started | |
+| 6. Plan | Done | `PlanTest`, `PlanRulesTest`, `e2e/plan.spec.ts`. The real, logged-in Home with typed-in sample numbers differs 0.003% from the approved picture (`e2e/real-home.spec.ts`) |
+| 7. Investments | Done, live fund prices not checked | `compare.mjs` investments 0.025%, add-fd 0.000%. `InvestmentRulesTest`, `InvestmentTest`, `e2e/invest.spec.ts` |
+| 8. Reports, import, export | Done, real statements not checked | `SheetRowsTest`, `ReportsTest`, `e2e/reports.spec.ts`. A statement read twice adds nothing |
+| 9. Python | Done, category model off until there is enough real data | 12 Python tests, `InsightTest`, `e2e/insight.spec.ts`. Settings shows how many payments are missing |
+| 10. Phone app and safety | Done | `SafetyTest`, `PushCryptoTest` (the example in the standard), `e2e/phone.spec.ts`: offline entries and a lost answer both give one entry. Backup restored into an empty database. 0 package warnings from `npm audit`. First load on slow 4G with a 4x slower processor: 1.4 s, again: 0.3 s |
+| 11. Ready to host | Done, nothing is online | Production compose with HTTPS and a clean database passes the browser tests (24, the other 5 need development-only screens). Update, automatic rollback, password change, backup and restore scripts were run |
 
-Browser tests: 12 pass in Chromium and the same 12 in WebKit.
+Browser tests: BROWSERLINE
+Backend: BACKLINE. Python: 12. Web units: 8.
 
 ## Versions pinned
 
@@ -34,6 +35,9 @@ Checked on 27 December 2026.
 | React, React Router, TanStack Query | 19.3.1, 8.5.5, 5.108.11 |
 | Vite, TypeScript, Vitest, Oxlint | 8.4.6, 7.1.2, 5.1.2, 1.99.0 |
 | Playwright | 1.63.0, not the newest: it matches the browser already in the cloud workspace |
+| scikit-learn, NumPy, joblib | 1.10.0, 2.5.5, 1.6.0 |
+| fastexcel, ArchUnit | 0.20.4, 1.5.1 |
+| vite-plugin-pwa, Workbox | 2.0.0, 7.4.1, with glob and minimatch raised to fixed versions in `package.json` |
 | Python, FastAPI, Uvicorn, pytest, Ruff | 3.13, 0.169.0, 0.58.0, 9.2.0, 0.17.8 |
 
 ## Defaults taken
@@ -65,10 +69,32 @@ Bank SMS:
 - A message no parser can read is kept with every unknown capitalised word hidden, for 30 days
 - The words for the iPhone automations are `debited`, `Dr Rs` and `redited`
 
+Plan, investments, reports, import:
+
+- Unread notices change only what a screen reader says on the bell: the design has no dot
+- Import of rows older than the account's first day keeps the balance he typed
+- In an import, "maybe the same" rows start unticked. An unknown category name goes to "Payments to check"
+- What you are worth: one point each month, saved at 23:55 and drawn from the last one
+- A price he paid is replaced by the fund's own price when one is known
+
+Python and "Can I afford this?":
+
+- It counts up to the day before the next salary in Bills, or to the month's end when there is none
+- The model never sees payments to people. Forecast is hidden when Python is stopped
+- At most one unusual spending question a day, only above ₹500 and with 20 earlier payments in that category
+
+Phone and safety:
+
+- The last data and unsent entries stay on the phone. Logging out removes the data; unsent entries stay until they are sent
+- Notifications hide amounts, come between 8:00 and 22:00, and only through Apple, Google, Mozilla or Microsoft
+- Logins last 30 days and survive a restart. Backups leave them out
+- The server's notification keys are made in the database the first time they are needed
+
 ## Known problems
 
-- Budgets cannot be added yet, so Home shows only "Add budget", which opens Plan (Phase 6)
-- Plan, Reports and Notifications are placeholders
-- Restarting the backend logs him out. Sessions move to the database with the session list in Phase 10
-- `./start.sh` was checked here in parts (images built, then the stack started), because this workspace's network proxy needs special base images.
-- Not tried on a real iPhone, only in WebKit
+- The live AMFI price file was never read here: this workspace's network blocks `portal.amfiindia.com`. The reader is tested on made-up rows in the published layout. The first evening online will show if it works
+- Bank statement layouts are guessed from column names. Not checked with a real file from any of the three banks
+- A real push from Apple was not tried. The encryption matches the example in the standard, and sending was tested against a stand-in
+- Face ID was tested with Chromium's test passkey, not on an iPhone. Nothing was tried on a real iPhone
+- Images for ARM: `api` and `web` were built here. For `ml` only checked that every package has an ARM version. The GitHub workflow builds all three
+- `./start.sh` needs other base images in this workspace because of its proxy, so here the images were built with those

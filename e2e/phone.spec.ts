@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
-import { addExpense, login, noSidewaysScroll, shot, test, type } from './helpers';
+import { addExpense, login, noSidewaysScroll, shot, STACK, test, type } from './helpers';
 
-const BUILT = 'http://localhost:5175';
+const BUILT = STACK ?? 'http://localhost:5175';
 
 async function fillExpense(page: Page, amount: string) {
   await page.getByRole('link', { name: 'Add a transaction' }).tap();
@@ -87,11 +87,11 @@ test('installed app: opens without a network with the last numbers, and forgets 
   errors.length = 0;
 });
 
-test('notifications: off at first, and the server can refuse', async ({ page, browserName }) => {
+test('notifications: he is told to install the app first', async ({ page }) => {
+  test.skip(!!STACK, 'with the service worker the switch is shown');
   await login(page);
   await page.goto('/settings');
   await expect(page.getByText('Put the app on your Home Screen first')).toBeVisible(); // no service worker while developing
-  test.skip(browserName === 'webkit', 'needs the notification permission of Chromium');
 });
 
 test('a passkey logs in, and logins can be ended', async ({ page, context, browser, browserName, errors }) => {
@@ -107,7 +107,7 @@ test('a passkey logs in, and logins can be ended', async ({ page, context, brows
   await expect(page.getByText('Passkey added')).toBeVisible();
   await expect(page.getByRole('button', { name: /Remove passkey/ })).toHaveCount(1);
 
-  const laptop = await browser.newContext({ baseURL: 'http://localhost:5174', hasTouch: true });
+  const laptop = await browser.newContext({ baseURL: STACK ?? 'http://localhost:5174', ignoreHTTPSErrors: true, hasTouch: true });
   const other = await laptop.newPage();
   await login(other);
   await page.reload();
