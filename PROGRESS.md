@@ -20,8 +20,8 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 10. Phone app and safety | Done | `SafetyTest`, `PushCryptoTest` (the example in the standard), `e2e/phone.spec.ts`: offline entries and a lost answer both give one entry. Backup restored into an empty database. 0 package warnings from `npm audit`. First load on slow 4G with a 4x slower processor: 1.4 s, again: 0.3 s |
 | 11. Ready to host | Done, nothing is online | Production compose with HTTPS and a clean database passes the browser tests (24, the other 5 need development-only screens). Update, automatic rollback, password change, backup and restore scripts were run |
 
-Browser tests: BROWSERLINE
-Backend: BACKLINE. Python: 12. Web units: 8.
+Browser tests: 29 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 151 tests. Python: 12. Web units: 8.
 
 ## Versions pinned
 
