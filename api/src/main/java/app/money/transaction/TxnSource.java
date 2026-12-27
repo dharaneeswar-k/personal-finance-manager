@@ -32,4 +32,5 @@ public class TxnSource {
     }
 
     public Long getTxnId() { return txnId; }
+    public void setTxnId(long txnId) { this.txnId = txnId; }
 }

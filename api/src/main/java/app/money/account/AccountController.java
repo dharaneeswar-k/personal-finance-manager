@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +33,7 @@ class AccountController {
 
     record Change(@Size(max = 40, message = "Use a shorter name.") String name,
                   @Min(value = -MAX, message = "This amount is too large.") @Max(value = MAX, message = "This amount is too large.") Long openingBalancePaise,
-                  Boolean active) {}
+                  Boolean active, @Pattern(regexp = "|\\d{3,6}", message = "Type 3 to 6 digits, or leave it empty.") String lastDigits) {}
 
     @GetMapping
     List<AccountView> list() {
@@ -47,7 +48,7 @@ class AccountController {
 
     @PatchMapping("/{id}")
     List<AccountView> change(@PathVariable long id, @Valid @RequestBody Change body) {
-        service.change(id, body.name(), body.openingBalancePaise(), body.active());
+        service.change(id, body.name(), body.openingBalancePaise(), body.active(), body.lastDigits());
         return service.list();
     }
 }

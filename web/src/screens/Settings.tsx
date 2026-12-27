@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Icon } from '../components/Icon';
 import { Amt, BackHeader, Box, Chips, message, Switch, useHide, useToast, Wait } from '../components/ui';
-import { api, queries, refreshAll, type Account, type Category, type Favourite, type Settings as SettingsData } from '../lib/api';
+import { api, queries, refreshAll, type Account, type Category, type Favourite, type Rule, type Settings as SettingsData } from '../lib/api';
 import { useAccounts, useCategories } from '../lib/data';
 import { rupees, toInput, toPaise } from '../lib/money';
 import { POT } from '../lib/pot';
@@ -11,6 +13,7 @@ export function Settings() {
   const accounts = useAccounts();
   const categories = useCategories();
   const favourites = useQuery({ queryKey: ['favourites'], queryFn: () => api<Favourite[]>('/favourites') });
+  const rules = useQuery({ queryKey: ['rules'], queryFn: () => api<Rule[]>('/rules') });
   const health = useQuery({ queryKey: ['health'], queryFn: () => api<{ status: string }>('/health').then((h) => h.status).catch(() => 'DOWN'), refetchInterval: 30_000 });
   const toast = useToast();
   const { hidden } = useHide();
@@ -35,8 +38,8 @@ export function Settings() {
     }
   };
 
-  if (!settings.data || !accounts.data || !categories.data || !favourites.data) {
-    return <div className="screen"><BackHeader title="Settings" /><Wait error={settings.error ?? accounts.error ?? categories.error ?? favourites.error} retry={refreshAll} /></div>;
+  if (!settings.data || !accounts.data || !categories.data || !favourites.data || !rules.data) {
+    return <div className="screen"><BackHeader title="Settings" /><Wait error={settings.error ?? accounts.error ?? categories.error ?? favourites.error ?? rules.error} retry={refreshAll} /></div>;
   }
   const s = settings.data;
   return (
@@ -56,6 +59,7 @@ export function Settings() {
         <div className="glass list">{accounts.data.map((a) => <AccountRow key={a.id} account={a} save={save} />)}</div>
         <AddAccount save={save} />
       </Part>
+      <div className="glass list"><Link to="/settings/bank-sms" className="label"><span>Set up bank SMS</span><Icon name="line-chevron" /></Link></div>
       <Part title="Categories">
         <p className="soft">Tap one to change it. "Daily" means it counts in your daily limit.</p>
         <CategoryList kind="EXPENSE" items={categories.data} save={save} />
@@ -64,6 +68,12 @@ export function Settings() {
       {favourites.data.length > 0 && <Part title="Favourites">
         <div className="glass list">{favourites.data.map((f) => (
           <div key={f.id}><span className="label cut">{f.name} <Amt>{rupees(f.amountPaise)}</Amt></span><button type="button" className="link danger" aria-label={`Remove ${f.name}`} onClick={() => save(`/favourites/${f.id}`, 'DELETE', undefined, 'Favourite removed')}>Remove</button></div>
+        ))}</div>
+      </Part>}
+      {rules.data.length > 0 && <Part title="Shops I know">
+        <p className="soft">Payments to these are sorted by themselves.</p>
+        <div className="glass list">{rules.data.map((r) => (
+          <div key={r.id}><span className="cut"><span className="block label cut">{r.shop}</span><span className="block soft">{r.category}</span></span><button type="button" className="link danger" aria-label={`Forget ${r.shop}`} onClick={() => save(`/rules/${r.id}`, 'DELETE', undefined, 'I will ask again next time')}>Forget</button></div>
         ))}</div>
       </Part>}
       <div className="glass list">
@@ -92,17 +102,25 @@ function MoneyForm({ label, start, button, onSave, hidden, minus }: { label: str
 function AccountRow({ account: a, save }: { account: Account; save: Save }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(a.name);
+  const [digits, setDigits] = useState(a.lastDigits ?? '');
   const { hidden } = useHide();
+  const off = a.bankOffPaise;
   return open ? (
     <div style={{ display: 'grid' }}>
       <div className="row"><span className="label cut">{a.name}</span><button type="button" className="link" onClick={() => setOpen(false)}>Close</button></div>
       <Box label="Name" value={name} onChange={setName} maxLength={40} />
       {name.trim() && name !== a.name && <button type="button" className="link" onClick={() => save(`/accounts/${a.id}`, 'PATCH', { name }, 'Name saved')}>Save name</button>}
       <MoneyForm label="Balance before your first entry here" start={a.openingBalancePaise} button="Save balance" hidden={hidden} minus onSave={(p) => save(`/accounts/${a.id}`, 'PATCH', { openingBalancePaise: p }, 'Balance saved')} />
+      {a.bankSms && <Box label="Last digits of the account number" value={digits} onChange={(v) => setDigits(v.replace(/\D/g, ''))} maxLength={6} placeholder="Comes from the first bank SMS" />}
+      {digits !== (a.lastDigits ?? '') && <button type="button" className="link" onClick={() => save(`/accounts/${a.id}`, 'PATCH', { lastDigits: digits }, 'Digits saved')}>Save digits</button>}
+      {!!off && <>
+        <p className="soft">Your bank's last SMS shows <Amt>{rupees(Math.abs(off))}</Amt> {off > 0 ? 'more' : 'less'} than this app counted.</p>
+        <button type="button" className="link" onClick={() => save(`/accounts/${a.id}`, 'PATCH', { openingBalancePaise: a.openingBalancePaise + off }, 'Balance now matches your bank')}>Match my bank</button>
+      </>}
       <button type="button" className={`link${a.active ? ' danger' : ''}`} onClick={() => save(`/accounts/${a.id}`, 'PATCH', { active: !a.active }, a.active ? 'Account hidden' : 'Account is back')}>{a.active ? 'Hide this account' : 'Use this account again'}</button>
     </div>
   ) : (
-    <button type="button" onClick={() => setOpen(true)}><span className="label cut">{a.name}{!a.active && <span className="soft"> (hidden)</span>}</span><Amt className="list-amount">{rupees(a.balancePaise)}</Amt></button>
+    <button type="button" onClick={() => setOpen(true)}><span className="cut"><span className="block label cut">{a.name}{!a.active && <span className="soft"> (hidden)</span>}</span>{!!off && <span className="block soft">Not the same as your bank</span>}</span><Amt className="list-amount">{rupees(a.balancePaise)}</Amt></button>
   );
 }
 

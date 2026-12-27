@@ -12,6 +12,7 @@ import app.money.rules.MoneyRules;
 import app.money.rules.MoneyRules.Spend;
 import app.money.rules.MonthPeriod;
 import app.money.rules.TxnStatus;
+import app.money.sms.SmsInbox;
 import app.money.transaction.Ledger;
 import app.money.transaction.TransactionService;
 import app.money.transaction.Txns;
@@ -44,9 +45,10 @@ public class HomeController {
     private final UndiyalService undiyal;
     private final IndiaTime time;
     private final JdbcClient db;
+    private final SmsInbox inbox;
 
     HomeController(AppUsers users, AccountService accounts, Categories categories, Ledger ledger, Txns txns,
-                   TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, JdbcClient db) {
+                   TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, JdbcClient db, SmsInbox inbox) {
         this.users = users;
         this.accounts = accounts;
         this.categories = categories;
@@ -57,6 +59,7 @@ public class HomeController {
         this.undiyal = undiyal;
         this.time = time;
         this.db = db;
+        this.inbox = inbox;
     }
 
     public record Today(boolean limitSet, long leftPaise, long spentPaise, long limitPaise, long overPaise) {}
@@ -92,7 +95,7 @@ public class HomeController {
                 new Today(!limits.all().isEmpty(), Math.max(0, limit - spentToday), spentToday, limit, Math.max(0, spentToday - limit)),
                 new Month(income, spent, income - spent),
                 new Pot(pot.started(), pot.totalPaise(), pot.yesterdayPaise()),
-                txns.countByStatusAndDeletedAtIsNull(TxnStatus.NEEDS_CHECK),
+                txns.countByStatusAndDeletedAtIsNull(TxnStatus.NEEDS_CHECK) + inbox.countUnread(),
                 budgets(month, spending),
                 new AccountList(items.stream().mapToLong(AccountItem::balancePaise).sum(), items), recent);
     }

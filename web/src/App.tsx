@@ -5,6 +5,8 @@ import { HideProvider, ToastProvider, Wait } from './components/ui';
 import { api, ApiError, queries, refreshAll } from './lib/api';
 import { untilIndiaMidnight } from './lib/dates';
 import { Add } from './screens/Add';
+import { BankSms } from './screens/BankSms';
+import { Check } from './screens/Check';
 import { Entry } from './screens/Entry';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
@@ -53,6 +55,8 @@ function Private() {
       <Route path="/history" element={<History />} />
       <Route path="/entry/:id" element={<Entry />} />
       <Route path="/undiyal" element={<Undiyal />} />
+      <Route path="/check" element={<Check />} />
+      <Route path="/settings/bank-sms" element={<BankSms />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/plan" element={<Soon tab="Plan" text="Budgets, bills, goals and investments will be here." />} />
       <Route path="/reports" element={<Soon tab="Reports" text="Your weekly, monthly and yearly reports will be here." />} />

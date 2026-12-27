@@ -55,16 +55,22 @@ export type HomeData = {
   accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };
   recent: { id: number; name: string; when: string; account: string; amountPaise: number }[];
 };
-export type Account = { id: number; name: string; type: 'BANK' | 'CASH' | 'CARD' | 'WALLET' | 'INVESTMENT'; openingBalancePaise: number; balancePaise: number; active: boolean };
+export type Account = { id: number; name: string; type: 'BANK' | 'CASH' | 'CARD' | 'WALLET' | 'INVESTMENT'; openingBalancePaise: number; balancePaise: number; active: boolean; bankSms: boolean; lastDigits: string | null; bankOffPaise: number | null };
 export type Category = { id: number; name: string; kind: 'EXPENSE' | 'INCOME'; icon: string; colour: string; countsInDailyLimit: boolean; active: boolean; uses: number };
 export type Favourite = { id: number; name: string; amountPaise: number; categoryId: number; accountId: number };
 export type TxnType = 'EXPENSE' | 'INCOME' | 'TRANSFER_OUT' | 'TRANSFER_IN' | 'REFUND' | 'LENT' | 'BORROWED' | 'REPAYMENT_IN' | 'REPAYMENT_OUT';
 export type Part = { categoryId: number; category: string; amountPaise: number };
 export type Txn = {
-  id: number; type: TxnType; status: string; name: string; amountPaise: number; date: string; accountId: number; account: string;
+  id: number; type: TxnType; status: string; name: string; amountPaise: number; date: string; at: string; accountId: number; account: string;
   toAccountId: number | null; toAccount: string | null; categoryId: number | null; category: string | null;
   merchant: string | null; note: string | null; refundOf: number | null; parts: Part[];
 };
+export type ToCheck = {
+  payments: { entry: Txn; maybeSame: Txn | null; maybeTransfer: Txn | null }[];
+  messages: { id: number; bank: string; text: string | null; receivedAt: string }[];
+};
+export type SmsSetup = { ready: boolean; lastUsedAt: string | null; lastResult: string | null };
+export type Rule = { id: number; shop: string; category: string };
 export type HistoryPage = { days: { date: string; spentPaise: number; items: Txn[] }[]; next: string | null };
 export type PotData = {
   started: boolean; totalPaise: number; yesterdayPaise: number | null;

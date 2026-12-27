@@ -24,18 +24,20 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 class SecurityConfig {
+    /** Checks its own key, never the login cookie, so CSRF does not apply. */
+    private static final String SMS = "/api/ingest/sms";
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, JsonMapper json, Environment env) throws Exception {
         if (env.acceptsProfiles(Profiles.of("e2e"))) {
-            http.csrf(c -> c.spa().ignoringRequestMatchers("/api/test/**"));
+            http.csrf(c -> c.spa().ignoringRequestMatchers("/api/test/**", SMS));
             http.authorizeHttpRequests(a -> a.requestMatchers("/api/test/**").permitAll());
         } else {
-            http.csrf(c -> c.spa());
+            http.csrf(c -> c.spa().ignoringRequestMatchers(SMS));
         }
         return http
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/login", "/api/health").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/health", SMS).permitAll()
                         .anyRequest().authenticated())
                 .formLogin(f -> f.disable())
                 .httpBasic(b -> b.disable())

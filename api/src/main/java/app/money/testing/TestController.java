@@ -38,9 +38,10 @@ class TestController {
 
     @PostMapping("/reset")
     void reset() {
-        db.sql("truncate txn, txn_split, txn_source, daily_limit, undiyal_move, undiyal_day, budget cascade").update();
-        db.sql("update account set opening_balance = 0, opening_date = null").update();
+        db.sql("truncate txn, txn_split, txn_source, sms_inbox, ingest_token, category_feedback, daily_limit, undiyal_move, undiyal_day, budget cascade").update();
+        db.sql("update account set opening_balance = 0, opening_date = null, last4 = null, bank_balance = null, bank_balance_at = null").update();
         db.sql("update app_user set undiyal_start = null, month_start_day = 1, overspend_uses_undiyal = true").update();
+        db.sql("delete from merchant_rule where source = 'USER'").update();
         db.sql("delete from favourite where name <> 'Tea'").update();
     }
 }

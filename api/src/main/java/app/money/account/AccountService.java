@@ -20,7 +20,9 @@ public class AccountService {
         this.time = time;
     }
 
-    public record AccountView(long id, String name, Account.Type type, long openingBalancePaise, long balancePaise, boolean active) {}
+    /** bankOffPaise: how much more the bank said he had than the app counted at that moment. Null when no message showed a balance. */
+    public record AccountView(long id, String name, Account.Type type, long openingBalancePaise, long balancePaise, boolean active,
+                              boolean bankSms, String lastDigits, Long bankOffPaise) {}
 
     /** Balance = opening balance plus all movements. A card's balance is negative when he owes money. */
     @Transactional(readOnly = true)
@@ -28,8 +30,14 @@ public class AccountService {
         Map<Long, Long> moved = ledger.movedByAccount();
         return accounts.findAllByOrderBySortAscIdAsc().stream()
                 .map(a -> new AccountView(a.getId(), a.getName(), a.getType(), a.getOpeningBalance(),
-                        a.getOpeningBalance() + moved.getOrDefault(a.getId(), 0L), a.isActive()))
+                        a.getOpeningBalance() + moved.getOrDefault(a.getId(), 0L), a.isActive(),
+                        a.getBankCode() != null, a.getLast4(), bankOff(a)))
                 .toList();
+    }
+
+    private Long bankOff(Account a) {
+        if (a.getBankBalance() == null) return null;
+        return a.getBankBalance() - a.getOpeningBalance() - ledger.movedUntil(a.getId(), a.getBankBalanceAt());
     }
 
     @Transactional
@@ -40,10 +48,11 @@ public class AccountService {
     }
 
     @Transactional
-    public void change(long id, String name, Long opening, Boolean active) {
+    public void change(long id, String name, Long opening, Boolean active, String lastDigits) {
         Account account = accounts.findById(id).orElseThrow(() -> ApiException.notFound("account"));
         if (name != null && !name.isBlank()) account.setName(name.strip());
         if (opening != null) account.setOpening(opening, time.today());
         if (active != null) account.setActive(active);
+        if (lastDigits != null) account.setLast4(lastDigits.isBlank() ? null : lastDigits);
     }
 }

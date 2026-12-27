@@ -59,11 +59,6 @@ class TransactionController {
         return history.page(new HistoryService.Filter(accountId, categoryId, from, to, direction, q, before));
     }
 
-    @GetMapping("/to-check")
-    List<TxnView> toCheck() {
-        return service.toCheck();
-    }
-
     @GetMapping("/{id}")
     TxnView one(@PathVariable long id) {
         return service.one(id);

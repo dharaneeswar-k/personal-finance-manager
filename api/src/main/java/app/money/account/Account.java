@@ -6,6 +6,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -20,6 +21,8 @@ public class Account {
     private Type type;
     private String bankCode;
     private String last4;
+    private Long bankBalance;
+    private Instant bankBalanceAt;
     private long openingBalance;
     private LocalDate openingDate;
     private int sort;
@@ -39,6 +42,17 @@ public class Account {
     public Type getType() { return type; }
     public String getBankCode() { return bankCode; }
     public String getLast4() { return last4; }
+    public void setLast4(String digits) { this.last4 = digits; }
+    public Long getBankBalance() { return bankBalance; }
+    public Instant getBankBalanceAt() { return bankBalanceAt; }
+
+    /** The balance in the newest bank message. A late, older message does not replace it. */
+    public void bankSays(Long balance, Instant at) {
+        if (balance == null || bankBalanceAt != null && at.isBefore(bankBalanceAt)) return;
+        bankBalance = balance;
+        bankBalanceAt = at;
+    }
+
     public long getOpeningBalance() { return openingBalance; }
     public void setOpening(long balance, LocalDate date) { this.openingBalance = balance; this.openingDate = date; }
     public LocalDate getOpeningDate() { return openingDate; }

@@ -20,6 +20,11 @@ export function dayName(day: string, today: string): string {
   return show(day, { day: 'numeric', month: 'long', ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }) });
 }
 
+/** 9:27 pm, in India */
+export const timeIn = (instant: string) =>
+  new Date(instant).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+export const dayOf = (instant: string) => indiaToday(Date.parse(instant));
+
 const INDIA = 5.5 * 3600_000;
 const DAY = 24 * 3600_000;
 export const indiaToday = (now = Date.now()) => new Date(now + INDIA).toISOString().slice(0, 10);

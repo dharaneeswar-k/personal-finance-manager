@@ -7,6 +7,8 @@ import app.money.rules.MoneyRules.Spend;
 import app.money.rules.Movement;
 import app.money.rules.TxnStatus;
 import app.money.rules.TxnType;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,6 +76,14 @@ public class Ledger {
                             TxnStatus.valueOf(rs.getString(3)), rs.getLong(4)), Long::sum);
                 });
         return out;
+    }
+
+    /** Everything that moved in one account up to a moment, to compare with the balance in a bank message. */
+    public long movedUntil(long accountId, Instant until) {
+        return db.sql("select type, status, amount from txn where deleted_at is null and account_id = ? and txn_at <= ?")
+                .param(accountId).param(Timestamp.from(until))
+                .query((rs, n) -> MoneyRules.balanceEffect(TxnType.valueOf(rs.getString(1)), TxnStatus.valueOf(rs.getString(2)), rs.getLong(3)))
+                .list().stream().mapToLong(Long::longValue).sum();
     }
 
     public Map<Long, Long> usesByCategorySince(LocalDate day) {

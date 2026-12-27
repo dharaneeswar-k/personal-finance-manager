@@ -4,6 +4,7 @@ import app.money.account.Account;
 import app.money.account.Accounts;
 import app.money.category.Categories;
 import app.money.category.Category;
+import app.money.category.MerchantRules;
 import app.money.common.ApiException;
 import app.money.common.IndiaTime;
 import app.money.rules.TxnStatus;
@@ -28,14 +29,16 @@ public class TransactionService {
     private final TxnSources sources;
     private final Accounts accounts;
     private final Categories categories;
+    private final MerchantRules rules;
     private final IndiaTime time;
 
-    TransactionService(Txns txns, TxnSplits splits, TxnSources sources, Accounts accounts, Categories categories, IndiaTime time) {
+    TransactionService(Txns txns, TxnSplits splits, TxnSources sources, Accounts accounts, Categories categories, MerchantRules rules, IndiaTime time) {
         this.txns = txns;
         this.splits = splits;
         this.sources = sources;
         this.accounts = accounts;
         this.categories = categories;
+        this.rules = rules;
         this.time = time;
     }
 
@@ -101,10 +104,14 @@ public class TransactionService {
             txn.setAccountId(account(c.accountId()).getId());
         }
         if (c.categoryId() != null && !split) {
+            Long before = txn.getCategoryId();
             if (txn.getType() == TxnType.EXPENSE || txn.getType() == TxnType.REFUND) {
                 txn.setCategoryId(category(c.categoryId(), Category.Kind.EXPENSE));
             } else if (txn.getType() == TxnType.INCOME) {
                 txn.setCategoryId(category(c.categoryId(), Category.Kind.INCOME));
+            }
+            if (txn.getMerchantRaw() != null && !txn.getType().isTransfer() && !c.categoryId().equals(before)) {
+                rules.chose(id, txn.getMerchantRaw(), txn.getAmount(), before, c.categoryId());
             }
             if (txn.getStatus() == TxnStatus.NEEDS_CHECK) txn.setStatus(TxnStatus.OK);
         }
@@ -183,11 +190,6 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public List<TxnView> toCheck() {
-        return views(txns.findByStatusAndDeletedAtIsNullOrderByTxnAtDesc(TxnStatus.NEEDS_CHECK));
-    }
-
-    @Transactional(readOnly = true)
     public TxnView one(long id) {
         return view(find(id));
     }
@@ -229,7 +231,7 @@ public class TransactionService {
             case LENT -> "Lent";
             case BORROWED -> "Borrowed";
             case REPAYMENT_IN, REPAYMENT_OUT -> "Paid back";
-            default -> c == null ? "Expense" : c.getName();
+            default -> c != null ? c.getName() : t.getType() == TxnType.INCOME ? "Money in" : "Expense";
         };
     }
 

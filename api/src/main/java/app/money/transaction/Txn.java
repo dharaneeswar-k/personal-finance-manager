@@ -55,6 +55,11 @@ public class Txn {
     public LocalDate getTxnDate() { return txnDate; }
     public String getMerchant() { return merchant; }
     public void setMerchant(String merchant) { this.merchant = merchant; }
+    /** The shop or person exactly as the bank wrote it. */
+    public String getMerchantRaw() { return merchantRaw; }
+    public void setMerchantRaw(String merchantRaw) { this.merchantRaw = merchantRaw; }
+    public String getRefNo() { return refNo; }
+    public void setRefNo(String refNo) { this.refNo = refNo; }
     public Long getCategoryId() { return categoryId; }
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public String getNote() { return note; }

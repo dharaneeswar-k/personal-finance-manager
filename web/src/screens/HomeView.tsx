@@ -60,7 +60,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
       </Link>
 
       {home.toCheckCount > 0 && (
-        <Link to="/history" className="glass check">
+        <Link to="/check" className="glass check">
           <span className="badge">{home.toCheckCount}</span>
           <span className="grow"><span className="block label">Payments to check</span><span className="block soft">Tell me what these were for</span></span>
           <Icon name="line-chevron" />

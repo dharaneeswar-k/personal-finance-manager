@@ -4,7 +4,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/money}
     username: ${DB_USER:money}
     password: ${DB_PASSWORD:}
-    hikari.maximum-pool-size: 5
+    hikari:
+      maximum-pool-size: 5
+      data-source-properties:
+        logServerErrorDetail: false # that detail can hold amounts and reference numbers
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate

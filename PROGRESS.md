@@ -2,8 +2,8 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 5, waiting for bank SMS samples
-**Waiting for the user:** real, masked SMS samples for slice, Union Bank and ICICI (message in `docs/06-banks-and-sms.md`)
+**Current phase:** 6
+**Waiting for the user:** nothing blocks the build. Later: more SMS kinds (card, ATM, failed), one slice email, one statement per bank
 
 | Phase | Status | Proof (test run, screenshot, commit) |
 |---|---|---|
@@ -12,7 +12,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2. Backend core | Done | 54 backend tests, on real Postgres. Every row of the spending and income table is in `MoneyRulesTest` |
 | 3. Add, History, live Home | Done | `e2e/main.spec.ts`, `e2e/screenshots/phase-3/` |
 | 4. Daily limit and Undiyal | Done | `UndiyalTest`, `UndiyalApiTest`, midnight browser test, `e2e/screenshots/phase-4/` |
-| 5. Bank SMS | Waiting for samples | |
+| 5. Bank SMS | Done for ICICI and Union Bank | `ParserTest`, `SmsApiTest`, `e2e/sms.spec.ts`. All 5 real messages read correctly (checked outside git) |
 | 6. Plan | Not started | |
 | 7. Investments | Not started | |
 | 8. Reports, import, export | Not started | |
@@ -55,6 +55,15 @@ Chosen while building:
 - "Payments to check" is hidden on Home when there are none
 - Two new icons in the same style: `other` and `income`
 - Tea ₹15 (Food, Cash) is there as the first favourite
+
+Bank SMS:
+
+- slice sends no SMS, only email. Its entries come by hand or import. An iPhone email automation can use the same address later; it needs one real, masked email
+- Not covered yet, because there is no sample: card payment, ATM withdrawal, failed or reversed payment. They wait in "Payments to check"
+- The first message from a bank teaches that account's last digits. Other digits are never guessed
+- "Never share OTP" at the end of a normal payment is a warning, not an OTP. A message that carries an OTP is dropped before anything is saved
+- A message no parser can read is kept with every unknown capitalised word hidden, for 30 days
+- The words for the iPhone automations are `debited`, `Dr Rs` and `redited`
 
 ## Known problems
 

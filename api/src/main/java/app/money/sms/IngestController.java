@@ -1,0 +1,84 @@
+package app.money.sms;
+
+import app.money.common.ApiException;
+import app.money.common.IndiaTime;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** The address the iPhone Shortcut sends to, and its setup in Settings. */
+@RestController
+class IngestController {
+    private static final int MAX_TEXT = 2000, MAX_BODY = 16_000, PER_MINUTE = 60;
+    private final IngestTokens tokens;
+    private final SmsService sms;
+    private final JsonMapper json;
+    private final IndiaTime time;
+    private final Deque<Instant> calls = new ArrayDeque<>();
+
+    IngestController(IngestTokens tokens, SmsService sms, JsonMapper json, IndiaTime time) {
+        this.tokens = tokens;
+        this.sms = sms;
+        this.json = json;
+        this.time = time;
+    }
+
+    record Setup(boolean ready, Instant lastUsedAt, String lastResult) {}
+    record NewToken(String token) {}
+
+    /** The key is checked before the body is read, so a stranger cannot make the server work. */
+    @PostMapping("/api/ingest/sms")
+    ResponseEntity<String> receive(@RequestHeader(name = "Authorization", required = false) String authorization, HttpServletRequest request) throws IOException {
+        String token = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7) ? authorization.substring(7).strip() : "";
+        long id = tokens.find(token).orElseThrow(() ->
+                new ApiException(HttpStatus.UNAUTHORIZED, "BAD_TOKEN", "This key does not work. Make a new one in Settings."));
+        if (!allowed()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY", "Too many messages. Wait a minute.");
+        byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
+        String text = body.length > MAX_BODY ? null : text(body);
+        if (text == null || text.isBlank() || text.length() > MAX_TEXT) {
+            throw ApiException.bad("INVALID", "Send the message as \"text\", up to 2,000 characters.");
+        }
+        String word = sms.receive(text).word;
+        tokens.used(id, word);
+        return ResponseEntity.accepted().contentType(MediaType.TEXT_PLAIN).body(word);
+    }
+
+    private String text(byte[] body) {
+        try {
+            JsonNode text = json.readTree(body).get("text");
+            return text == null || !text.isString() ? null : text.stringValue();
+        } catch (JacksonException e) {
+            return null;
+        }
+    }
+
+    private synchronized boolean allowed() {
+        Instant now = time.now();
+        while (!calls.isEmpty() && !calls.peekFirst().isAfter(now.minusSeconds(60))) calls.removeFirst();
+        if (calls.size() >= PER_MINUTE) return false;
+        calls.addLast(now);
+        return true;
+    }
+
+    @GetMapping("/api/sms/setup")
+    Setup setup() {
+        return tokens.state().map(s -> new Setup(true, s.lastUsedAt(), s.lastResult())).orElse(new Setup(false, null, null));
+    }
+
+    @PostMapping("/api/sms/token")
+    NewToken newToken() {
+        return new NewToken(tokens.replace());
+    }
+}
