@@ -7,6 +7,13 @@ const show = (day: string, options: Intl.DateTimeFormatOptions) =>
 export const longDay = (day: string) =>
   `${show(day, { weekday: 'long' })}, ${show(day, { day: 'numeric', month: 'long' })}`;
 
+/** 27 June 2026 */
+export const fullDay = (day: string) => show(day, { day: 'numeric', month: 'long', year: 'numeric' });
+/** 5 January */
+export const dayMonth = (day: string) => show(day, { day: 'numeric', month: 'long' });
+/** 5 Jan 2027 */
+export const shortDay = (day: string) => show(day, { day: 'numeric', month: 'short', year: 'numeric' });
+
 export function addDays(day: string, n: number): string {
   const d = read(day);
   d.setUTCDate(d.getUTCDate() + n);

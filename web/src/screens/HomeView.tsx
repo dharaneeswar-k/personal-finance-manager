@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
+import { BudgetTiles } from '../components/BudgetTiles';
 import { Amt, BottomBar, useHide } from '../components/ui';
 import type { HomeData } from '../lib/api';
 import { longDay } from '../lib/dates';
@@ -28,7 +29,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
         </Link>
         <div className="head-buttons">
           <button type="button" className="glass round" aria-label="Hide amounts" aria-pressed={hidden} onClick={toggle}><Icon name={hidden ? 'line-eye-off' : 'line-eye'} /></button>
-          <Link to="/notifications" className="glass round" aria-label="Notifications"><Icon name="line-bell" /></Link>
+          <Link to="/notifications" className="glass round" aria-label={home.unread ? `Notifications, ${home.unread} new` : 'Notifications'}><Icon name="line-bell" /></Link>
         </div>
       </header>
 
@@ -69,17 +70,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
 
       <section>
         <h2 className="title">Budgets</h2>
-        <div className="tiles">
-          {budgets.map((b) => (
-            <Link key={b.categoryId} to={`/history?category=${b.categoryId}`} className="glass tile">
-              <Icon name={b.icon} />
-              <span className="tile-name">{b.category}</span>
-              <Amt className="block soft">{b.leftPaise < 0 ? `${rupees(-b.leftPaise)} over` : `${rupees(b.leftPaise)} left`}</Amt>
-              <span className="tile-bar"><span style={{ width: `${b.barPercent}%`, background: b.colour }} /></span>
-            </Link>
-          ))}
-          <Link to="/plan" className="add-tile"><Icon name="line-add" />Add budget</Link>
-        </div>
+        <BudgetTiles budgets={budgets} />
       </section>
 
       <section>

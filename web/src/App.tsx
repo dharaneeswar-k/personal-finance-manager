@@ -10,13 +10,24 @@ import { Check } from './screens/Check';
 import { Entry } from './screens/Entry';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
+import { AddHolding } from './screens/invest/AddHolding';
+import { FdPage } from './screens/invest/FdPage';
+import { HoldingPage } from './screens/invest/HoldingPage';
+import { AddFd, ChooseKind, Investments } from './screens/invest/Investments';
 import { Login } from './screens/Login';
 import { Settings } from './screens/Settings';
+import { Notifications } from './screens/Notifications';
+import { BillForm, Bills } from './screens/plan/Bills';
+import { BudgetForm, NewBudget } from './screens/plan/Budgets';
+import { GoalForm, Goals } from './screens/plan/Goals';
+import { People, PersonPage } from './screens/plan/People';
+import { Plan } from './screens/plan/Plan';
+import { YearPlan } from './screens/plan/Year';
 import { NotFound, Soon } from './screens/Soon';
 import { Undiyal } from './screens/Undiyal';
 
 // This branch is removed from the real build.
-const ReferenceHome = import.meta.env.DEV ? lazy(() => import('./screens/Reference').then((m) => ({ default: m.ReferenceHome }))) : null;
+const Reference = import.meta.env.DEV ? lazy(() => import('./screens/Reference').then((m) => ({ default: m.Reference }))) : null;
 
 export function App() {
   return (
@@ -26,7 +37,7 @@ export function App() {
           <BrowserRouter>
             <ToTop />
             <Routes>
-              {ReferenceHome && <Route path="/__reference/home" element={<Suspense><ReferenceHome /></Suspense>} />}
+              {Reference && ['home', 'investments', 'add-fd'].map((s) => <Route key={s} path={`/__reference/${s}`} element={<Suspense><Reference screen={s} /></Suspense>} />)}
               <Route path="*" element={<Private />} />
             </Routes>
           </BrowserRouter>
@@ -58,9 +69,24 @@ function Private() {
       <Route path="/check" element={<Check />} />
       <Route path="/settings/bank-sms" element={<BankSms />} />
       <Route path="/settings" element={<Settings />} />
-      <Route path="/plan" element={<Soon tab="Plan" text="Budgets, bills, goals and investments will be here." />} />
+      <Route path="/plan" element={<Plan />} />
+      <Route path="/budget/new" element={<NewBudget />} />
+      <Route path="/budget/:id" element={<BudgetForm />} />
+      <Route path="/plan/bills" element={<Bills />} />
+      <Route path="/plan/bills/:id" element={<BillForm />} />
+      <Route path="/plan/goals" element={<Goals />} />
+      <Route path="/plan/goals/:id" element={<GoalForm />} />
+      <Route path="/plan/people" element={<People />} />
+      <Route path="/plan/people/:id" element={<PersonPage />} />
+      <Route path="/plan/year" element={<YearPlan />} />
+      <Route path="/investments" element={<Investments />} />
+      <Route path="/investments/add" element={<ChooseKind />} />
+      <Route path="/investments/add-fd" element={<AddFd />} />
+      <Route path="/investments/add/:kind" element={<AddHolding />} />
+      <Route path="/investments/fd/:id" element={<FdPage />} />
+      <Route path="/investments/:id" element={<HoldingPage />} />
       <Route path="/reports" element={<Soon tab="Reports" text="Your weekly, monthly and yearly reports will be here." />} />
-      <Route path="/notifications" element={<Soon title="Notifications" text="No notifications. Bill and budget reminders will show here." />} />
+      <Route path="/notifications" element={<Notifications />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
-import { Box, CategoryStrip, Chips, message, Switch, useToast } from '../components/ui';
+import { Box, CategoryStrip, Chips, DateBox, message, Switch, useBack, useToast } from '../components/ui';
 import { api, newKey, refreshAll, type Favourite, type Txn } from '../lib/api';
 import { usable, useAccounts, useCategories } from '../lib/data';
 import { indiaToday } from '../lib/dates';
@@ -17,6 +17,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
 
 export function Add() {
   const navigate = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const accounts = useAccounts();
   const categories = useCategories();
@@ -62,7 +63,7 @@ export function Add() {
       }
       await refreshAll();
       navigate('/', { replace: true });
-      toast({ text: done, undo: () => api(`/transactions/${saved.id}`, 'DELETE').then(refreshAll) });
+      toast({ text: done, undo: () => api(`/transactions/${saved.id}`, 'DELETE').then(() => refreshAll()) });
     } catch (e) {
       setError(message(e));
       setBusy(false);
@@ -82,7 +83,7 @@ export function Add() {
     <div className="screen add">
       <h1 className="sr">Add a transaction</h1>
       <header className="add-head">
-        <button type="button" className="glass round" aria-label="Back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}><Icon name="line-back" /></button>
+        <button type="button" className="glass round" aria-label="Back" onClick={() => back()}><Icon name="line-back" /></button>
         {KINDS.map(([id, name]) => <button key={id} type="button" className="chip" aria-pressed={kind === id} onClick={() => { setKind(id); setCategory(null); setError(''); }}>{name}</button>)}
       </header>
 
@@ -111,7 +112,7 @@ export function Add() {
       {more ? (
         <div className="stack">
           <Box label="Note" value={note} onChange={setNote} maxLength={200} placeholder="What was it?" />
-          <label className="glass box line"><span className="soft">Date</span><input type="date" max={indiaToday()} value={date || indiaToday()} onChange={(e) => setDate(e.target.value)} /></label>
+          <DateBox label="Date" max={indiaToday()} value={date || indiaToday()} onChange={setDate} />
           {kind === 'EXPENSE' && <Switch on={favourite} onChange={setFavourite} title="Save as a favourite" detail="Next time, one tap adds it" />}
         </div>
       ) : <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setMore(true)}>Add a note or change the date</button>}

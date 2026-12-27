@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { hashKey, QueryClient, type QueryKey } from '@tanstack/react-query';
+import type { Budget } from './plan';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -38,8 +39,8 @@ export const queries = new QueryClient({
  * Any saved change can move many numbers, so everything is read again, also screens he is about to go back to.
  * Wait for this before leaving a form, so the next screen never shows old amounts.
  */
-export const refreshAll = () =>
-  queries.invalidateQueries({ refetchType: 'all', predicate: (q) => !['me', 'health', 'entry'].includes(String(q.queryKey[0])) });
+export const refreshAll = (gone?: QueryKey) =>
+  queries.invalidateQueries({ refetchType: 'all', predicate: (q) => !['me', 'health', 'entry'].includes(String(q.queryKey[0])) && hashKey(q.queryKey) !== (gone && hashKey(gone)) });
 
 export const newKey = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -51,7 +52,8 @@ export type HomeData = {
   month: { incomePaise: number; spentPaise: number; savedPaise: number };
   undiyal: { started: boolean; totalPaise: number; yesterdayPaise: number | null };
   toCheckCount: number;
-  budgets: { categoryId: number; category: string; icon: string; colour: string; leftPaise: number; barPercent: number }[];
+  unread: number;
+  budgets: Budget[];
   accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };
   recent: { id: number; name: string; when: string; account: string; amountPaise: number }[];
 };

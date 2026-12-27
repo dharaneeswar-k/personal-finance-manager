@@ -68,7 +68,7 @@ function Move({ max, done }: { max: number; done: () => void }) {
     try {
       const { id } = await api<{ id: number }>('/undiyal/moves', 'POST', { amountPaise: paise, accountId: account });
       await refreshAll();
-      toast({ text: `${rupees(paise)} taken out of the ${POT}`, undo: () => api(`/undiyal/moves/${id}`, 'DELETE').then(refreshAll) });
+      toast({ text: `${rupees(paise)} taken out of the ${POT}`, undo: () => api(`/undiyal/moves/${id}`, 'DELETE').then(() => refreshAll()) });
       done();
     } catch (e) {
       setError(message(e));

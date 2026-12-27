@@ -68,7 +68,7 @@ function Edit({ txn, accounts, categories }: { txn: Txn; accounts: Account[]; ca
       amountPaise: paise, accountId: from, toAccountId: transfer ? to : undefined, categoryId: split ? undefined : category, note, date,
     }), 'Changes saved');
   };
-  const remove = () => run(() => api(`/transactions/${txn.id}`, 'DELETE'), 'Deleted', () => api(`/transactions/${txn.id}/restore`, 'POST').then(refreshAll));
+  const remove = () => run(() => api(`/transactions/${txn.id}`, 'DELETE'), 'Deleted', () => api(`/transactions/${txn.id}/restore`, 'POST').then(() => refreshAll()));
 
   return (
     <div className="screen">

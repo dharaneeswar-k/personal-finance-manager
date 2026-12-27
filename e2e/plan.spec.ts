@@ -1,0 +1,92 @@
+import { expect } from '@playwright/test';
+import { addExpense, login, noSidewaysScroll, setLimit, shot, test } from './helpers';
+
+test('a budget from its tile to 80% and over', async ({ page }) => {
+  await login(page);
+  await setLimit(page, '600');
+  await expect(page.locator('.tile')).toHaveCount(8);
+  await page.locator('.tile', { hasText: 'Food' }).tap();
+  await page.getByLabel('Limit for a month').fill('1000');
+  await page.getByRole('button', { name: 'Save budget' }).tap();
+  await expect(page.locator('.tile', { hasText: 'Food' })).toContainText('₹1,000 left');
+  await addExpense(page, '850');
+  await expect(page.locator('.tile', { hasText: 'Food' })).toContainText('₹150 left');
+  await shot(page, 6, 'home');
+  await page.locator('.tile', { hasText: 'Food' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹150');
+  await shot(page, 6, 'budget');
+  await page.goto('/notifications');
+  await expect(page.getByText('80% of Food is used')).toBeVisible();
+  await shot(page, 6, 'notifications');
+  await page.goto('/plan');
+  await expect(page.locator('.card .big')).toHaveText('₹150');
+  await page.getByRole('link', { name: 'Add budget' }).tap();
+  await page.getByLabel('Name').fill('Courses');
+  await page.getByRole('button', { name: 'Study' }).tap();
+  await page.getByLabel('Limit for a month').fill('2000');
+  await shot(page, 6, 'budget-new');
+  await noSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Save budget' }).tap();
+  await expect(page.locator('.tile')).toHaveCount(9);
+  await noSidewaysScroll(page);
+});
+
+test('a bill: remind, pay with one tap, undo', async ({ page }) => {
+  await login(page);
+  await page.goto('/plan/bills');
+  await expect(page.getByText('No bills yet')).toBeVisible();
+  await page.getByRole('link', { name: 'Add a bill or salary' }).tap();
+  await page.getByLabel('Name').fill('Rent');
+  await page.getByLabel('Amount').fill('8000');
+  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Bills' }).tap();
+  await shot(page, 6, 'bill-form');
+  await noSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Save bill' }).tap();
+  await expect(page.getByText('Due today')).toBeVisible();
+  await shot(page, 6, 'bills');
+  await page.getByRole('button', { name: 'I paid it' }).tap();
+  await expect(page.getByText('10 February')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).tap();
+  await expect(page.getByText('Undone')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'I paid it' })).toBeVisible();
+});
+
+test('a goal, a friend and a big cost', async ({ page }) => {
+  await login(page);
+  await page.goto('/plan/goals/new');
+  await page.getByLabel('Name').fill('Bike');
+  await page.getByLabel('How much do you need?').fill('100000');
+  await page.getByRole('button', { name: 'Save goal' }).tap();
+  await expect(page.getByText('Goal saved')).toBeVisible();
+  await page.goto('/plan/goals');
+  await expect(page.getByText('Save ₹8,334 a month to reach it')).toBeVisible();
+  await page.getByRole('link', { name: /Bike/ }).tap();
+  await page.getByLabel('Amount').fill('25000');
+  await page.getByRole('button', { name: 'Add to this goal' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹25,000');
+  await shot(page, 6, 'goal');
+  await page.goto('/plan/goals');
+  await expect(page.locator('.card .big')).toHaveText('₹25,000');
+  await shot(page, 6, 'goals');
+
+  await page.goto('/plan/people');
+  await page.getByLabel('Name').fill('Kumar');
+  await page.getByRole('button', { name: 'Add person' }).tap();
+  await page.getByLabel('Amount').fill('500');
+  await page.getByRole('button', { name: 'Save', exact: true }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹500');
+  await shot(page, 6, 'person');
+  await noSidewaysScroll(page);
+
+  await page.goto('/plan/year');
+  await page.getByLabel('Name').fill('Deepavali');
+  await page.getByLabel('Amount').fill('12000');
+  await page.getByRole('button', { name: 'Save cost' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹4,000');
+  await shot(page, 6, 'year');
+  await page.goto('/plan');
+  await expect(page.getByText('They owe you')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `e2e/screenshots/phase-6/plan-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await noSidewaysScroll(page);
+});

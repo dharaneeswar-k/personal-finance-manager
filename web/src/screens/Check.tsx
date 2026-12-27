@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { Amt, BackHeader, CategoryStrip, Chips, message, Switch, useToast, Wait } from '../components/ui';
-import { api, refreshAll, type Category, type ToCheck, type Txn } from '../lib/api';
+import { Link, useNavigate } from 'react-router';
+import { Amt, BackHeader, Box, CategoryStrip, Chips, message, Switch, useToast, Wait } from '../components/ui';
+import { api, refreshAll, type Category, type ToCheck, type Txn, type TxnType } from '../lib/api';
 import { usable, useAccounts, useCategories } from '../lib/data';
 import { dayName, dayOf, indiaToday, timeIn } from '../lib/dates';
 import { rupees } from '../lib/money';
+import { usePeople } from '../lib/plan';
 
 const BANKS: Record<string, string> = { UNION: 'Union Bank', ICICI: 'ICICI', SLICE: 'slice', OTHER: 'A bank' };
 const when = (at: string) => `${dayName(dayOf(at), indiaToday())}, ${timeIn(at)}`;
@@ -55,12 +56,14 @@ export function Check() {
   );
 }
 
-type Kind = 'plain' | 'refund' | 'transfer';
+type Kind = 'plain' | 'refund' | 'transfer' | 'invest' | 'person';
 type Run = (path: string, body: object | undefined, done: string) => Promise<void>;
 
 function Payment({ payment, categories, busy, run }: { payment: ToCheck['payments'][number]; categories: Category[]; busy: boolean; run: Run }) {
   const { entry, maybeSame, maybeTransfer } = payment;
   const accounts = useAccounts();
+  const navigate = useNavigate();
+  const invest = accounts.data?.find((a) => a.type === 'INVESTMENT');
   const moneyIn = entry.amountPaise > 0;
   const [notSame, setNotSame] = useState(false);
   const [notTransfer, setNotTransfer] = useState(false);
@@ -86,14 +89,17 @@ function Payment({ payment, categories, busy, run }: { payment: ToCheck['payment
         onYes={() => run('/transactions/link-transfer', moneyIn ? { outId: maybeTransfer.id, inId: entry.id } : { outId: entry.id, inId: maybeTransfer.id }, 'Saved as a transfer')} onNo={() => setNotTransfer(true)} />
     ) : <>
       <Chips<Kind> label="Kind of payment" small value={kind} onChange={choose}
-        items={[{ id: 'plain', name: moneyIn ? 'Income' : 'I spent it' }, ...(moneyIn ? [{ id: 'refund' as const, name: 'A refund' }] : []), { id: 'transfer', name: 'My own transfer' }]} />
+        items={[{ id: 'plain', name: moneyIn ? 'Income' : 'I spent it' }, ...(moneyIn ? [{ id: 'refund' as const, name: 'A refund' }] : []), { id: 'transfer', name: 'My own transfer' }, ...(moneyIn ? [] : [{ id: 'invest' as const, name: 'An investment' }]), { id: 'person', name: 'A friend' }]} />
       {kind === 'transfer' ? (
         <section>
           <h2 className="label" style={{ marginBottom: 10 }}>{moneyIn ? 'Which account did it come from?' : 'Which account did it go to?'}</h2>
           <Chips label="Other account" small value={null} items={usable(accounts.data).filter((a) => a.id !== entry.accountId && a.type !== 'INVESTMENT')}
             onChange={(a) => { if (!busy) void run('/transactions/link-transfer', { id: entry.id, otherAccountId: a }, 'Saved as a transfer'); }} />
         </section>
-      ) : <>
+      ) : kind === 'invest' ? <>
+        <p className="soft">FD, SIP, stocks or gold. It will not count as spending. Next, add what you bought in Investments.</p>
+        <button type="button" className="wide" disabled={busy || !invest} onClick={async () => { await run('/transactions/link-transfer', { id: entry.id, otherAccountId: invest!.id }, 'Saved as an investment'); navigate('/investments/add'); }}>Save as an investment</button>
+      </> : kind === 'person' ? <Friend entry={entry} moneyIn={moneyIn} busy={busy} run={run} /> : <>
         <section>
           <h2 className="label" style={{ marginBottom: 10 }}>{kind === 'refund' ? 'What was the refund for?' : moneyIn ? 'Where did it come from?' : 'What was this for?'}</h2>
           {income ? <Chips label="Where it came from" items={items} value={category} onChange={setCategory} /> : <CategoryStrip items={items} value={category} onChange={setCategory} />}
@@ -104,6 +110,26 @@ function Payment({ payment, categories, busy, run }: { payment: ToCheck['payment
     </>}
     <Link to={`/entry/${entry.id}`} className="link row centre">Open this entry</Link>
   </>;
+}
+
+function Friend({ entry, moneyIn, busy, run }: { entry: Txn; moneyIn: boolean; busy: boolean; run: Run }) {
+  const people = usePeople();
+  const [who, setWho] = useState<number | null>(null);
+  const [name, setName] = useState('');
+  const options: { id: TxnType; name: string }[] = moneyIn ? [{ id: 'REPAYMENT_IN', name: 'They paid me back' }, { id: 'BORROWED', name: 'I borrowed it' }] : [{ id: 'LENT', name: 'I lent it' }, { id: 'REPAYMENT_OUT', name: 'I paid them back' }];
+  const [type, setType] = useState(options[0]!.id);
+  const save = async () => {
+    const id = name.trim() ? (await api<{ id: number }>('/people', 'POST', { name })).id : who;
+    await run(`/people/${id}/assign`, { txnId: entry.id, type }, 'Saved');
+  };
+  return (
+    <div className="stack">
+      <Chips label="What happened" small items={options} value={type} onChange={setType} />
+      {!!people.data?.people.length && <Chips label="Who" small items={people.data.people} value={name ? null : who} onChange={(p) => { setWho(p); setName(''); }} />}
+      <Box label="Someone new" value={name} onChange={setName} maxLength={40} placeholder="Name" />
+      <button type="button" className="wide" disabled={busy || (!who && !name.trim())} onClick={save}>Save</button>
+    </div>
+  );
 }
 
 function Question({ title, other, yes, no, busy, onYes, onNo }: { title: string; other: Txn; yes: string; no: string; busy: boolean; onYes: () => void; onNo: () => void }) {

@@ -1,5 +1,8 @@
+import type { QueryKey } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { refreshAll } from '../lib/api';
+import { fullDay } from '../lib/dates';
 import { Icon } from './Icon';
 
 /* Hidden amounts: remembered on this phone. */
@@ -59,14 +62,44 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** gone: the thing on this screen that the save removes, so it is not read again. Runs one save at a time: button off while busy, a clear error when it fails, every screen fresh when it worked. */
+export function useSave() {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const save = async (work: () => Promise<unknown>, done: string, options: { after?: () => void; gone?: QueryKey; undo?: () => Promise<unknown> } = {}) => {
+    setBusy(true);
+    setError('');
+    try {
+      await work();
+      await refreshAll(options.gone);
+      options.after?.();
+      const { undo } = options;
+      toast({ text: done, undo: undo && (() => undo().then(() => refreshAll())) });
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, setError, save };
+}
+
+export const Problem = ({ text }: { text: string }) => (text ? <p className="error" role="alert">{text}</p> : null);
+
 export const message = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.');
 
-export function BackHeader({ title, children }: { title: string; children?: ReactNode }) {
+/** Goes back inside the app. When the screen was opened directly, it goes to Home and never leaves the app. */
+export function useBack() {
   const navigate = useNavigate();
-  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));
+  return (to = '/') => (window.history.state?.idx > 0 ? navigate(-1) : navigate(to, { replace: true }));
+}
+
+export function BackHeader({ title, children }: { title: string; children?: ReactNode }) {
+  const back = useBack();
   return (
     <header className="back-head">
-      <button type="button" className="glass round" aria-label="Back" onClick={back}><Icon name="line-back" /></button>
+      <button type="button" className="glass round" aria-label="Back" onClick={() => back()}><Icon name="line-back" /></button>
       <h1 className="title">{title}</h1>
       {children}
     </header>
@@ -114,18 +147,27 @@ export function Switch({ on, onChange, title, detail, disabled }: { on: boolean;
   );
 }
 
-type BoxProps = { label: string; value: string; onChange: (v: string) => void; money?: boolean; type?: string; placeholder?: string; autoComplete?: string; maxLength?: number };
-export function Box({ label, value, onChange, money, type = 'text', placeholder, autoComplete = 'off', maxLength }: BoxProps) {
+type BoxProps = { label: string; value: string; onChange: (v: string) => void; money?: boolean; number?: boolean; type?: string; placeholder?: string; autoComplete?: string; maxLength?: number };
+export function Box({ label, value, onChange, money, number, type = 'text', placeholder, autoComplete = 'off', maxLength }: BoxProps) {
   const id = useId();
   return (
-    <div className={`glass box${money ? '' : ' text'}`}>
+    <div className={`glass box${money || number ? '' : ' text'}`}>
       <label htmlFor={id} className="block soft">{label}</label>
       <div className="value">
         {money && <span>₹</span>}
-        <input id={id} type={type} inputMode={money ? 'decimal' : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} maxLength={maxLength}
-          onChange={(e) => onChange(money ? e.target.value.replace(/[^0-9.,-]/g, '') : e.target.value)} />
+        <input id={id} type={type} inputMode={money || number ? 'decimal' : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} maxLength={maxLength}
+          onChange={(e) => onChange(number ? e.target.value.replace(/[^0-9.,]/g, '') : money ? e.target.value.replace(/[^0-9.,-]/g, '') : e.target.value)} />
       </div>
     </div>
+  );
+}
+
+export function DateBox({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
+  return (
+    <label className="glass box date">
+      <span>{label}</span><span aria-hidden="true">{value ? fullDay(value) : 'Choose'}</span>
+      <input type="date" value={value} min={min} max={max} onChange={(e) => onChange(e.target.value)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* the phone opens it by itself */ } }} />
+    </label>
   );
 }
 
