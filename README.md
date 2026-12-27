@@ -1,18 +1,56 @@
-# Money app starter kit
+# Money app
+
+A personal money app for one person: daily limit, Undiyal (savings pot), accounts, history. React, Spring Boot, Python, Postgres.
+
+## Run it
+
+You need only Docker.
+
+```bash
+./start.sh
+```
+
+Then open http://localhost:8080. The first run makes a `.env` file with your username and password. Open that file to see them. Your data stays in a Docker volume when you stop or update.
+
+First time in: tap your name on Home to open Settings, then set your daily limit and what each account has now.
+
+To stop:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml down
+```
+
+## Work on the code
+
+You need Docker, Java 25, Maven and Node 22. This runs everything with live reload at http://localhost:5173.
+
+```bash
+./dev.sh
+```
+
+| Test | Command |
+|---|---|
+| Money rules, database, API | `cd api && mvn test` |
+| Web units | `npm test` |
+| Browser (starts its own empty app) | `npm run e2e` |
+| Home against the design (with `./dev.sh` running) | `npm run compare` |
+| Python | `pip install -r ml/requirements-dev.txt && python -m pytest ml` |
+
+| Folder | What |
+|---|---|
+| `api/` | Spring Boot. The money rules are plain Java in `app.money.rules` |
+| `web/` | React app |
+| `ml/` | Python service (only a health check until Phase 9) |
+| `infra/` | Docker Compose and Caddy |
+| `e2e/` | Browser tests and screenshots |
+
+# Starter kit
 
 For you, Dharaneeswar. The AI reads `CLAUDE.md`; you only need this page.
 
-## Start
+## Words to type in Claude Code
 
-1. Make an empty GitHub repo and unzip this kit into its root, so `CLAUDE.md` is at the top level.
-2. Open the repo in Claude Code.
-3. Type `START`.
-
-If you can only drop in the ZIP itself, send it with this message:
-
-> Unzip this into the project root, read CLAUDE.md, then START
-
-Other words: `CONTINUE` after a break or in a new session, `STATUS` to see where it is.
+`CONTINUE` after a break or in a new session, `STATUS` to see where it is.
 
 ## Do this first if you can
 
