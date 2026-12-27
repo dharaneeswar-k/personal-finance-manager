@@ -1,0 +1,74 @@
+import { QueryClient } from '@tanstack/react-query';
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+  }
+}
+
+const cookie = (name: string) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
+
+export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const token = cookie('XSRF-TOKEN');
+  if (token && method !== 'GET') headers['x-xsrf-token'] = decodeURIComponent(token);
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiError(0, 'OFFLINE', 'You are offline. Check your connection, then try again.');
+  }
+  const text = await res.text();
+  if (res.ok) return (text ? JSON.parse(text) : undefined) as T;
+  let error = { code: 'SERVER', message: 'The server did not answer. Try again in a minute.' };
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed.message) error = parsed;
+  } catch { /* not our error shape */ }
+  if (res.status === 401 && error.code === 'LOGIN_NEEDED' && path !== '/auth/me') queries.setQueryData(['me'], null);
+  throw new ApiError(res.status, error.code, error.message);
+}
+
+export const queries = new QueryClient({
+  defaultOptions: { queries: { staleTime: 10_000, retry: (n, e) => n < 1 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } },
+});
+
+/**
+ * Any saved change can move many numbers, so everything is read again, also screens he is about to go back to.
+ * Wait for this before leaving a form, so the next screen never shows old amounts.
+ */
+export const refreshAll = () =>
+  queries.invalidateQueries({ refetchType: 'all', predicate: (q) => !['me', 'health', 'entry'].includes(String(q.queryKey[0])) });
+
+export const newKey = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+export type HomeData = {
+  name: string;
+  date: string;
+  today: { limitSet: boolean; leftPaise: number; spentPaise: number; limitPaise: number; overPaise: number };
+  month: { incomePaise: number; spentPaise: number; savedPaise: number };
+  undiyal: { started: boolean; totalPaise: number; yesterdayPaise: number | null };
+  toCheckCount: number;
+  budgets: { categoryId: number; category: string; icon: string; colour: string; leftPaise: number; barPercent: number }[];
+  accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };
+  recent: { id: number; name: string; when: string; account: string; amountPaise: number }[];
+};
+export type Account = { id: number; name: string; type: 'BANK' | 'CASH' | 'CARD' | 'WALLET' | 'INVESTMENT'; openingBalancePaise: number; balancePaise: number; active: boolean };
+export type Category = { id: number; name: string; kind: 'EXPENSE' | 'INCOME'; icon: string; colour: string; countsInDailyLimit: boolean; active: boolean; uses: number };
+export type Favourite = { id: number; name: string; amountPaise: number; categoryId: number; accountId: number };
+export type TxnType = 'EXPENSE' | 'INCOME' | 'TRANSFER_OUT' | 'TRANSFER_IN' | 'REFUND' | 'LENT' | 'BORROWED' | 'REPAYMENT_IN' | 'REPAYMENT_OUT';
+export type Part = { categoryId: number; category: string; amountPaise: number };
+export type Txn = {
+  id: number; type: TxnType; status: string; name: string; amountPaise: number; date: string; accountId: number; account: string;
+  toAccountId: number | null; toAccount: string | null; categoryId: number | null; category: string | null;
+  merchant: string | null; note: string | null; refundOf: number | null; parts: Part[];
+};
+export type HistoryPage = { days: { date: string; spentPaise: number; items: Txn[] }[]; next: string | null };
+export type PotData = {
+  started: boolean; totalPaise: number; yesterdayPaise: number | null;
+  today: { date: string; limitPaise: number; spentPaise: number };
+  days: { date: string; limitPaise: number; spentPaise: number; changePaise: number; overPaise: number; movedOutPaise: number }[];
+};
+export type Settings = { monthStartDay: number; overspendUsesUndiyal: boolean; dailyLimitPaise: number | null };

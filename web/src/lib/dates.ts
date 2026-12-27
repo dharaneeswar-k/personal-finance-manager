@@ -1,0 +1,26 @@
+// Dates travel as plain YYYY-MM-DD text and are read as UTC, so the phone's own time zone never moves a day.
+const read = (day: string) => new Date(`${day}T00:00:00Z`);
+const show = (day: string, options: Intl.DateTimeFormatOptions) =>
+  read(day).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+
+/** Sunday, 27 December */
+export const longDay = (day: string) =>
+  `${show(day, { weekday: 'long' })}, ${show(day, { day: 'numeric', month: 'long' })}`;
+
+export function addDays(day: string, n: number): string {
+  const d = read(day);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Today, Yesterday, 25 December, or 25 December 2025 in another year */
+export function dayName(day: string, today: string): string {
+  if (day === today) return 'Today';
+  if (day === addDays(today, -1)) return 'Yesterday';
+  return show(day, { day: 'numeric', month: 'long', ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }) });
+}
+
+const INDIA = 5.5 * 3600_000;
+const DAY = 24 * 3600_000;
+export const indiaToday = (now = Date.now()) => new Date(now + INDIA).toISOString().slice(0, 10);
+export const untilIndiaMidnight = (now = Date.now()) => DAY - ((now + INDIA) % DAY);

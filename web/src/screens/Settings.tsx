@@ -1,0 +1,150 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
+import { Amt, BackHeader, Box, Chips, message, Switch, useHide, useToast, Wait } from '../components/ui';
+import { api, queries, refreshAll, type Account, type Category, type Favourite, type Settings as SettingsData } from '../lib/api';
+import { useAccounts, useCategories } from '../lib/data';
+import { rupees, toInput, toPaise } from '../lib/money';
+import { POT } from '../lib/pot';
+
+export function Settings() {
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<SettingsData>('/settings') });
+  const accounts = useAccounts();
+  const categories = useCategories();
+  const favourites = useQuery({ queryKey: ['favourites'], queryFn: () => api<Favourite[]>('/favourites') });
+  const health = useQuery({ queryKey: ['health'], queryFn: () => api<{ status: string }>('/health').then((h) => h.status).catch(() => 'DOWN'), refetchInterval: 30_000 });
+  const toast = useToast();
+  const { hidden } = useHide();
+
+  const save = async (path: string, method: string, body: unknown, done: string) => {
+    try {
+      await api(path, method, body);
+      await refreshAll();
+      toast({ text: done });
+      return true;
+    } catch (e) {
+      toast({ text: message(e) });
+      return false;
+    }
+  };
+  const logOut = async () => {
+    try {
+      await api('/auth/logout', 'POST');
+      queries.setQueryData(['me'], null);
+    } catch (e) {
+      toast({ text: message(e) });
+    }
+  };
+
+  if (!settings.data || !accounts.data || !categories.data || !favourites.data) {
+    return <div className="screen"><BackHeader title="Settings" /><Wait error={settings.error ?? accounts.error ?? categories.error ?? favourites.error} retry={refreshAll} /></div>;
+  }
+  const s = settings.data;
+  return (
+    <div className="screen">
+      <BackHeader title="Settings" />
+      <Part title="Daily limit">
+        <MoneyForm label="What you can spend in a day" start={s.dailyLimitPaise} button="Save limit" hidden={hidden}
+          onSave={(p) => save('/daily-limit', 'PUT', { amountPaise: p }, 'Daily limit saved')} />
+        <p className="soft">A new limit starts today. Earlier days keep their old limit.</p>
+        <Switch on={s.overspendUsesUndiyal} title={`Overspending takes from the ${POT}`} detail="Off: an overspent day takes nothing"
+          onChange={(on) => save('/settings', 'PATCH', { overspendUsesUndiyal: on }, 'Saved')} />
+        <label className="glass box line"><span className="soft">My month starts on day</span>
+          <select value={s.monthStartDay} onChange={(e) => save('/settings', 'PATCH', { monthStartDay: Number(e.target.value) }, 'Saved')}>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+        </label>
+      </Part>
+      <Part title="Accounts">
+        <div className="glass list">{accounts.data.map((a) => <AccountRow key={a.id} account={a} save={save} />)}</div>
+        <AddAccount save={save} />
+      </Part>
+      <Part title="Categories">
+        <p className="soft">Tap one to change it. "Daily" means it counts in your daily limit.</p>
+        <CategoryList kind="EXPENSE" items={categories.data} save={save} />
+      </Part>
+      <Part title="Income sources"><CategoryList kind="INCOME" items={categories.data} save={save} /></Part>
+      {favourites.data.length > 0 && <Part title="Favourites">
+        <div className="glass list">{favourites.data.map((f) => (
+          <div key={f.id}><span className="label cut">{f.name} <Amt>{rupees(f.amountPaise)}</Amt></span><button type="button" className="link danger" aria-label={`Remove ${f.name}`} onClick={() => save(`/favourites/${f.id}`, 'DELETE', undefined, 'Favourite removed')}>Remove</button></div>
+        ))}</div>
+      </Part>}
+      <div className="glass list">
+        <div><span className="soft">Server</span><span className="label" data-testid="health">{health.data === 'UP' ? 'Working' : health.data ? 'Not answering' : 'Checking'}</span></div>
+        <button type="button" className="label loss" onClick={logOut}>Log out</button>
+      </div>
+    </div>
+  );
+}
+
+type Save = (path: string, method: string, body: unknown, done: string) => Promise<boolean>;
+
+const Part = ({ title, children }: { title: string; children: ReactNode }) => <section className="stack"><h2 className="title">{title}</h2>{children}</section>;
+
+function MoneyForm({ label, start, button, onSave, hidden, minus }: { label: string; start: number | null; button: string; onSave: (paise: number) => Promise<boolean>; hidden: boolean; minus?: boolean }) {
+  const [text, setText] = useState<string | null>(null);
+  const value = text ?? (start === null || hidden ? '' : toInput(start));
+  const paise = toPaise(value);
+  const ok = text !== null && paise !== null && (minus || paise >= 0) && paise !== start;
+  return <>
+    <Box money label={label} value={value} onChange={setText} placeholder={hidden ? 'Hidden' : '0'} />
+    {ok && <button type="button" className="wide" onClick={async () => { if (await onSave(paise)) setText(null); }}>{button}</button>}
+  </>;
+}
+
+function AccountRow({ account: a, save }: { account: Account; save: Save }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(a.name);
+  const { hidden } = useHide();
+  return open ? (
+    <div style={{ display: 'grid' }}>
+      <div className="row"><span className="label cut">{a.name}</span><button type="button" className="link" onClick={() => setOpen(false)}>Close</button></div>
+      <Box label="Name" value={name} onChange={setName} maxLength={40} />
+      {name.trim() && name !== a.name && <button type="button" className="link" onClick={() => save(`/accounts/${a.id}`, 'PATCH', { name }, 'Name saved')}>Save name</button>}
+      <MoneyForm label="Balance before your first entry here" start={a.openingBalancePaise} button="Save balance" hidden={hidden} minus onSave={(p) => save(`/accounts/${a.id}`, 'PATCH', { openingBalancePaise: p }, 'Balance saved')} />
+      <button type="button" className={`link${a.active ? ' danger' : ''}`} onClick={() => save(`/accounts/${a.id}`, 'PATCH', { active: !a.active }, a.active ? 'Account hidden' : 'Account is back')}>{a.active ? 'Hide this account' : 'Use this account again'}</button>
+    </div>
+  ) : (
+    <button type="button" onClick={() => setOpen(true)}><span className="label cut">{a.name}{!a.active && <span className="soft"> (hidden)</span>}</span><Amt className="list-amount">{rupees(a.balancePaise)}</Amt></button>
+  );
+}
+
+const TYPES = [{ id: 'BANK', name: 'Bank' }, { id: 'CASH', name: 'Cash' }, { id: 'CARD', name: 'Credit card' }, { id: 'WALLET', name: 'Wallet' }];
+
+function AddAccount({ save }: { save: Save }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [type, setType] = useState('BANK');
+  if (!open) return <button type="button" className="link" onClick={() => setOpen(true)}>Add an account</button>;
+  return <>
+    <Box label="Account name" value={name} onChange={setName} maxLength={40} />
+    <Chips label="Kind of account" small items={TYPES} value={type} onChange={setType} />
+    <button type="button" className="wide" disabled={!name.trim()} onClick={async () => { if (await save('/accounts', 'POST', { name, type, openingBalancePaise: 0 }, 'Account added')) { setOpen(false); setName(''); } }}>Add account</button>
+  </>;
+}
+
+function CategoryList({ kind, items, save }: { kind: Category['kind']; items: Category[]; save: Save }) {
+  const [adding, setAdding] = useState<string | null>(null);
+  return <>
+    <div className="glass list">{items.filter((c) => c.kind === kind).map((c) => <CategoryRow key={c.id} category={c} save={save} />)}</div>
+    {adding === null ? <button type="button" className="link" onClick={() => setAdding('')}>{kind === 'EXPENSE' ? 'Add a category' : 'Add an income source'}</button> : <>
+      <Box label="Name" value={adding} onChange={setAdding} maxLength={30} />
+      <button type="button" className="wide" disabled={!adding.trim()} onClick={async () => { if (await save('/categories', 'POST', { name: adding, kind }, 'Added')) setAdding(null); }}>Add</button>
+    </>}
+  </>;
+}
+
+function CategoryRow({ category: c, save }: { category: Category; save: Save }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(c.name);
+  const change = (body: object, done: string) => save(`/categories/${c.id}`, 'PATCH', body, done);
+  if (!open) {
+    return <button type="button" onClick={() => setOpen(true)}><span className="label cut">{c.name}</span><span className="soft">{!c.active ? 'Removed' : c.kind === 'EXPENSE' && c.countsInDailyLimit ? 'Daily' : ''}</span></button>;
+  }
+  return (
+    <div style={{ display: 'grid' }}>
+      <div className="row"><span className="label cut">{c.name}</span><button type="button" className="link" onClick={() => setOpen(false)}>Close</button></div>
+      <Box label="Name" value={name} onChange={setName} maxLength={30} />
+      {name.trim() && name !== c.name && <button type="button" className="link" onClick={() => change({ name }, 'Name saved')}>Save name</button>}
+      {c.kind === 'EXPENSE' && <Switch on={c.countsInDailyLimit} title="Counts in my daily limit" detail={`Changes your ${POT} for old days too`} onChange={(on) => change({ countsInDailyLimit: on }, 'Saved')} />}
+      <button type="button" className={`link${c.active ? ' danger' : ''}`} onClick={() => change({ active: !c.active }, c.active ? 'Removed. Old entries keep it.' : 'It is back')}>{c.active ? 'Remove' : 'Use it again'}</button>
+    </div>
+  );
+}
