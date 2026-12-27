@@ -1,0 +1,46 @@
+package app.money.testing;
+
+import app.money.undiyal.UndiyalService;
+import java.time.Instant;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Browser tests only: set the time, run the midnight job, start clean. Exists only with the e2e profile. */
+@RestController
+@Profile("e2e")
+@RequestMapping("/api/test")
+class TestController {
+    private final TestClock clock;
+    private final UndiyalService undiyal;
+    private final JdbcClient db;
+
+    TestController(TestClock clock, UndiyalService undiyal, JdbcClient db) {
+        this.clock = clock;
+        this.undiyal = undiyal;
+        this.db = db;
+    }
+
+    record SetClock(Instant now) {}
+
+    @PostMapping("/clock")
+    void clock(@RequestBody SetClock body) {
+        clock.set(body.now());
+    }
+
+    @PostMapping("/midnight")
+    void midnight() {
+        undiyal.saveDays();
+    }
+
+    @PostMapping("/reset")
+    void reset() {
+        db.sql("truncate txn, txn_split, txn_source, daily_limit, undiyal_move, undiyal_day, budget cascade").update();
+        db.sql("update account set opening_balance = 0, opening_date = null").update();
+        db.sql("update app_user set undiyal_start = null, month_start_day = 1, overspend_uses_undiyal = true").update();
+        db.sql("delete from favourite where name <> 'Tea'").update();
+    }
+}

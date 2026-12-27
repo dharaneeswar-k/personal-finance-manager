@@ -1,0 +1,30 @@
+spring:
+  application.name: money-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/money}
+    username: ${DB_USER:money}
+    password: ${DB_PASSWORD:}
+    hikari.maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  web.error.include-message: never
+server:
+  port: ${PORT:8081}
+  servlet.session:
+    timeout: 30d
+    cookie:
+      name: money_session
+      http-only: true
+      secure: ${COOKIE_SECURE:true}
+      same-site: lax
+      max-age: 30d
+management:
+  endpoints.web:
+    base-path: /api
+    exposure.include: health
+app:
+  user:
+    username: ${APP_USERNAME:}
+    password: ${APP_PASSWORD:}
+    name: ${APP_NAME:}
