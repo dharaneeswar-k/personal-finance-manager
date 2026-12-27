@@ -1,0 +1,103 @@
+{
+  "_note": "Sample numbers from the approved design. Money is in paise. Not real data.",
+  "worthPaise": 12372000,
+  "putInPaise": 11600000,
+  "profitPaise": 772000,
+  "pricesFrom": "2026-12-24",
+  "groups": [
+    {
+      "type": "FD",
+      "icon": "fixed-deposit",
+      "label": "Fixed deposit",
+      "putInPaise": 5000000,
+      "valuePaise": 5177000,
+      "percent": 42
+    },
+    {
+      "type": "STOCK",
+      "icon": "stocks",
+      "label": "Stocks",
+      "putInPaise": 2100000,
+      "valuePaise": 2200000,
+      "percent": 18
+    },
+    {
+      "type": "FUND",
+      "icon": "mutual-fund",
+      "label": "Mutual fund",
+      "putInPaise": 2500000,
+      "valuePaise": 2815000,
+      "percent": 23
+    },
+    {
+      "type": "GOLD",
+      "icon": "gold",
+      "label": "Gold",
+      "putInPaise": 2000000,
+      "valuePaise": 2180000,
+      "percent": 17
+    }
+  ],
+  "comingUp": [
+    {
+      "name": "Monthly SIP",
+      "date": "2027-01-05",
+      "amountPaise": 250000,
+      "inDays": 9
+    },
+    {
+      "name": "ICICI FD matures",
+      "date": "2027-06-27",
+      "amountPaise": 5359300,
+      "inDays": 182
+    }
+  ],
+  "fixedDeposits": [
+    {
+      "name": "ICICI FD",
+      "bank": "ICICI",
+      "amountPaise": 5000000,
+      "rate": 7,
+      "months": 12,
+      "startDate": "2026-06-27",
+      "maturityDate": "2027-06-27",
+      "valuePaise": 5177000,
+      "maturityPaise": 5359300,
+      "barPercent": 50
+    }
+  ],
+  "holdings": [
+    {
+      "name": "Company A",
+      "detail": "10 shares, bought at ₹1,200",
+      "putInPaise": 1200000,
+      "valuePaise": 1340000
+    },
+    {
+      "name": "Company B",
+      "detail": "20 shares, bought at ₹450",
+      "putInPaise": 900000,
+      "valuePaise": 860000
+    },
+    {
+      "name": "Index fund",
+      "detail": "Monthly SIP",
+      "putInPaise": 2500000,
+      "valuePaise": 2815000
+    },
+    {
+      "name": "Gold",
+      "detail": "2 grams",
+      "putInPaise": 2000000,
+      "valuePaise": 2180000
+    }
+  ],
+  "addFdExample": {
+    "bank": "ICICI",
+    "amountPaise": 5000000,
+    "rate": 7,
+    "months": 12,
+    "startDate": "2026-06-27",
+    "remind": true
+  }
+}

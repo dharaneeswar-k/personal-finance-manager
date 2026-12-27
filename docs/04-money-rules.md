@@ -1,0 +1,96 @@
+# 4. Money rules
+
+These decide how every number is counted. Write them as pure Java functions with tests first.
+
+## Daily limit
+
+- He sets one daily limit, such as ₹600. Keep a history of changes with a start date, so old days keep their old limit.
+- `spent today` = expenses dated today in categories that count in the daily limit.
+- `left today` = limit minus spent today, never shown below ₹0. If he went over, show "₹150 over today" in its place.
+- Tomorrow starts fresh with the full limit. Unspent money does not raise tomorrow's limit.
+- Rent, EMI, bills, investments and money lent do **not** count in the daily limit. Each category has a switch, `counts in daily limit`. Bills, Gym and Family start with it off.
+
+## Undiyal
+
+At the end of each day in India time, the unspent part of the daily limit goes into the pot.
+
+```
+total(day) = max(0, total(day before) + limit(day) - spent(day) - moved out(day))
+```
+
+- Today is not in the total until midnight.
+- Overspending is taken from the pot. The pot never goes below ₹0. Any extra is shown as "over", and is not carried to the next day.
+- Setting "Overspending takes from the Undiyal", on by default. When off, an overspent day adds ₹0 and takes nothing.
+- It starts on the day he turns it on, at ₹0. Earlier days do not count.
+- **Work it out from the transactions each time**, from the start day or a saved checkpoint. Do not only add to a stored number, because late SMS, edits and deletes change old days. A nightly job may save the result as a cache. Any change to an old day recalculates from that day on.
+- "Moved out" is recorded when he tells the app he really moved the money to savings.
+- The pot is only a count. The money is still in his bank. Say this once, on the pot's screen, and remind him at month end to move it.
+
+### Test cases
+
+Limit ₹400, his own example, days 1 and 2:
+
+| Day | Limit | Spent | Change | Total |
+|---|---|---|---|---|
+| 1 | 400 | 100 | +300 | 300 |
+| 2 | 400 | 200 | +200 | 500 |
+| 3 | 400 | 550 | -150 | 350 |
+| 4 | 400 | 900 | -350 (short by 150) | 0 |
+| 5 | 400 | 400 | 0 | 0 |
+| 6 | 400 | 0 | +400 | 400 |
+
+Also test:
+- A ₹50 expense added late to day 1 makes day 1 = 250, day 2 = 450, day 3 = 300, day 4 = 0
+- Limit changes to ₹600 from day 5: day 5 = +200, day 6 = +600, total 800
+- Overspending switch off: day 3 stays 500, day 4 stays 500, day 5 = 500, day 6 = 900
+- An expense at 23:59 and one at 00:01 India time land on different days
+- A transfer, a bill and an investment do not change the pot
+
+## What counts as spending and income
+
+| Event | Spending | Income |
+|---|---|---|
+| Expense | Yes | No |
+| Moving money between his own accounts | No | No |
+| ATM withdrawal | No. It is a transfer from bank to Cash | No |
+| Refund | Reduces spending in the original category | No |
+| Cashback | No | Yes, source Cashback |
+| Friend pays him back | No | No. It closes a "lent" entry |
+| He lends money | No | No. It opens a "lent" entry |
+| Paying a credit card bill | No. The card purchases were already counted | No |
+| SIP, FD, gold, stocks | No. It is a transfer to investments | No |
+| FD interest paid | No | Yes, source Interest |
+| Selling stocks, funds or gold | No | No. Profit shows in Investments |
+| Failed or reversed payment | No | No |
+
+- **Saved this month** = income minus spending.
+- A refund linked to its purchase corrects the purchase's day and month. A refund he has not linked counts on the day it arrives.
+
+## Transfers
+
+A debit in one of his accounts and a credit in another are a transfer when the amount is equal and the times are within 2 hours. A shared reference number makes it certain: match it automatically. Without one, suggest it in "Payments to check" and let him confirm. ₹500 to a friend and ₹500 from someone else can look the same.
+
+## Duplicates
+
+The same payment can arrive by SMS, by statement and by hand.
+
+1. Same account and same reference number: the same payment. Keep one.
+2. Same account, amount and direction, and dates within 1 day, from different sources: suggest a match, do not delete.
+3. Two equal payments from the same source with different reference numbers are two real payments. Two teas at ₹15 are normal.
+
+Keep where each entry came from, and never lose a note or category he typed.
+
+## Balances
+
+- Balance = opening balance plus all movements. When an SMS shows the bank's own balance, compare. If they differ, show it in Settings and offer to correct it. Do not change it silently.
+- A credit card balance is money owed. Take it away from net worth.
+
+## Budgets
+
+- Limit per category per month. Left = limit minus spent. Warn at 80% and 100%.
+- A split transaction counts each part in its own category.
+- The month starts on the day in Settings. If that day does not exist, such as the 31st, use the last day of the month.
+
+## Can I afford this?
+
+`free money` = total in bank and cash, minus bills due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

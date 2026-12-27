@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home, UI reference</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+body{margin:0}
+a{color:#4527B0}a:hover{color:#2C1780}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2F6BFF;outline-offset:3px}
+.amt{font-variant-numeric:tabular-nums;transition:filter .2s}
+[data-hide="on"] .amt{filter:blur(9px)}
+.glass{background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 12px 28px -14px rgba(44,30,130,.32)}
+@media (prefers-reduced-motion:reduce){.amt{transition:none}}
+</style>
+</head>
+<body>
+<div id="home" data-hide="off" style="width: 390px; min-height: 1922px; box-sizing: border-box; padding: 28px 20px 20px; display: flex; flex-direction: column; gap: 28px; font-family: 'Anek Latin', system-ui, sans-serif; color: #1B1842; background: radial-gradient(300px 260px at 100% 32%, #A9C4FF 0%, rgba(169,196,255,0) 100%), radial-gradient(340px 320px at 0% 47%, #C3A8FB 0%, rgba(195,168,251,0) 100%), radial-gradient(320px 300px at 100% 66%, #9FD0FA 0%, rgba(159,208,250,0) 100%), radial-gradient(340px 300px at 0% 88%, #D9B4F5 0%, rgba(217,180,245,0) 100%), #ECEBFA">
+
+<svg aria-hidden="true" width="0" height="0" style="position: absolute">
+<defs>
+<linearGradient id="coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA58A"></stop><stop offset="1" stop-color="#C9361F"></stop></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"></stop><stop offset="1" stop-color="#E09A12"></stop></linearGradient>
+<linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B79BFF"></stop><stop offset="1" stop-color="#5630C4"></stop></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CCBFF"></stop><stop offset="1" stop-color="#1C5FD0"></stop></linearGradient>
+<linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA9CF"></stop><stop offset="1" stop-color="#C22A76"></stop></linearGradient>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93EBB4"></stop><stop offset="1" stop-color="#128A52"></stop></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE3DA"></stop><stop offset="1" stop-color="#0B7F7A"></stop></linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B5A5C"></stop><stop offset="1" stop-color="#142426"></stop></linearGradient>
+</defs>
+</svg>
+
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div>
+<div style="font-size: 22px; font-weight: 600; line-height: 1.2">Hi, Dharaneeswar</div>
+<div style="font-size: 15px; color: #514E78; line-height: 1.4">Sunday, 27 December</div>
+</div>
+<div style="display: flex; gap: 10px">
+<button class="glass" type="button" aria-label="Hide amounts" id="hide-amounts" aria-pressed="false" style="width: 48px; height: 48px; padding: 0; border-radius: 24px; display: grid; place-items: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path id="eye-slash" style="display:none" d="M4 3l16 18"></path></svg>
+</button>
+<button class="glass" type="button" aria-label="Notifications" style="width: 48px; height: 48px; padding: 0; border-radius: 24px; display: grid; place-items: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4l2-2Z"></path><path d="M10 21h4"></path></svg>
+</button>
+</div>
+</header>
+
+<section style="border-radius: 32px; padding: 26px 24px 22px; color: #FFFFFF; background: linear-gradient(150deg, #6A45E6 0%, #3E22A8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 24px 40px -22px rgba(38,20,120,.7)">
+<h1 style="margin: 0; font-size: 17px; font-weight: 500; color: #E9E6FF; line-height: 1.3">Left to spend today</h1>
+<div class="amt" style="font-size: 72px; font-weight: 600; line-height: 1; letter-spacing: -2px; margin-top: 8px">₹400</div>
+<div role="img" aria-label="₹200 of today's ₹600 spent" style="height: 8px; margin-top: 22px; border-radius: 4px; background: rgba(255,255,255,.22)"><div style="width: 33%; height: 8px; border-radius: 4px; background: #FFFFFF"></div></div>
+<div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 15px; color: #E9E6FF; line-height: 1.4"><span><span class="amt" style="color: #FFFFFF; font-weight: 600">₹200</span> spent</span><span>Daily limit <span class="amt" style="color: #FFFFFF; font-weight: 600">₹600</span></span></div>
+<h2 style="margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.2); font-size: 17px; font-weight: 500; line-height: 1.3; color: #E9E6FF">This month</h2>
+<div style="display: flex; justify-content: space-between; margin-top: 8px">
+<div style="text-align: left"><div style="font-size: 15px; color: #E9E6FF; line-height: 1.3">Money in</div><div class="amt" style="font-size: 20px; font-weight: 600; line-height: 1.3">₹32,000</div></div>
+<div style="text-align: left"><div style="font-size: 15px; color: #E9E6FF; line-height: 1.3">Spent</div><div class="amt" style="font-size: 20px; font-weight: 600; line-height: 1.3">₹17,800</div></div>
+<div style="text-align: left"><div style="font-size: 15px; color: #E9E6FF; line-height: 1.3">Saved</div><div class="amt" style="font-size: 20px; font-weight: 600; line-height: 1.3">₹14,200</div></div>
+</div>
+</section>
+
+<button class="glass" type="button" style="display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px 14px 14px; border-radius: 26px; text-align: left">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="flex: none"><ellipse cx="36" cy="66" rx="21" ry="4" fill="#1B1842" opacity=".16"></ellipse><circle cx="36" cy="13" r="10" fill="url(#gold)"></circle><circle cx="36" cy="13" r="6.500" fill="none" stroke="#FFF3CC" stroke-width="1.8"></circle><path d="M27 24h18c1 4 4 6 9 9 6 4 9 9 9 15 0 10-11 17-27 17S9 58 9 48c0-6 3-11 9-15 5-3 8-5 9-9Z" fill="url(#coral)"></path><rect x="24" y="20" width="24" height="7" rx="3.500" fill="#FFC4B2"></rect><rect x="29" y="22" width="14" height="3" rx="1.500" fill="#7A1E10"></rect><path d="M17 45c1-4 4-7 8-9" stroke="#FFFFFF" stroke-width="3.500" stroke-linecap="round" fill="none" opacity=".6"></path><path d="M13 52c12 6 34 6 46 0" stroke="#FFE08A" stroke-width="2.500" stroke-linecap="round" fill="none"></path></svg>
+<span style="flex: 1"><span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.3">Undiyal</span><span style="display: block; font-size: 15px; color: #514E78; line-height: 1.3"><span class="amt" style="color: #0B6B3F; font-weight: 600">+₹350</span> yesterday</span></span>
+<span class="amt" style="font-size: 26px; font-weight: 600">₹1,000</span>
+</button>
+
+<button class="glass" type="button" style="display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 22px; text-align: left">
+<span class="amt" style="width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #4527B0; color: #F1EEFF; font-size: 19px; font-weight: 600; filter: none">2</span>
+<span style="flex: 1"><span style="display: block; font-size: 17px; font-weight: 600; line-height: 1.3">Payments to check</span><span style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">Tell me what these were for</span></span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+
+<section>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Budgets</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 12px; margin-top: 42px">
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="20" ry="4" fill="#1B1842" opacity=".16"></ellipse><path d="M28 14c-4-4 4-6 0-11M40 14c-4-4 4-6 0-11" stroke="#E58A6E" stroke-width="3" stroke-linecap="round" fill="none"></path><path d="M16 32c2-13 38-13 40 0Z" fill="#FFF4DF"></path><circle cx="29" cy="26" r="3.5" fill="#5DB96B"></circle><circle cx="42" cy="25" r="3.5" fill="#F0A52B"></circle><path d="M8 32h56c0 16-11 28-28 28S8 48 8 32Z" fill="url(#coral)"></path><ellipse cx="36" cy="32" rx="28" ry="4" fill="#FFC4B2" opacity=".75"></ellipse><path d="M15 40c2 7 6 11 11 14" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".55"></path></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Food</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹800 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 87%; height: 6px; border-radius: 3px; background: #CF4328"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="26" ry="4" fill="#1B1842" opacity=".16"></ellipse><path d="M12 28C14 12 22 9 34 9h12c9 0 12 8 13 19Z" fill="url(#dark)"></path><path d="M18 27c1-9 6-12 14-12v12ZM37 15h8c5 0 7 5 8 12H37Z" fill="#CDEBF2"></path><path d="M8 40c0-8 2-13 6-13h45c5 0 6 6 6 13v12c0 3-2 5-5 5H13c-3 0-5-2-5-5Z" fill="url(#gold)"></path><path d="M32 27h7v30h-7Z" fill="#B87708" opacity=".35"></path><path d="M13 34h14" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".7"></path><circle cx="60" cy="38" r="3.5" fill="#FFF8DC"></circle><circle cx="19" cy="57" r="8" fill="url(#dark)"></circle><circle cx="19" cy="57" r="3" fill="#DDE6E6"></circle><circle cx="54" cy="57" r="8" fill="url(#dark)"></circle><circle cx="54" cy="57" r="3" fill="#DDE6E6"></circle></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Travel</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹600 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 76%; height: 6px; border-radius: 3px; background: #C98306"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="22" ry="4" fill="#1B1842" opacity=".16"></ellipse><path d="M25 26V18a11 11 0 0 1 22 0v8" stroke="#4524A6" stroke-width="4" stroke-linecap="round" fill="none"></path><path d="M16 22h40l5 36c0 3-2 5-5 5H16c-3 0-5-2-5-5Z" fill="url(#violet)"></path><path d="M56 22l5 36c0 3-2 5-5 5h-6l-2-41Z" fill="#33178A" opacity=".35"></path><path d="M20 29l-2 22" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".6"></path><path d="M27 40c3 8 15 8 18 0" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"></path></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Shopping</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹600 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 85%; height: 6px; border-radius: 3px; background: #6A44D6"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="65" rx="20" ry="4" fill="#1B1842" opacity=".16"></ellipse><path d="M15 12c0-3 2-5 5-5h32c3 0 5 2 5 5v50l-7-5-7 5-7-5-7 5-7-5-7 5Z" fill="url(#blue)"></path><path d="M21 14v30" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".55"></path><path d="M41 14L27 35h9l-4 16 15-22h-9Z" fill="url(#gold)" stroke="#FFF3CC" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Bills</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹350 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 88%; height: 6px; border-radius: 3px; background: #2467D6"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="24" ry="4" fill="#1B1842" opacity=".16"></ellipse><g transform="rotate(-14 36 36)"><path d="M10 20h52c3 0 4 2 4 4v7a6 6 0 0 0 0 12v7c0 3-2 4-4 4H10c-3 0-4-2-4-4v-7a6 6 0 0 0 0-12v-7c0-3 2-4 4-4Z" fill="url(#pink)"></path><path d="M48 24v27" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" opacity=".85"></path><path d="M12 25h28" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".5"></path><path d="M28 29l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8Z" fill="#FFF1C9"></path></g></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Fun</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹450 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 70%; height: 6px; border-radius: 3px; background: #C9357F"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="20" ry="4" fill="#1B1842" opacity=".16"></ellipse><g transform="rotate(42 36 34)"><rect x="22" y="4" width="28" height="60" rx="14" fill="#F4FBF6"></rect><path d="M22 34h28v16a14 14 0 0 1-28 0Z" fill="url(#green)"></path><path d="M29 15v36" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".6"></path><rect x="22.5" y="4.500" width="27" height="59" rx="13.500" fill="none" stroke="#0F7A48" stroke-opacity=".25"></rect></g></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Health</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹400 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 60%; height: 6px; border-radius: 3px; background: #178A54"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="24" ry="4" fill="#1B1842" opacity=".16"></ellipse><g transform="rotate(-18 36 35)"><rect x="6" y="31" width="60" height="8" rx="4" fill="#A9B2CC"></rect><rect x="10" y="20" width="9" height="30" rx="4.500" fill="url(#dark)"></rect><rect x="17" y="12" width="12" height="46" rx="6" fill="url(#blue)"></rect><rect x="43" y="12" width="12" height="46" rx="6" fill="url(#blue)"></rect><rect x="53" y="20" width="9" height="30" rx="4.500" fill="url(#dark)"></rect><path d="M21 19v16M47 19v16" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".6"></path></g></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Gym</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹500 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 67%; height: 6px; border-radius: 3px; background: #3D5A99"></span></span>
+</button>
+
+<button class="glass" type="button" style="position: relative; border-radius: 24px; padding: 46px 12px 16px; text-align: center">
+<svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" style="position: absolute; left: 50%; top: -30px; margin-left: -36px"><ellipse cx="36" cy="64" rx="24" ry="4" fill="#1B1842" opacity=".16"></ellipse><path d="M49 12h7v14h-7Z" fill="#0B6965"></path><path d="M14 32h44v25c0 3-2 5-5 5H19c-3 0-5-2-5-5Z" fill="#FFF4DF"></path><path d="M48 32h10v25c0 3-2 5-5 5h-7Z" fill="#E9CFA6" opacity=".6"></path><path d="M33 9.500c2-1.700 4-1.700 6 0l25 21c3 3 1 7-3 7H11c-4 0-6-4-3-7Z" fill="url(#teal)"></path><path d="M19 28l13-11" stroke="#FFFFFF" stroke-width="3.500" stroke-linecap="round" opacity=".6"></path><path d="M36 57c-8-5-11-8-11-12 0-6 8-7 11-2 3-5 11-4 11 2 0 4-3 7-11 12Z" fill="url(#pink)"></path></svg>
+<span style="display: block; font-size: 18px; font-weight: 600; line-height: 1.25">Family</span><span class="amt" style="display: block; font-size: 15px; color: #514E78; line-height: 1.3">₹1,200 left</span>
+<span style="display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(27,24,66,.12)"><span style="display: block; width: 63%; height: 6px; border-radius: 3px; background: #0B7F7A"></span></span>
+</button>
+
+<button type="button" style="border-radius: 24px; padding: 12px; border: 2px dashed rgba(69,39,176,.4); background: rgba(255,255,255,.28); color: #4527B0; display: grid; place-items: center; align-content: center; gap: 8px; font-size: 16px; font-weight: 600; line-height: 1.25"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add budget</button>
+</div>
+</section>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Accounts</h2><span class="amt" style="font-size: 19px; font-weight: 600">₹43,200</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px">
+<div class="glass" style="border-radius: 22px; padding: 16px"><div style="font-size: 15px; color: #514E78">ICICI</div><div class="amt" style="font-size: 24px; font-weight: 600; line-height: 1.25">₹21,900</div></div>
+<div class="glass" style="border-radius: 22px; padding: 16px"><div style="font-size: 15px; color: #514E78">slice</div><div class="amt" style="font-size: 24px; font-weight: 600; line-height: 1.25">₹12,400</div></div>
+<div class="glass" style="border-radius: 22px; padding: 16px"><div style="font-size: 15px; color: #514E78">Union Bank</div><div class="amt" style="font-size: 24px; font-weight: 600; line-height: 1.25">₹8,250</div></div>
+<div class="glass" style="border-radius: 22px; padding: 16px"><div style="font-size: 15px; color: #514E78">Cash</div><div class="amt" style="font-size: 24px; font-weight: 600; line-height: 1.25">₹650</div></div>
+</div>
+</section>
+
+<section>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2">Recent</h2>
+<div class="glass" style="border-radius: 26px; padding: 6px 18px; margin-top: 14px">
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 0">
+<div><div style="font-size: 17px; font-weight: 600; line-height: 1.3">Tea</div><div style="font-size: 15px; color: #514E78; line-height: 1.3">Today, cash</div></div>
+<div class="amt" style="font-size: 18px; font-weight: 600; color: #1B1842">₹15</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(27,24,66,.1)">
+<div><div style="font-size: 17px; font-weight: 600; line-height: 1.3">Metro card</div><div style="font-size: 15px; color: #514E78; line-height: 1.3">Today, ICICI</div></div>
+<div class="amt" style="font-size: 18px; font-weight: 600; color: #1B1842">₹185</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(27,24,66,.1)">
+<div><div style="font-size: 17px; font-weight: 600; line-height: 1.3">Swiggy</div><div style="font-size: 15px; color: #514E78; line-height: 1.3">Yesterday, slice</div></div>
+<div class="amt" style="font-size: 18px; font-weight: 600; color: #1B1842">₹250</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(27,24,66,.1)">
+<div><div style="font-size: 17px; font-weight: 600; line-height: 1.3">Cashback</div><div style="font-size: 15px; color: #514E78; line-height: 1.3">Yesterday, slice</div></div>
+<div class="amt" style="font-size: 18px; font-weight: 600; color: #0B6B3F">+₹40</div>
+</div>
+
+</div>
+</section>
+
+<nav aria-label="Main" class="glass" style="position: sticky; bottom: 20px; margin-top: auto; border-radius: 36px; padding: 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: rgba(255,255,255,.74)">
+<button type="button" aria-current="page" style="border: 0; height: 58px; padding: 0; border-radius: 29px; background: rgba(69,39,176,.13); display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 600"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4Z"></path></svg>Home</button>
+<button type="button" style="border: 0; height: 58px; padding: 0; border-radius: 29px; background: transparent; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>History</button>
+<button type="button" aria-label="Add a transaction" style="border: 0; justify-self: center; width: 60px; height: 60px; padding: 0; border-radius: 30px; color: #F1EEFF; background: linear-gradient(160deg, #6E48F0, #1E1266); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 20px -8px rgba(38,20,120,.7); display: grid; place-items: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button type="button" style="border: 0; height: 58px; padding: 0; border-radius: 29px; background: transparent; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.500"></circle><circle cx="12" cy="12" r="3.500"></circle></svg>Plan</button>
+<button type="button" style="border: 0; height: 58px; padding: 0; border-radius: 29px; background: transparent; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20v-11"></path></svg>Reports</button>
+</nav>
+</div>
+<script>
+const home=document.getElementById('home'),btn=document.getElementById('hide-amounts'),slash=document.getElementById('eye-slash');
+btn.addEventListener('click',()=>{const on=home.dataset.hide!=='on';home.dataset.hide=on?'on':'off';btn.setAttribute('aria-pressed',on);slash.style.display=on?'':'none';});
+</script>
+</body>
+</html>

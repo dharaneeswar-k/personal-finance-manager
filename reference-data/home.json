@@ -1,0 +1,134 @@
+{
+  "_note": "Sample numbers from the approved design. Money is in paise. Not real data.",
+  "name": "Dharaneeswar",
+  "date": "2026-12-27",
+  "today": {
+    "leftPaise": 40000,
+    "spentPaise": 20000,
+    "limitPaise": 60000,
+    "overPaise": 0
+  },
+  "month": {
+    "incomePaise": 3200000,
+    "spentPaise": 1780000,
+    "savedPaise": 1420000
+  },
+  "undiyal": {
+    "totalPaise": 100000,
+    "yesterdayPaise": 35000
+  },
+  "toCheckCount": 2,
+  "budgets": [
+    {
+      "category": "Food",
+      "icon": "food",
+      "limitPaise": 600000,
+      "spentPaise": 520000,
+      "leftPaise": 80000,
+      "barPercent": 87
+    },
+    {
+      "category": "Travel",
+      "icon": "travel",
+      "limitPaise": 250000,
+      "spentPaise": 190000,
+      "leftPaise": 60000,
+      "barPercent": 76
+    },
+    {
+      "category": "Shopping",
+      "icon": "shopping",
+      "limitPaise": 400000,
+      "spentPaise": 340000,
+      "leftPaise": 60000,
+      "barPercent": 85
+    },
+    {
+      "category": "Bills",
+      "icon": "bills",
+      "limitPaise": 300000,
+      "spentPaise": 265000,
+      "leftPaise": 35000,
+      "barPercent": 88
+    },
+    {
+      "category": "Fun",
+      "icon": "fun",
+      "limitPaise": 150000,
+      "spentPaise": 105000,
+      "leftPaise": 45000,
+      "barPercent": 70
+    },
+    {
+      "category": "Health",
+      "icon": "health",
+      "limitPaise": 100000,
+      "spentPaise": 60000,
+      "leftPaise": 40000,
+      "barPercent": 60
+    },
+    {
+      "category": "Gym",
+      "icon": "gym",
+      "limitPaise": 150000,
+      "spentPaise": 100000,
+      "leftPaise": 50000,
+      "barPercent": 67
+    },
+    {
+      "category": "Family",
+      "icon": "family",
+      "limitPaise": 320000,
+      "spentPaise": 200000,
+      "leftPaise": 120000,
+      "barPercent": 63
+    }
+  ],
+  "accounts": {
+    "totalPaise": 4320000,
+    "items": [
+      {
+        "name": "ICICI",
+        "balancePaise": 2190000
+      },
+      {
+        "name": "slice",
+        "balancePaise": 1240000
+      },
+      {
+        "name": "Union Bank",
+        "balancePaise": 825000
+      },
+      {
+        "name": "Cash",
+        "balancePaise": 65000
+      }
+    ]
+  },
+  "recent": [
+    {
+      "name": "Tea",
+      "when": "Today",
+      "account": "cash",
+      "amountPaise": -1500
+    },
+    {
+      "name": "Metro card",
+      "when": "Today",
+      "account": "ICICI",
+      "amountPaise": -18500
+    },
+    {
+      "name": "Swiggy",
+      "when": "Yesterday",
+      "account": "slice",
+      "amountPaise": -25000
+    },
+    {
+      "name": "Cashback",
+      "when": "Yesterday",
+      "account": "slice",
+      "amountPaise": 4000
+    }
+  ]
+}

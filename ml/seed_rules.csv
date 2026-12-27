@@ -1,0 +1,43 @@
+pattern,merchant,category
+swiggy,Swiggy,Food
+zomato,Zomato,Food
+eatclub,EatClub,Food
+dominos,Domino's,Food
+kfc,KFC,Food
+mcdonald,McDonald's,Food
+starbucks,Starbucks,Food
+zepto,Zepto,Food
+blinkit,Blinkit,Food
+bigbasket,BigBasket,Food
+uber,Uber,Travel
+olacabs,Ola,Travel
+rapido,Rapido,Travel
+redbus,redBus,Travel
+irctc,IRCTC,Travel
+cmrl,Chennai Metro,Travel
+chennai metro,Chennai Metro,Travel
+fastag,FASTag,Travel
+indian oil,Indian Oil,Travel
+hpcl,HP Petrol,Travel
+amazon,Amazon,Shopping
+flipkart,Flipkart,Shopping
+myntra,Myntra,Shopping
+ajio,AJIO,Shopping
+meesho,Meesho,Shopping
+airtel,Airtel,Bills
+jio,Jio,Bills
+tneb,TNEB,Bills
+tangedco,TNEB,Bills
+bookmyshow,BookMyShow,Fun
+netflix,Netflix,Fun
+spotify,Spotify,Fun
+hotstar,Hotstar,Fun
+pvr,PVR,Fun
+inox,INOX,Fun
+apollo,Apollo Pharmacy,Health
+medplus,MedPlus,Health
+netmeds,Netmeds,Health
+pharmeasy,PharmEasy,Health
+cult.fit,Cult.fit,Gym
+cultfit,Cult.fit,Gym
+gold's gym,Gold's Gym,Gym
