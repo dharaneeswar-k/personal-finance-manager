@@ -12,6 +12,9 @@ spring:
     open-in-view: false
     hibernate.ddl-auto: validate
   web.error.include-message: never
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
 server:
   port: ${PORT:8081}
   servlet.session:
@@ -31,3 +34,6 @@ app:
     username: ${APP_USERNAME:}
     password: ${APP_PASSWORD:}
     name: ${APP_NAME:}
+  prices:
+    amfi-on: ${AMFI_ON:true}
+    amfi-url: ${AMFI_URL:https://portal.amfiindia.com/spages/NAVAll.txt}

@@ -1,0 +1,174 @@
+package app.money.invest;
+
+import app.money.common.IndiaTime;
+import app.money.common.Money;
+import app.money.invest.Holdings.Fd;
+import app.money.invest.Holdings.Holding;
+import app.money.invest.Holdings.Type;
+import app.money.notice.NoticeSource;
+import app.money.rules.Lots;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Everything the Investments screens show. Reads only. */
+@Service
+public class InvestmentView implements NoticeSource {
+    private static final int REMIND_DAYS = 7;
+    private final Holdings holdings;
+    private final PriceService prices;
+    private final InvestmentMoney money;
+    private final JdbcClient db;
+    private final IndiaTime time;
+
+    InvestmentView(Holdings holdings, PriceService prices, InvestmentMoney money, JdbcClient db, IndiaTime time) {
+        this.holdings = holdings;
+        this.prices = prices;
+        this.money = money;
+        this.db = db;
+        this.time = time;
+    }
+
+    public record Group(String type, String icon, String label, long putInPaise, long valuePaise, int percent) {}
+    public record Next(long id, String name, LocalDate date, long amountPaise, long inDays) {}
+    public record FdView(long id, String name, long accountId, long amountPaise, BigDecimal rate, int months, LocalDate startDate, LocalDate maturityDate,
+                         long valuePaise, long maturityPaise, int barPercent, Long bankMaturityPaise, boolean interestPaidOut, boolean remind, boolean matured) {}
+    public record HoldingView(long id, String type, String name, String detail, long putInPaise, long valuePaise) {}
+    public record Overview(long worthPaise, long putInPaise, long profitPaise, LocalDate pricesFrom, List<Group> groups, List<Next> comingUp,
+                           List<FdView> fixedDeposits, List<HoldingView> holdings, long notPlacedPaise, List<PriceService.Jump> priceQuestions) {}
+
+    public record LotView(LocalDate date, BigDecimal quantity, long costPaise) {}
+    public record SaleView(LocalDate date, BigDecimal quantity, long receivedPaise, long profitPaise) {}
+    public record SipView(long amountPaise, int day, long accountId, LocalDate nextDue, long inDays, BigDecimal unitsGuess) {}
+    public record Detail(HoldingView holding, BigDecimal quantity, BigDecimal averagePrice, BigDecimal price, LocalDate priceDate, boolean priceTyped, boolean priceOld,
+                         SipView sip, List<LotView> lots, List<SaleView> sales) {}
+
+    @Transactional(readOnly = true)
+    public Overview overview() {
+        LocalDate today = time.today();
+        List<FdView> fds = holdings.fds().stream().map(f -> fd(f, today)).toList();
+        var last = prices.latest();
+        List<Holding> owned = holdings.holdings();
+        List<HoldingView> views = owned.stream().map(h -> view(h, last.get(h.code()))).toList();
+        long[] in = new long[4], value = new long[4];
+        fds.forEach(f -> {
+            in[0] += f.amountPaise();
+            value[0] += f.valuePaise();
+        });
+        views.forEach(h -> {
+            int i = Type.valueOf(h.type()).ordinal();
+            in[i] += h.putInPaise();
+            value[i] += h.valuePaise();
+        });
+        int[] percent = Lots.percents(value);
+        String[] icons = {"fixed-deposit", "stocks", "mutual-fund", "gold"}, labels = {"Fixed deposit", "Stocks", "Mutual fund", "Gold"};
+        List<Group> groups = new ArrayList<>();
+        long worth = 0, putIn = 0;
+        for (int i = 0; i < 4; i++) {
+            groups.add(new Group(Type.values()[i].name(), icons[i], labels[i], in[i], value[i], percent[i]));
+            worth += value[i];
+            putIn += in[i];
+        }
+        List<Next> next = new ArrayList<>();
+        fds.forEach(f -> next.add(new Next(f.id(), f.name() + (f.matured() ? " matured" : " matures"), f.maturityDate(), f.maturityPaise(), ChronoUnit.DAYS.between(today, f.maturityDate()))));
+        owned.forEach(h -> {
+            var sip = holdings.sip(h.id());
+            if (sip != null) next.add(new Next(h.id(), "Monthly SIP", sip.nextDue(), sip.amount(), ChronoUnit.DAYS.between(today, sip.nextDue())));
+        });
+        next.sort(Comparator.comparing(Next::date));
+        LocalDate from = owned.stream().filter(h -> h.type() != Type.GOLD).map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)
+                .or(() -> owned.stream().map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)).orElse(null);
+        return new Overview(worth, putIn, worth - putIn, from, groups, next, fds, views, money.notPlaced(), prices.jumps());
+    }
+
+    /** For net worth: what everything is worth now, and money he sent that is not placed yet. */
+    @Transactional(readOnly = true)
+    public long worth() {
+        Overview o = overview();
+        return o.worthPaise() + o.notPlacedPaise();
+    }
+
+    @Transactional(readOnly = true)
+    public FdView fd(long id) {
+        return fd(holdings.openFd(id), time.today());
+    }
+
+    @Transactional(readOnly = true)
+    public Detail detail(long id) {
+        Holding h = holdings.holding(id);
+        var price = prices.latest().get(h.code());
+        HoldingView view = view(h, price);
+        BigDecimal quantity = Holdings.total(holdings.lots(id));
+        var sip = holdings.sip(id);
+        SipView sipView = sip == null ? null : new SipView(sip.amount(), sip.day(), sip.accountId(), sip.nextDue(), ChronoUnit.DAYS.between(time.today(), sip.nextDue()),
+                price == null ? null : BigDecimal.valueOf(sip.amount()).movePointLeft(2).divide(price.price(), 3, RoundingMode.HALF_UP));
+        return new Detail(view, plain(quantity), average(view.putInPaise(), quantity), price == null ? null : plain(price.price()), price == null ? null : price.date(),
+                price != null && "TYPED".equals(price.source()), h.type() != Type.GOLD && price != null && prices.isOld(price.date()), sipView,
+                db.sql("select bought_on, quantity, cost from investment_lot where investment_id = ? order by bought_on desc, id desc").param(id)
+                        .query((rs, n) -> new LotView(rs.getObject(1, LocalDate.class), plain(rs.getBigDecimal(2)), rs.getLong(3))).list(),
+                db.sql("select sold_on, quantity, received, profit from investment_sale where investment_id = ? order by sold_on desc, id desc").param(id)
+                        .query((rs, n) -> new SaleView(rs.getObject(1, LocalDate.class), plain(rs.getBigDecimal(2)), rs.getLong(3), rs.getLong(4))).list());
+    }
+
+    private FdView fd(Fd f, LocalDate today) {
+        long all = ChronoUnit.DAYS.between(f.start(), f.end()), gone = Math.clamp(ChronoUnit.DAYS.between(f.start(), today), 0, all);
+        return new FdView(f.id(), f.name(), f.accountId(), f.amount(), plain(f.rate()), f.months(), f.start(), f.end(), f.valueOn(today), f.maturity(),
+                (int) (all == 0 ? 100 : gone * 100 / all), f.bankMaturity(), f.paidOut(), f.remind(), !today.isBefore(f.end()));
+    }
+
+    private HoldingView view(Holding h, PriceService.Price price) {
+        var lots = holdings.lots(h.id());
+        BigDecimal quantity = Holdings.total(lots);
+        long cost = lots.stream().mapToLong(Lots.Lot::cost).sum();
+        String count = plain(quantity).toPlainString();
+        String detail = switch (h.type()) {
+            case STOCK -> count + (quantity.compareTo(BigDecimal.ONE) == 0 ? " share" : " shares") + ", bought at " + rupees(average(cost, quantity));
+            case FUND -> holdings.sip(h.id()) != null ? "Monthly SIP" : count + " units";
+            case GOLD -> count + (quantity.compareTo(BigDecimal.ONE) == 0 ? " gram" : " grams") + (h.purity() == null || h.purity() == 24 ? "" : ", " + h.purity() + " carat");
+            case FD -> "";
+        };
+        return new HoldingView(h.id(), h.type().name(), h.name(), detail, cost, price == null ? cost : Lots.value(quantity, price.price()));
+    }
+
+    private static BigDecimal average(long cost, BigDecimal quantity) {
+        return quantity.signum() == 0 ? BigDecimal.ZERO : plain(BigDecimal.valueOf(cost).movePointLeft(2).divide(quantity, 2, RoundingMode.HALF_UP));
+    }
+
+    private static String rupees(BigDecimal price) {
+        return Money.rupees(price.movePointRight(2).longValueExact());
+    }
+
+    private static BigDecimal plain(BigDecimal n) {
+        BigDecimal s = n.stripTrailingZeros();
+        return s.scale() < 0 ? s.setScale(0) : s;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Draft> drafts(LocalDate today) {
+        List<Draft> out = new ArrayList<>();
+        for (Fd f : holdings.fds()) {
+            long days = ChronoUnit.DAYS.between(today, f.end());
+            if (!f.remind() && days > 0 || days > REMIND_DAYS) continue;
+            String link = "/investments/fd/" + f.id(), amount = Money.rupees(f.maturity());
+            out.add(days > 0 ? new Draft("fd:" + f.id() + ":soon", f.name() + " matures in " + days + (days == 1 ? " day" : " days"), amount + " comes back.", link)
+                    : new Draft("fd:" + f.id() + ":" + f.end(), f.name() + " has matured", "Did the money come back, or was it renewed?", link));
+        }
+        for (Holding h : holdings.holdings()) {
+            var sip = holdings.sip(h.id());
+            if (sip != null && !sip.nextDue().isAfter(today)) {
+                out.add(new Draft("sip:" + h.id() + ":" + sip.nextDue(), "Did your SIP go through?", h.name() + ", " + Money.rupees(sip.amount()) + ".", "/investments/" + h.id()));
+            }
+        }
+        for (var j : prices.jumps()) out.add(new Draft("price:" + j.id(), "Is this price right?", j.name() + " changed a lot in a day. It may be a split.", "/investments"));
+        return out;
+    }
+}
