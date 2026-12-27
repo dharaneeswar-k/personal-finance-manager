@@ -61,5 +61,5 @@ Chosen while building:
 - Budgets cannot be added yet, so Home shows only "Add budget", which opens Plan (Phase 6)
 - Plan, Reports and Notifications are placeholders
 - Restarting the backend logs him out. Sessions move to the database with the session list in Phase 10
-- `./start.sh` was checked here in parts (images built, then the stack started), because this workspace's network proxy needs special base images. `./dev.sh` was not run here
+- `./start.sh` was checked here in parts (images built, then the stack started), because this workspace's network proxy needs special base images.
 - Not tried on a real iPhone, only in WebKit
