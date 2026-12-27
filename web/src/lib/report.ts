@@ -11,5 +11,10 @@ export type Report = {
   bars: Bar[]; categories: Slice[]; sources: Slice[]; shops: { name: string; amountPaise: number; times: number }[]; netWorth: NetWorth;
 };
 
+export type Forecast = { state: 'READY' | 'WAIT' | 'OFF'; monthEnd: string; weeksNeeded: number; lowPaise: number; usualPaise: number; highPaise: number };
+export type Learning = { on: boolean; checked: number; needed: number; fullCategories: number; neededCategories: number; neededEach: number };
+export const useForecast = (enabled: boolean) => useQuery({ queryKey: ['forecast'], enabled, queryFn: () => api<Forecast>('/insights/forecast') });
+export const useLearning = () => useQuery({ queryKey: ['learning'], queryFn: () => api<Learning>('/insights/learning') });
+
 export const useReport = (period: Period, date: string) =>
   useQuery({ queryKey: ['report', period, date], queryFn: () => api<Report>(`/reports?period=${period}${date ? `&date=${date}` : ''}`), placeholderData: keepPreviousData });

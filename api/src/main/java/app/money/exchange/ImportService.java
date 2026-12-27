@@ -4,11 +4,11 @@ import app.money.account.Account;
 import app.money.account.Accounts;
 import app.money.category.Categories;
 import app.money.category.Category;
-import app.money.category.MerchantRules;
 import app.money.common.ApiException;
 import app.money.common.IndiaTime;
 import app.money.common.Money;
 import app.money.exchange.SheetRows.Row;
+import app.money.insight.Categoriser;
 import app.money.people.PeopleService;
 import app.money.rules.MoneyRules;
 import app.money.rules.TxnStatus;
@@ -66,7 +66,7 @@ class ImportService {
 
     private final Accounts accounts;
     private final Categories categories;
-    private final MerchantRules rules;
+    private final Categoriser categoriser;
     private final Txns txns;
     private final TxnSources sources;
     private final Matches matches;
@@ -76,11 +76,11 @@ class ImportService {
     private final JdbcClient db;
     private final IndiaTime time;
 
-    ImportService(Accounts accounts, Categories categories, MerchantRules rules, Txns txns, TxnSources sources, Matches matches,
+    ImportService(Accounts accounts, Categories categories, Categoriser categoriser, Txns txns, TxnSources sources, Matches matches,
                   TransactionService transactions, PeopleService people, SmsService sms, JdbcClient db, IndiaTime time) {
         this.accounts = accounts;
         this.categories = categories;
-        this.rules = rules;
+        this.categoriser = categoriser;
         this.txns = txns;
         this.sources = sources;
         this.matches = matches;
@@ -144,7 +144,7 @@ class ImportService {
         switch (l.type()) {
             case EXPENSE, INCOME -> {
                 if (l.category() != null) txn.setCategoryId(l.category().getId());
-                else if (l.parts().isEmpty()) sure = guess(txn);
+                else if (l.parts().isEmpty()) sure = guess(txn, l.account());
             }
             case REFUND -> {
                 Long purchase = l.refundOf() == null ? null : byFileId.get(l.refundOf());
@@ -181,8 +181,8 @@ class ImportService {
         return txn;
     }
 
-    private boolean guess(Txn txn) {
-        var guess = rules.guess(txn.getMerchantRaw(), txn.getType() == TxnType.INCOME ? Category.Kind.INCOME : Category.Kind.EXPENSE);
+    private boolean guess(Txn txn, Account account) {
+        var guess = categoriser.guess(txn.getMerchantRaw(), txn.getType() == TxnType.INCOME ? Category.Kind.INCOME : Category.Kind.EXPENSE, txn.getAmount(), txn.getTxnAt(), account.getName());
         guess.ifPresent(g -> {
             txn.setCategoryId(g.categoryId());
             txn.setMerchant(g.merchant());

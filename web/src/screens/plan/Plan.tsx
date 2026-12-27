@@ -28,6 +28,7 @@ export function Plan() {
     { to: '/plan/goals', icon: 'undiyal', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'Save for something big', amount: goals.data.length ? saved : undefined },
     { to: '/plan/people', icon: 'family', name: 'Lent and borrowed', text: owed || owe ? owed ? 'They owe you' : 'You owe them' : 'All settled', amount: owed || owe || undefined },
     { to: '/plan/year', icon: 'trip', name: 'Big costs this year', text: year.data.perMonthPaise ? <>Save <Amt>{rupees(year.data.perMonthPaise)}</Amt> a month</> : 'Festivals, insurance, trips', amount: year.data.totalPaise || undefined },
+    { to: '/plan/afford', icon: 'shopping', name: 'Can I afford this?', text: 'What is really free to spend', amount: undefined },
     { to: '/investments', icon: 'stocks', name: 'Investments', text: 'FD, stocks, funds and gold', amount: undefined },
   ];
   return (

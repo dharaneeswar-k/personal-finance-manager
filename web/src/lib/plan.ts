@@ -23,6 +23,9 @@ export type Person = { id: number; name: string; openingPaise: number; balancePa
 export type People = { owedToMePaise: number; iOwePaise: number; people: Person[] };
 export type Notice = { id: number; title: string; body: string; link: string; at: string; unread: boolean };
 
+export type Afford = { freePaise: number; havePaise: number; billsPaise: number; goalsPaise: number; undiyalPaise: number; dailyPaise: number; dailyLimitPaise: number; until: string; salaryKnown: boolean };
+
+export const useAfford = () => useQuery({ queryKey: ['afford'], queryFn: () => api<Afford>('/afford') });
 export const useBudgets = () => useQuery({ queryKey: ['budgets'], queryFn: () => api<Budget[]>('/budgets') });
 export const useBills = () => useQuery({ queryKey: ['bills'], queryFn: () => api<Bill[]>('/bills') });
 export const useGoals = () => useQuery({ queryKey: ['goals'], queryFn: () => api<Goal[]>('/goals') });

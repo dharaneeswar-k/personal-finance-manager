@@ -25,8 +25,10 @@ class PlanController {
     private static final String NAME = "Give it a name.", SHORTER = "Use a shorter name.", DATE = "Choose a date.";
     private final BillService bills;
     private final GoalService goals;
+    private final AffordService afford;
 
-    PlanController(BillService bills, GoalService goals) {
+    PlanController(BillService bills, GoalService goals, AffordService afford) {
+        this.afford = afford;
         this.bills = bills;
         this.goals = goals;
     }
@@ -144,5 +146,10 @@ class PlanController {
     @DeleteMapping("/year/{id}")
     void removeCost(@PathVariable long id) {
         goals.removeCost(id);
+    }
+
+    @GetMapping("/afford")
+    AffordService.View afford() {
+        return afford.view();
     }
 }

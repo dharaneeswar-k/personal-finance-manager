@@ -18,6 +18,7 @@ import { Login } from './screens/Login';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { Notifications } from './screens/Notifications';
+import { Afford } from './screens/plan/Afford';
 import { BillForm, Bills } from './screens/plan/Bills';
 import { BudgetForm, NewBudget } from './screens/plan/Budgets';
 import { GoalForm, Goals } from './screens/plan/Goals';
@@ -82,6 +83,7 @@ function Private() {
       <Route path="/plan/people" element={<People />} />
       <Route path="/plan/people/:id" element={<PersonPage />} />
       <Route path="/plan/year" element={<YearPlan />} />
+      <Route path="/plan/afford" element={<Afford />} />
       <Route path="/investments" element={<Investments />} />
       <Route path="/investments/add" element={<ChooseKind />} />
       <Route path="/investments/add-fd" element={<AddFd />} />

@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { Amt, BottomBar, Wait } from '../components/ui';
 import { dayMonth, monthName, monthShort, shortDay, weekDay } from '../lib/dates';
 import { rupees, signed } from '../lib/money';
-import { useReport, type Bar, type NetWorth, type Period, type Report, type Slice } from '../lib/report';
+import { useForecast, useReport, type Bar, type NetWorth, type Period, type Report, type Slice } from '../lib/report';
 
 const PERIODS: { id: Period; name: string }[] = [{ id: 'WEEK', name: 'Week' }, { id: 'MONTH', name: 'Month' }, { id: 'YEAR', name: 'Year' }];
 const LAST = { WEEK: 'last week', MONTH: 'last month', YEAR: 'last year' };
@@ -56,6 +56,8 @@ function Body({ r }: { r: Report }) {
     </section>
     {r.beforeSpentPaise > 0 && r.spentPaise > 0 && <p className="soft">{diff === 0 ? <>Same spending as {LAST[r.period]}.</> : <><Amt className="strong">{rupees(Math.abs(diff))}</Amt> {diff > 0 ? 'more' : 'less'} spent than {r.soFar ? `${LAST[r.period]} by this day` : LAST[r.period].replace('last', 'the') + ' before'}.</>}</p>}
 
+    {r.period === 'MONTH' && r.soFar && <MonthEnd />}
+
     {nothing ? <div className="glass empty"><div className="label">Nothing here yet</div><p className="soft">Add what you spend and earn, and this fills up.</p></div> : <>
       <Bars r={r} />
       <Slices title="Where it went" items={r.categories} report={r} />
@@ -69,6 +71,20 @@ function Body({ r }: { r: Report }) {
     </>}
     <Worth w={r.netWorth} />
   </>;
+}
+
+/** A range, never one exact number. Nothing at all when the Python service is not running. */
+function MonthEnd() {
+  const { data: f } = useForecast(true);
+  if (!f || f.state === 'OFF') return null;
+  return (
+    <div className="glass thing">
+      <h2 className="label">By {dayMonth(f.monthEnd)}</h2>
+      {f.state === 'WAIT'
+        ? <p className="soft">I need {f.weeksNeeded} more {f.weeksNeeded === 1 ? 'week' : 'weeks'} of your spending to guess the month end.</p>
+        : <><Amt block className="worth">{whole(f.lowPaise) === whole(f.highPaise) ? `About ${whole(f.usualPaise)}` : `${whole(f.lowPaise)} to ${whole(f.highPaise)}`}</Amt><p className="soft">My guess of what you will spend this month, most likely <Amt>{whole(f.usualPaise)}</Amt>. Bills that are due are in it.</p></>}
+    </div>
+  );
 }
 
 /** Two bars for each day, week or month. Tap one for its numbers; all numbers are also in the list. */

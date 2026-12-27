@@ -34,6 +34,7 @@ app:
     username: ${APP_USERNAME:}
     password: ${APP_PASSWORD:}
     name: ${APP_NAME:}
+  ml.url: ${ML_URL:} # empty: work without the Python service
   prices:
     amfi-on: ${AMFI_ON:true}
     amfi-url: ${AMFI_URL:https://portal.amfiindia.com/spages/NAVAll.txt}

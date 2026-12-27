@@ -3,8 +3,8 @@ package app.money.sms;
 import app.money.account.Account;
 import app.money.account.Accounts;
 import app.money.category.Category;
-import app.money.category.MerchantRules;
 import app.money.common.IndiaTime;
+import app.money.insight.Categoriser;
 import app.money.rules.TxnStatus;
 import app.money.rules.TxnType;
 import app.money.transaction.Matches;
@@ -43,19 +43,19 @@ public class SmsService {
     private final Txns txns;
     private final TxnSources sources;
     private final TransactionService transactions;
-    private final MerchantRules rules;
+    private final Categoriser categoriser;
     private final Matches matches;
     private final IndiaTime time;
 
     SmsService(List<BankParser> parsers, SmsInbox inbox, Accounts accounts, Txns txns, TxnSources sources,
-               TransactionService transactions, MerchantRules rules, Matches matches, IndiaTime time) {
+               TransactionService transactions, Categoriser categoriser, Matches matches, IndiaTime time) {
         this.parsers = parsers;
         this.inbox = inbox;
         this.accounts = accounts;
         this.txns = txns;
         this.sources = sources;
         this.transactions = transactions;
-        this.rules = rules;
+        this.categoriser = categoriser;
         this.matches = matches;
         this.time = time;
     }
@@ -129,7 +129,7 @@ public class SmsService {
             return Result.SAVED;
         }
 
-        var guess = rules.guess(sms.party(), sms.moneyIn() ? Category.Kind.INCOME : Category.Kind.EXPENSE);
+        var guess = categoriser.guess(sms.party(), sms.moneyIn() ? Category.Kind.INCOME : Category.Kind.EXPENSE, sms.amount(), instant(sms), account.getName());
         guess.ifPresent(g -> {
             txn.setCategoryId(g.categoryId());
             txn.setMerchant(g.merchant());

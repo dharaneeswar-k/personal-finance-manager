@@ -6,6 +6,7 @@ import { Amt, BackHeader, Box, Chips, message, Switch, useHide, useToast, Wait }
 import { api, queries, refreshAll, type Account, type Category, type Favourite, type Rule, type Settings as SettingsData } from '../lib/api';
 import { useAccounts, useCategories } from '../lib/data';
 import { rupees, toInput, toPaise } from '../lib/money';
+import { useLearning } from '../lib/report';
 import { POT } from '../lib/pot';
 
 export function Settings() {
@@ -77,6 +78,7 @@ export function Settings() {
           <div key={f.id}><span className="label cut">{f.name} <Amt>{rupees(f.amountPaise)}</Amt></span><button type="button" className="link danger" aria-label={`Remove ${f.name}`} onClick={() => save(`/favourites/${f.id}`, 'DELETE', undefined, 'Favourite removed')}>Remove</button></div>
         ))}</div>
       </Part>}
+      <Learning />
       {rules.data.length > 0 && <Part title="Shops I know">
         <p className="soft">Payments to these are sorted by themselves.</p>
         <div className="glass list">{rules.data.map((r) => (
@@ -88,6 +90,25 @@ export function Settings() {
         <button type="button" className="label loss" onClick={logOut}>Log out</button>
       </div>
     </div>
+  );
+}
+
+/** Says how much is missing before the model may guess. It never looks smart before it is measured. */
+function Learning() {
+  const { data: l } = useLearning();
+  if (!l) return null;
+  const missing = Math.max(0, l.needed - l.checked);
+  return (
+    <Part title="Learning your shops">
+      <div className="glass thing">
+        <span className="between label"><span>{l.on ? 'On' : 'Off for now'}</span><span>{Math.min(l.checked, l.needed)} of {l.needed}</span></span>
+        <span className="thing-bar"><span style={{ width: `${Math.min(100, (l.checked / l.needed) * 100)}%`, background: '#6A44D6' }} /></span>
+        <p className="soft under">{l.on ? 'It sorts shops I have no rule for, when it is sure.'
+          : missing ? `It needs ${missing} more payments that you sorted. Until then I use simple rules and ask you.`
+            : l.fullCategories < l.neededCategories ? `It needs ${l.neededEach} payments each in ${l.neededCategories} categories. You have ${l.fullCategories}.`
+              : 'There is enough to learn from. The README shows the one command that trains it.'}</p>
+      </div>
+    </Part>
   );
 }
 
