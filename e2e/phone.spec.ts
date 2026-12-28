@@ -160,3 +160,25 @@ test('a passkey logs in, and logins can be ended', async ({ page, context, brows
   await expect(page.getByRole('alert')).toContainText('This passkey is not known here');
   errors.length = 0;
 });
+
+test('a smaller size fits more, stays after opening again, and can go back', async ({ page }) => {
+  await login(page);
+  const width = () => page.evaluate(() => document.documentElement.clientWidth);
+  expect(await width()).toBe(390);
+  await page.goto('/settings');
+  const size = page.getByRole('switch', { name: /Smaller text and cards/ });
+  await size.tap();
+  expect(await width()).toBe(433);
+  await shot(page, 10, 'small-settings');
+  for (const [path, name] of [['/', 'home'], ['/add', 'add'], ['/history', 'history'], ['/plan', 'plan'], ['/reports', 'reports'], ['/investments', 'investments']]) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    expect(await width()).toBe(433);
+    await noSidewaysScroll(page);
+    await shot(page, 10, `small-${name}`);
+  }
+  await page.goto('/settings');
+  await expect(size).toBeChecked();
+  await size.tap();
+  expect(await width()).toBe(390);
+});

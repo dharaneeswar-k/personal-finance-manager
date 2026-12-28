@@ -8,6 +8,7 @@ import { useAccounts, useCategories } from '../lib/data';
 import { rupees, toInput, toPaise } from '../lib/money';
 import { notifyOff, notifyOn, notifyState, type NotifyState } from '../lib/push';
 import { useLearning } from '../lib/report';
+import { canResize, isSmall, setSmall } from '../lib/size';
 import { POT } from '../lib/pot';
 
 export function Settings() {
@@ -71,6 +72,7 @@ export function Settings() {
           <Link to="/settings/safety" className="label"><span>Passkey, logins and backup</span><Icon name="line-chevron" /></Link>
         </div>
       </Part>
+      {canResize() && <Size />}
       <Notify />
       <Part title="Categories">
         <p className="soft">Tap one to change it. "Daily" means it counts in your daily limit.</p>
@@ -95,6 +97,11 @@ export function Settings() {
       </div>
     </div>
   );
+}
+
+function Size() {
+  const [small, set] = useState(isSmall);
+  return <Part title="Screen"><Switch on={small} title="Smaller text and cards" detail="Fits more on the screen. Only on this phone." onChange={(on) => { setSmall(on); set(on); }} /></Part>;
 }
 
 /** Off until he turns it on. On an iPhone it exists only in the installed app. */

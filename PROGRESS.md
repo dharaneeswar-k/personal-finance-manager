@@ -63,6 +63,7 @@ Chosen while building:
 
 Bank SMS:
 
+- He finds the design a little big. Settings, Screen, "Smaller text and cards" shows it at 90% on his phone only (`web/src/lib/size.ts`). Off by default, so the reference check stays the same. Tested in Chromium as a phone, not yet on his iPhone
 - slice sends no SMS, only email. `SliceParser` reads its UPI debit and credit emails (styles taken from his 3 real ones). `infra/gmail/slice-mail.gs` sends them from his Google account. Works since 28 Dec: 3 real money-in emails were read. Money out not yet seen live
 - Not covered yet, because there is no sample: card payment, ATM withdrawal, failed or reversed payment. They wait in "Payments to check"
 - The first message from a bank teaches that account's last digits. Other digits are never guessed
