@@ -1,34 +1,44 @@
 import { useState } from 'react';
-import { Amt, BackHeader, DateBox, Problem, Switch } from '../../components/ui';
+import { Amt, BackHeader, Box, Chips, DateBox, Problem, Switch } from '../../components/ui';
 import { indiaToday, shortDay } from '../../lib/dates';
 import { fdMaturity, maturityDate, whole } from '../../lib/invest';
-import { rupees } from '../../lib/money';
+import { commas, rupees, toPaise } from '../../lib/money';
 
-export type FdInput = { accountId: number; amountPaise: number; rate: number; months: number; startDate: string; remind: boolean };
-type Start = { bank: number; amount: string; rate: string; months: string; startDate: string; remind: boolean };
-type Props = { banks: { id: number; name: string }[]; start: Start; busy?: boolean; problem?: string; onSave: (fd: FdInput) => void };
+/** balancePaise is left out when he does not know it. */
+export type NewBank = { name: string; balancePaise?: number };
+export type FdInput = { accountId?: number; newBank?: NewBank; amountPaise: number; rate: number; months: number; startDate: string; remind: boolean };
+/** bank null: a new one. */
+type Start = { bank: number | null; amount: string; rate: string; months: string; startDate: string; remind: boolean };
+type Props = { banks: { id: number; name: string }[]; start: Start; /** he can add a bank here */ canAdd?: boolean; busy?: boolean; problem?: string; onSave: (fd: FdInput) => void };
 
-const commas = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 8); return digits ? Number(digits).toLocaleString('en-IN') : ''; };
+/** One tap instead of typing. Any other name can be typed. */
+const KNOWN = ['SBI', 'HDFC', 'Axis', 'Kotak', 'Indian Bank', 'IOB', 'Canara', 'IDFC First'];
+const plain = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/ bank$/, '');
 
-/** The approved Add FD screen. Every value comes from ui-reference/add-fd.html. */
-export function AddFdView({ banks, start, busy, problem, onSave }: Props) {
+/** The approved Add FD screen. Every value comes from ui-reference/add-fd.html. Newer than the picture: "Add another bank". */
+export function AddFdView({ banks, start, canAdd, busy, problem, onSave }: Props) {
   const [bank, setBank] = useState(start.bank);
   const [amount, setAmount] = useState(start.amount);
   const [rate, setRate] = useState(start.rate);
   const [months, setMonths] = useState(start.months);
   const [startDate, setStartDate] = useState(start.startDate);
   const [remind, setRemind] = useState(start.remind);
+  const [name, setName] = useState('');
+  const [balance, setBalance] = useState('');
   const [wrong, setWrong] = useState('');
   const paise = Number(amount.replaceAll(',', '')) * 100;
   const r = Math.min(Number(rate) || 0, 20), m = Math.min(Number(months) || 0, 120);
   const back = whole(fdMaturity(paise, r, m));
   const save = () => {
+    const same = banks.find((b) => plain(b.name) === plain(name));
+    if (bank === null && !name.trim()) return setWrong('Type the name of the bank.');
+    if (bank === null && same) return setWrong(`${same.name} is already in the list. Choose it above.`);
     if (!paise) return setWrong('Type the amount.');
     if (!/^\d{1,2}(\.\d{1,3})?$/.test(rate) || Number(rate) > 20) return setWrong('Type a rate from 0 to 20.');
     if (!Number(months) || Number(months) > 120) return setWrong('Type 1 to 120 months.');
     if (!startDate) return setWrong('Choose the day it started.');
     setWrong('');
-    return onSave({ accountId: bank, amountPaise: paise, rate: r, months: m, startDate, remind });
+    return onSave({ ...(bank === null ? { newBank: { name: name.trim(), balancePaise: toPaise(balance) ?? undefined } } : { accountId: bank }), amountPaise: paise, rate: r, months: m, startDate, remind });
   };
   return (
     <form className="screen" onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -36,8 +46,15 @@ export function AddFdView({ banks, start, busy, problem, onSave }: Props) {
       <section>
         <h2 className="label">Which bank?</h2>
         <div role="group" aria-label="Which bank?" className="thirds">
-          {banks.map((b) => <button key={b.id} type="button" className="chip" aria-pressed={b.id === bank} onClick={() => setBank(b.id)}>{b.name}</button>)}
+          {banks.map((b) => <button key={b.id} type="button" className="chip" aria-pressed={b.id === bank} onClick={() => { setBank(b.id); setWrong(''); }}>{b.name}</button>)}
+          {canAdd && <button type="button" className="chip add-chip" aria-pressed={bank === null} onClick={() => setBank(null)}>Add another bank</button>}
         </div>
+        {bank === null && <div className="stack mt">
+          <Box label="Name of the bank" value={name} onChange={(v) => { setName(v); setWrong(''); }} maxLength={40} placeholder="Type it, or choose below" />
+          <Chips label="Known banks" small items={KNOWN.filter((k) => !banks.some((b) => plain(b.name) === plain(k))).map((k) => ({ id: k, name: k }))} value={name} onChange={(v) => { setName(v); setWrong(''); }} />
+          <Box label="Money in that account now, if you know it" money value={balance} onChange={(v) => setBalance(commas(v))} placeholder="0" />
+          <p className="soft">It joins your accounts. This FD takes no money from it.</p>
+        </div>}
       </section>
       <section className="stack">
         <div className="glass box"><label htmlFor="amount" className="block soft">Amount</label><div className="value"><span>₹</span><input id="amount" type="text" inputMode="numeric" autoComplete="off" value={amount} onChange={(e) => setAmount(commas(e.target.value))} /></div></div>

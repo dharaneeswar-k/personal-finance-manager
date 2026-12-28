@@ -56,8 +56,25 @@ export async function addExpense(page: Page, amount: string, category = 'Food', 
   await expect(page.getByText('Expense saved')).toBeVisible();
 }
 
-export const noSidewaysScroll = async (page: Page) =>
+/** The page does not move sideways, and no text runs out of the screen or out of its card. */
+export const noSidewaysScroll = async (page: Page) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => {
+    const out: string[] = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let node = words.nextNode(); node; node = words.nextNode()) {
+      const from = node.parentElement!;
+      if (!node.textContent!.trim() || from.closest('script, style, noscript')) continue;
+      let limit = window.innerWidth, free = false; // free: he can slide it, or it is cut with dots on purpose
+      for (let e: Element | null = from; e && e !== document.body; e = e.parentElement) {
+        if (getComputedStyle(e).overflowX !== 'visible') { free = true; break; }
+        if (e.matches('.card, .glass')) limit = Math.min(limit, e.getBoundingClientRect().right);
+      }
+      range.selectNodeContents(node);
+      if (!free && range.getBoundingClientRect().width > 1 && range.getBoundingClientRect().right > limit + 1) out.push(node.textContent!.trim());
+    }
+    return out;
+  })).toEqual([]);
+};
 
 export const shot = (page: Page, phase: number, name: string) =>
   page.screenshot({ path: `e2e/screenshots/phase-${phase}/${name}-${test.info().project.name}.png`, scale: 'css' });

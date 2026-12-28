@@ -8,7 +8,7 @@ test('a card backed by an FD: shop, see the bill, pay it, and a warning on the F
   await page.getByLabel('Interest a year').fill('7');
   await page.getByLabel('For how long').fill('12');
   await page.getByRole('button', { name: 'Save FD' }).tap();
-  await expect(page.locator('.list').first()).toContainText('ICICI FD matures');
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Coming up' }) })).toContainText('ICICI FD matures');
 
   await page.goto('/plan/cards');
   await expect(page.getByText('No cards yet')).toBeVisible();

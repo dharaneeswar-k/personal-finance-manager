@@ -30,6 +30,9 @@ export function addDays(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 1st, 2nd, 3rd, 21st */
+export const nth = (n: number) => `${n}${n > 10 && n < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
 /** Today, Yesterday, 25 December, or 25 December 2025 in another year */
 export function dayName(day: string, today: string): string {
   if (day === today) return 'Today';

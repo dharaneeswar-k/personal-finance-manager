@@ -4,11 +4,12 @@ import { useParams } from 'react-router';
 import { Amt, BackHeader, Box, Chips, DateBox, Problem, useBack, useSave, Wait } from '../../components/ui';
 import { api } from '../../lib/api';
 import { usable, useAccounts } from '../../lib/data';
-import { addDays, dayName, fullDay, indiaToday, longDay } from '../../lib/dates';
+import { addDays, dayName, fullDay, indiaToday, longDay, nth } from '../../lib/dates';
 import { whole, type HoldingDetail } from '../../lib/invest';
 import { rupees, signed, toInput, toPaise } from '../../lib/money';
 import { inDays } from '../../lib/plan';
 import { toCount } from './AddHolding';
+import { SipDone } from './SipDone';
 
 const UNIT = { STOCK: ['share', 'shares'], FUND: ['unit', 'units'], GOLD: ['gram', 'grams'], FD: ['', ''] } as const;
 type Action = 'price' | 'buy' | 'sell' | 'quantity' | 'sip';
@@ -30,7 +31,7 @@ function Open({ id, d }: { id: number; d: HoldingDetail }) {
   const profit = whole(h.valuePaise - h.putInPaise);
   const today = indiaToday();
   const actions: { id: Action; name: string }[] = [
-    { id: 'price', name: 'Type a price' }, { id: 'buy', name: 'Buy more' }, { id: 'sell', name: 'Sell' },
+    { id: 'price', name: 'Type a price' }, { id: 'buy', name: 'Buy more' }, ...(d.quantity ? [{ id: 'sell' as const, name: 'Sell' }] : []),
     ...(h.type === 'FUND' ? [{ id: 'sip' as const, name: sip ? 'Change SIP' : 'Monthly SIP' }] : []), ...(h.type === 'STOCK' ? [{ id: 'quantity' as const, name: 'Bonus or split' }] : []),
   ];
   return (
@@ -43,43 +44,24 @@ function Open({ id, d }: { id: number; d: HoldingDetail }) {
       </section>
       <div className="glass list">
         <div><span className="soft">You have</span><span className="label">{d.quantity.toLocaleString('en-IN', { maximumFractionDigits: 4 })} {d.quantity === 1 ? UNIT[h.type][0] : many}</span></div>
-        <div><span className="soft">Bought at</span><Amt className="label">{price(d.averagePrice)}</Amt></div>
+        {d.quantity > 0 && <div><span className="soft">Bought at</span><Amt className="label">{price(d.averagePrice)}</Amt></div>}
         {d.price !== null && <div><span className="soft">{d.priceTyped ? 'Your price' : 'Price'}, {dayName(d.priceDate!, today)}</span><Amt className="label">{price(d.price)}</Amt></div>}
-        {sip && <div><span className="soft">SIP, {inDays(sip.inDays)}</span><Amt className="label">{rupees(sip.amountPaise)}</Amt></div>}
+        {sip && <div><span className="soft">SIP on the {nth(sip.day)}, {inDays(sip.inDays)}</span><Amt className="label">{rupees(sip.amountPaise)}</Amt></div>}
       </div>
       {d.priceOld && <p className="soft">There is no new price since {longDay(d.priceDate!)}. You can type one.</p>}
-      {sip && sip.inDays <= 0 && <SipDone id={id} sip={sip} />}
+      {sip && sip.inDays <= 0 && <SipDone key={sip.nextDue} id={id} sip={sip} />}
       <Chips<Action | ''> label="What do you want to do?" small items={actions} value={action ?? ''} onChange={(a) => { setAction(a === action ? null : a as Action); setError(''); }} />
       {action && <ActionForm key={action} action={action} id={id} d={d} busy={busy} save={save} setError={setError} done={() => setAction(null)} />}
       <Problem text={error} />
-      <section>
+      {d.lots.length + d.sales.length > 0 && <section>
         <h2 className="title">Buys and sales</h2>
         <div className="glass list mt">
           {d.sales.map((s) => <div key={`s${s.date}${s.quantity}${s.receivedPaise}`}><div><div className="label">Sold {s.quantity} {many}</div><div className="soft">{fullDay(s.date)}, <Amt className={s.profitPaise < 0 ? 'loss' : 'in'}>{signed(s.profitPaise)}</Amt></div></div><Amt className="list-amount">{rupees(s.receivedPaise)}</Amt></div>)}
           {d.lots.map((l, i) => <div key={`b${l.date}${i}`}><div><div className="label">Bought {l.quantity} {many}</div><div className="soft">{fullDay(l.date)}</div></div><Amt className="list-amount">{rupees(l.costPaise)}</Amt></div>)}
         </div>
-      </section>
+      </section>}
       <button type="button" className="link danger" disabled={busy} onClick={() => save(() => api(`/investments/${id}`, 'DELETE'), 'Removed', { gone: ['investments', id], after: () => back('/investments'), undo: () => api(`/investments/${id}/restore`, 'POST') })}>Added by mistake? Remove it</button>
     </div>
-  );
-}
-
-function SipDone({ id, sip }: { id: number; sip: NonNullable<HoldingDetail['sip']> }) {
-  const { busy, error, setError, save } = useSave();
-  const [units, setUnits] = useState(sip.unitsGuess ? String(sip.unitsGuess) : '');
-  const done = (skip: boolean) => {
-    const count = toCount(units);
-    if (!skip && !count) return setError('Type the units from your statement.');
-    return save(() => api(`/investments/${id}/sip/done`, 'POST', { due: sip.nextDue, units: skip ? undefined : count }), skip ? 'Skipped this month' : 'SIP added');
-  };
-  return (
-    <section className="stack">
-      <h2 className="label">Did your SIP of <Amt>{rupees(sip.amountPaise)}</Amt> go through?</h2>
-      <Box label="Units you got. This is my guess, your statement is right" number value={units} onChange={(v) => { setUnits(v); setError(''); }} />
-      <Problem text={error} />
-      <button type="button" className="wide" disabled={busy} onClick={() => done(false)}>Yes, add it</button>
-      <button type="button" className="chip" disabled={busy} onClick={() => done(true)}>No, skip this month</button>
-    </section>
   );
 }
 
@@ -117,7 +99,7 @@ function ActionForm({ action, id, d, busy, save, setError, done }: FormProps) {
       {action !== 'price' && action !== 'quantity' && <Chips label="Account" small items={accounts} value={account ?? null} onChange={setAccount} />}
       {action === 'quantity' && <p className="soft">What you paid in all stays the same.</p>}
       <button type="submit" className="wide" disabled={busy}>Save</button>
-      {action === 'sip' && d.sip && <button type="button" className="link danger" disabled={busy} onClick={() => save(() => api(`/investments/${id}/sip`, 'DELETE'), 'SIP stopped', { after: done })}>Stop this SIP</button>}
+      {action === 'sip' && d.sip && <button type="button" className="link danger" disabled={busy} onClick={() => save(() => api(`/investments/${id}/sip`, 'DELETE'), 'SIP stopped', d.quantity ? { after: done } : { gone: ['investments', id], after: () => back('/investments') })}>Stop this SIP</button>}
     </form>
   );
 }

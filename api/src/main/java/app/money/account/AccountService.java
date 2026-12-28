@@ -4,7 +4,9 @@ import app.money.common.ApiException;
 import app.money.common.IndiaTime;
 import app.money.transaction.Ledger;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +47,26 @@ public class AccountService {
         Account account = new Account(name.strip(), type, 100);
         account.setOpening(opening, time.today());
         return accounts.save(account).getId();
+    }
+
+    /** The bank he means by a name he typed: "icici bank" is ICICI. */
+    @Transactional(readOnly = true)
+    public Optional<Long> bankNamed(String name) {
+        return accounts.findAllByOrderBySortAscIdAsc().stream().filter(a -> a.getType() == Account.Type.BANK && plain(a.getName()).equals(plain(name))).map(Account::getId).findFirst();
+    }
+
+    /** A bank he hid earlier is in use again. balance: what is in it now, null keeps what was there. False when it was not hidden. */
+    @Transactional
+    public boolean bringBack(long id, Long balance) {
+        Account account = accounts.findById(id).orElseThrow(() -> ApiException.notFound("account"));
+        if (account.isActive()) return false;
+        account.setActive(true);
+        if (balance != null) account.setOpening(balance - ledger.movedByAccount().getOrDefault(id, 0L), time.today());
+        return true;
+    }
+
+    private static String plain(String name) {
+        return name.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").replaceFirst(" bank$", "");
     }
 
     @Transactional

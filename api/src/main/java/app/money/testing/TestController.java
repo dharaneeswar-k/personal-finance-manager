@@ -53,6 +53,6 @@ class TestController {
         db.sql("delete from category where sort = 100").update();
         db.sql("update category set active = true").update();
         db.sql("delete from favourite where name <> 'Tea'").update();
-        db.sql("delete from account where type = 'CARD'").update();
+        db.sql("delete from account where type = 'CARD' or sort = 100").update();
     }
 }

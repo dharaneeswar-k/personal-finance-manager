@@ -19,7 +19,7 @@ test('an FD is not spending, and its card changes while he types', async ({ page
   await noSidewaysScroll(page);
   await page.getByRole('button', { name: 'Save FD' }).tap();
   await expect(page.locator('.card .big')).toHaveText('₹50,000');
-  await expect(page.locator('.list').first()).toContainText('ICICI FD matures');
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Coming up' }) })).toContainText('ICICI FD matures');
   await page.goto('/');
   await expect(page.locator('.card .big')).toHaveText('₹600');
   await expect(page.locator('.account', { hasText: 'ICICI' })).toContainText('−₹50,000');
@@ -66,15 +66,21 @@ test('stock, gold and a fund with a SIP', async ({ page }) => {
   await expect(page.getByText('Not in the list yet')).toBeVisible();
   await page.getByLabel('Units').fill('100');
   await page.getByLabel('You paid in all, with charges').fill('25000');
-  await page.getByRole('switch', { name: /Monthly SIP/ }).tap();
-  await page.getByLabel('SIP amount').fill('2500');
-  await page.getByLabel('Next SIP').fill('2027-01-10');
   await page.screenshot({ path: `e2e/screenshots/phase-7/add-fund-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
   await page.getByRole('button', { name: 'Save' }).tap();
-  await expect(page.locator('.list').first()).toContainText('Monthly SIP');
+  // The fund he has gets a SIP on its own page
+  await page.locator('#holdings a', { hasText: 'My index fund' }).tap();
+  await page.getByRole('button', { name: 'Monthly SIP' }).tap();
+  await page.getByLabel('Each month').fill('2500');
+  await page.getByLabel('Next SIP').fill('2027-01-10');
+  await page.getByRole('button', { name: 'Save' }).tap();
+  await expect(page.getByText('SIP saved')).toBeVisible();
+  await page.goto('/investments');
+  const coming = page.locator('section', { has: page.getByRole('heading', { name: 'Coming up' }) });
+  await expect(coming).toContainText('Monthly SIP');
   await page.screenshot({ path: `e2e/screenshots/phase-7/investments-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
   await noSidewaysScroll(page);
-  await page.getByRole('link', { name: /Monthly SIP/ }).first().tap();
+  await coming.getByRole('link', { name: /Monthly SIP/ }).tap();
   await expect(page.getByLabel(/Units you got/)).toHaveValue('10');
   await page.getByRole('button', { name: 'Yes, add it' }).tap();
   await expect(page.getByText('110 units')).toBeVisible();

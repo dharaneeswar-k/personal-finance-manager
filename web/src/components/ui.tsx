@@ -146,7 +146,7 @@ function useSomethingBelow() {
   return below;
 }
 
-export function Switch({ on, onChange, title, detail, disabled }: { on: boolean; onChange: (on: boolean) => void; title: string; detail?: string; disabled?: boolean }) {
+export function Switch({ on, onChange, title, detail, disabled }: { on: boolean; onChange: (on: boolean) => void; title: string; detail?: ReactNode; disabled?: boolean }) {
   return (
     <button type="button" className="glass switch" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)}>
       <span><span className="block label">{title}</span>{detail && <span className="block soft">{detail}</span>}</span>
@@ -155,8 +155,8 @@ export function Switch({ on, onChange, title, detail, disabled }: { on: boolean;
   );
 }
 
-type BoxProps = { label: string; value: string; onChange: (v: string) => void; money?: boolean; number?: boolean; type?: string; placeholder?: string; autoComplete?: string; maxLength?: number };
-export function Box({ label, value, onChange, money, number, type = 'text', placeholder, autoComplete = 'off', maxLength }: BoxProps) {
+type BoxProps = { label: string; value: string; onChange: (v: string) => void; money?: boolean; number?: boolean; /** after the number: %, months */ unit?: string; type?: string; placeholder?: string; autoComplete?: string; maxLength?: number };
+export function Box({ label, value, onChange, money, number, unit, type = 'text', placeholder, autoComplete = 'off', maxLength }: BoxProps) {
   const id = useId();
   return (
     <div className={`glass box${money || number ? '' : ' text'}`}>
@@ -165,6 +165,7 @@ export function Box({ label, value, onChange, money, number, type = 'text', plac
         {money && <span>₹</span>}
         <input id={id} type={type} inputMode={money || number ? 'decimal' : undefined} value={value} placeholder={placeholder} autoComplete={autoComplete} maxLength={maxLength}
           onChange={(e) => onChange(number ? e.target.value.replace(/[^0-9.,]/g, '') : money ? e.target.value.replace(/[^0-9.,-]/g, '') : e.target.value)} />
+        {unit && <span className={unit === '%' ? undefined : 'unit'}>{unit}</span>}
       </div>
     </div>
   );

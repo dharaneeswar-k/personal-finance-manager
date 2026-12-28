@@ -4,7 +4,7 @@ import { WorthLine } from '../components/WorthLine';
 import { Amt, BottomBar, Wait } from '../components/ui';
 import { useAccounts } from '../lib/data';
 import { fullDay } from '../lib/dates';
-import { whole } from '../lib/invest';
+import { useSips, whole } from '../lib/invest';
 import { rupees, signed } from '../lib/money';
 import { useGoals } from '../lib/plan';
 import { useNetWorth } from '../lib/report';
@@ -16,8 +16,9 @@ export function Worth() {
   const worth = useNetWorth();
   const accounts = useAccounts();
   const goals = useGoals();
-  if (!worth.data || !accounts.data || !goals.data) {
-    const all = [worth, accounts, goals];
+  const sips = useSips();
+  if (!worth.data || !accounts.data || !goals.data || !sips.data) {
+    const all = [worth, accounts, goals, sips];
     return <div className="screen"><h1 className="title">Net worth</h1><Wait error={all.find((q) => q.error)?.error} retry={() => all.forEach((q) => q.refetch())} /><BottomBar current="/worth" /></div>;
   }
   const w = worth.data;
@@ -55,7 +56,8 @@ export function Worth() {
       <section id="owe"><h2 className="title">You owe</h2>{owe.length > 0 ? <RowList rows={owe} /> : <p className="soft under">Nothing. No card bill, no loan from a friend.</p>}</section>
       <section>
         <h2 className="title">Saving for</h2>
-        <RowList rows={[{ to: '/plan/goals', icon: 'gift', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'A bike, a trip, an emergency fund', paise: goals.data.length ? saved : undefined }]} />
+        <RowList rows={[{ to: '/plan/goals', icon: 'gift', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'A bike, a trip, an emergency fund', paise: goals.data.length ? saved : undefined },
+          { to: '/investments/sips', icon: 'sip', name: 'Monthly SIPs', text: sips.data.items.length ? <><Amt>{rupees(sips.data.perMonthPaise)}</Amt> a month</> : 'Funds you buy every month' }]} />
         <p className="note">Goal money is still in your banks, so it is not counted twice.</p>
       </section>
       <BottomBar current="/worth" />

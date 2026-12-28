@@ -42,7 +42,12 @@ class InvestmentController {
         this.prices = prices;
     }
 
-    record AddFd(@NotNull(message = "Choose a bank.") Long accountId,
+    /** A bank that is not in the app yet. balancePaise: what is in it now, null when he does not know. */
+    record NewBank(@NotBlank(message = "Type the bank's name.") @Size(max = 40, message = "Use a shorter name.") String name,
+                   @Min(value = 0, message = Money.TOO_SMALL) @Max(value = Money.MAX, message = Money.TOO_LARGE) Long balancePaise) {}
+
+    /** Either one of his accounts, or a new bank. */
+    record AddFd(Long accountId, @Valid NewBank newBank,
                  @Min(value = 1, message = Money.TOO_SMALL) @Max(value = Money.MAX, message = Money.TOO_LARGE) long amountPaise,
                  @NotNull(message = RATE) @DecimalMin(value = "0", message = RATE) @DecimalMax(value = "20", message = RATE) @Digits(integer = 2, fraction = 3, message = RATE) BigDecimal rate,
                  @Min(value = 1, message = MONTHS) @Max(value = 120, message = MONTHS) int months, @NotNull(message = "Choose a date.") LocalDate startDate, Boolean remind) {}
@@ -72,7 +77,7 @@ class InvestmentController {
     }
 
     record AddHolding(@NotNull Type type, @NotBlank(message = "Give it a name.") @Size(max = 200, message = "Use a shorter name.") String name, @Size(max = 30) String code,
-                      @Min(1) @Max(24) Integer purity, @NotNull @Valid BuyBody buy, @Valid SipBody sip) {}
+                      @Min(1) @Max(24) Integer purity, @Valid BuyBody buy, @Valid SipBody sip) {}
 
     record Sell(@NotNull(message = COUNT) @DecimalMin(value = "0.0001", message = COUNT) @Digits(integer = 12, fraction = 4, message = COUNT) BigDecimal quantity,
                 @Min(value = 0, message = Money.TOO_SMALL) @Max(value = Money.MAX, message = Money.TOO_LARGE) long receivedPaise,
@@ -96,8 +101,11 @@ class InvestmentController {
     }
 
     @PostMapping("/investments/fd")
-    Id addFd(@Valid @RequestBody AddFd b) {
-        return new Id(holdings.addFd(b.accountId(), b.amountPaise(), b.rate(), b.months(), b.startDate(), !Boolean.FALSE.equals(b.remind())));
+    Holdings.AddedFd addFd(@Valid @RequestBody AddFd b) {
+        boolean remind = !Boolean.FALSE.equals(b.remind());
+        if (b.newBank() != null) return holdings.addFdInBank(b.newBank().name(), b.newBank().balancePaise(), b.amountPaise(), b.rate(), b.months(), b.startDate(), remind);
+        if (b.accountId() == null) throw ApiException.bad("INVALID", "Choose a bank.");
+        return new Holdings.AddedFd(holdings.addFd(b.accountId(), b.amountPaise(), b.rate(), b.months(), b.startDate(), remind), null);
     }
 
     @GetMapping("/investments/fd/{id}")
@@ -123,7 +131,12 @@ class InvestmentController {
     @PostMapping("/investments")
     Id add(@Valid @RequestBody AddHolding b) {
         if (b.type() == Type.FD || b.type() == Type.GOLD && b.purity() == null) throw ApiException.bad("INVALID", "Choose the purity.");
-        return new Id(holdings.add(b.type(), b.name(), b.code(), b.purity(), b.buy().buy(), b.sip() == null ? null : b.sip().sip()));
+        return new Id(holdings.add(b.type(), b.name(), b.code(), b.purity(), b.buy() == null ? null : b.buy().buy(), b.sip() == null ? null : b.sip().sip()));
+    }
+
+    @GetMapping("/investments/sips")
+    InvestmentView.Sips sips() {
+        return views.sips();
     }
 
     @GetMapping("/investments/{id}")

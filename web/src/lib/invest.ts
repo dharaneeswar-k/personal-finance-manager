@@ -19,9 +19,17 @@ export type HoldingDetail = {
   sip: { amountPaise: number; day: number; accountId: number; nextDue: string; inDays: number; unitsGuess: number | null } | null;
   lots: { date: string; quantity: number; costPaise: number }[]; sales: { date: string; quantity: number; receivedPaise: number; profitPaise: number }[];
 };
+/** needsPaise: only when it comes within a week and the bank has too little for it and the SIPs before it. */
+export type SipLine = {
+  id: number; name: string; amountPaise: number; day: number; account: string; accountPaise: number; needsPaise: number | null; nextDue: string; inDays: number;
+  unitsGuess: number | null; putInPaise: number; valuePaise: number;
+};
+export type Sips = { perMonthPaise: number; items: SipLine[] };
 export type Scheme = { code: string; name: string; nav: number; date: string };
 
 export const useInvestments = () => useQuery({ queryKey: ['investments'], queryFn: () => api<Investments>('/investments') });
+
+export const useSips = () => useQuery({ queryKey: ['investments', 'sips'], queryFn: () => api<Sips>('/investments/sips') });
 
 /** Same sum as the server, so the card changes while he types. The server's own sum is what gets saved. */
 export const fdMaturity = (paise: number, rate: number, months: number) => Math.round(paise * Math.pow(1 + rate / 400, months / 3));

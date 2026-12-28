@@ -1,12 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import { useDeferredValue, useState } from 'react';
-import { useParams } from 'react-router';
-import { Amt, BackHeader, Box, Chips, DateBox, Problem, Switch, useBack, useSave, Wait } from '../../components/ui';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { Amt, BackHeader, Box, Chips, DateBox, Problem, useBack, useSave, Wait } from '../../components/ui';
 import { api, type Account } from '../../lib/api';
 import { usable, useAccounts } from '../../lib/data';
-import { addDays, indiaToday } from '../../lib/dates';
+import { indiaToday } from '../../lib/dates';
 import type { Scheme } from '../../lib/invest';
 import { rupees, toPaise } from '../../lib/money';
+import { FundSearch } from './FundSearch';
 
 const WORDS = {
   stock: { type: 'STOCK', title: 'Add a stock', count: 'How many shares', one: 'Price for one share' },
@@ -37,9 +37,6 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
   const [paid, setPaid] = useState('');
   const [date, setDate] = useState(indiaToday());
   const [account, setAccount] = useState(accounts[0]?.id ?? 0);
-  const [sip, setSip] = useState(false);
-  const [sipAmount, setSipAmount] = useState('');
-  const [sipNext, setSipNext] = useState(addDays(indiaToday(), 30));
   const quantity = toCount(count);
   const paise = toPaise(paid) ?? 0;
   const each = quantity && paise > 0 ? Math.round(paise / Number(quantity)) : 0;
@@ -50,13 +47,9 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
     if (!quantity) return setError(kind === 'stock' ? 'Type how many shares.' : kind === 'fund' ? 'Type how many units. Your statement shows it.' : 'Type how many grams.');
     if (paise <= 0) return setError('Type what you paid in all.');
     if (!date) return setError('Choose a date.');
-    const monthly = toPaise(sipAmount);
-    if (sip && (!monthly || monthly < 0)) return setError('Type the SIP amount.');
-    if (sip && !sipNext) return setError('Choose the next SIP date.');
     return save(() => api('/investments', 'POST', {
       type: words.type, name, code: kind === 'stock' ? symbol : scheme?.code, purity: kind === 'gold' ? purity : undefined,
       buy: { quantity, costPaise: paise, date, accountId: account },
-      sip: sip ? { amountPaise: monthly, day: Number(sipNext.slice(8)), accountId: account, nextDue: sipNext } : undefined,
     }), 'Saved', { after: () => back('/investments') });
   };
 
@@ -76,10 +69,7 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
         <DateBox label="Bought on" value={date} max={indiaToday()} onChange={setDate} />
       </section>
       <section><h2 className="label gap-under">Paid from</h2><Chips label="Paid from" small items={accounts} value={account} onChange={setAccount} /></section>
-      {kind === 'fund' && <div className="stack">
-        <Switch on={sip} onChange={setSip} title="Monthly SIP" detail="I remind you, and one tap adds the units" />
-        {sip && <><Box label="SIP amount" money value={sipAmount} onChange={clear(setSipAmount)} /><DateBox label="Next SIP" value={sipNext} min={indiaToday()} onChange={setSipNext} /></>}
-      </div>}
+      {kind === 'fund' && <p className="soft">Do you buy it every month? <Link to="/investments/add/sip" replace className="link-text">Add a SIP</Link></p>}
       <section aria-live="polite" className="card">
         <div className="card-label">{words.one}</div>
         <Amt block className={`big ${rupees(each).length > 9 ? 'long' : 'mid'}`}>{rupees(each)}</Amt>
@@ -91,21 +81,5 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
         <p className="note centre-text">This is a transfer, not spending. Your daily limit stays the same.</p>
       </div>
     </form>
-  );
-}
-
-function FundSearch({ name, chosen, onName, onChoose }: { name: string; chosen: Scheme | null; onName: (v: string) => void; onChoose: (s: Scheme) => void }) {
-  const text = useDeferredValue(name.trim());
-  const found = useQuery({ queryKey: ['funds', text], enabled: text.length >= 3 && !chosen, queryFn: () => api<Scheme[]>(`/funds/search?q=${encodeURIComponent(text)}`) });
-  return (
-    <section className="stack">
-      <Box label="Fund" value={name} onChange={onName} maxLength={200} placeholder="Search by name" />
-      {chosen ? <p className="soft">Price for one unit: <Amt>₹{chosen.nav}</Amt>. It updates by itself every night.</p>
-        : found.data?.length ? <div role="group" aria-label="Funds found" className="glass list found">
-          {found.data.map((s) => <button key={s.code} type="button" onClick={() => onChoose(s)}><span className="label">{s.name}</span></button>)}
-        </div>
-          : found.data ? <p className="soft">Not in the list yet. You can keep this name and type its price yourself.</p>
-            : <p className="soft">Direct and Regular, and Growth and IDCW, are different funds. Choose the full name on your statement.</p>}
-    </section>
   );
 }

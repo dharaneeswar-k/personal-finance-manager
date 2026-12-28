@@ -5,6 +5,7 @@ import app.money.account.AccountService;
 import app.money.card.CardService;
 import app.money.card.CardService.BillView;
 import app.money.common.IndiaTime;
+import app.money.invest.Holdings;
 import app.money.plan.BillService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -14,14 +15,14 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Everything he has to pay soon, in one list: bills and credit cards. */
+/** Everything that needs his money soon, in one list: bills, credit cards and SIPs. */
 @Service
 public class DueService {
     private static final int DAYS = 30;
 
-    public enum Kind { BILL, CARD }
+    public enum Kind { BILL, CARD, SIP }
 
-    /** id is the bill or the card. soFar: a card bill that is not made yet, so it can still grow. */
+    /** id is the bill, the card or the fund. soFar: a card bill that is not made yet, so it can still grow. */
     public record Due(Kind kind, long id, String name, String icon, long amountPaise, LocalDate date, long inDays, boolean soFar) {}
 
     /** havePaise: what is in his banks, wallets and cash to pay with. shortPaise: the most that is missing on any day, with his regular income counted from the day it comes. */
@@ -29,12 +30,14 @@ public class DueService {
 
     private final BillService bills;
     private final CardService cards;
+    private final Holdings holdings;
     private final AccountService accounts;
     private final IndiaTime time;
 
-    DueService(BillService bills, CardService cards, AccountService accounts, IndiaTime time) {
+    DueService(BillService bills, CardService cards, Holdings holdings, AccountService accounts, IndiaTime time) {
         this.bills = bills;
         this.cards = cards;
+        this.holdings = holdings;
         this.accounts = accounts;
         this.time = time;
     }
@@ -69,6 +72,7 @@ public class DueService {
             add(out, c, c.details().bill(), false, until);
             add(out, c, c.details().next(), true, until);
         }
+        for (var s : holdings.sipsUntil(until)) out.add(new Due(Kind.SIP, s.id(), s.name(), "sip", s.amount(), s.date(), ChronoUnit.DAYS.between(today, s.date()), false));
         out.sort(Comparator.comparing(Due::date));
         return out;
     }

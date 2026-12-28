@@ -117,6 +117,15 @@ Keep where each entry came from, and never lose a note or category he typed.
 - A split transaction counts each part in its own category.
 - The month starts on the day in Settings. If that day does not exist, such as the 31st, use the last day of the month.
 
+## What a SIP can become
+
+- A SIP is paid at the start of each month: `worth = (worth + amount) x (1 + yearly return / 12)`. ₹5,000 for 10 years at 12% is ₹11,61,695
+- One payment: `amount x (1 + yearly return) ^ years`. ₹1,00,000 for 10 years at 12% is ₹3,10,585
+- "Raise it each year" changes the amount after every 12 months, in whole rupees
+- A goal: the smallest whole amount a month that reaches it, with the same sum
+- In today's money: `amount / (1 + price rise) ^ years`
+- The return is what he types. The page says it is a guess, that he can lose money, and that tax and charges are not counted. It never names a fund. Code and tests: `web/src/lib/sip.ts`
+
 ## Can I afford this?
 
-`free money` = total in bank and cash, minus bills and card bills due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.
+`free money` = total in bank and cash, minus bills, card bills and SIPs due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { Amt, BottomBar } from '../../components/ui';
@@ -13,8 +14,8 @@ const when = (day: string, today: string) => (day.slice(0, 4) === today.slice(0,
 /** Within the next 60 days the year is clear. */
 const inYear = (day: string, today: string) => Date.parse(day) - Date.parse(today) < 60 * 86400_000;
 
-/** The approved Investments screen. Every value comes from ui-reference/investments.html. */
-export function InvestmentsView({ data: d, today }: { data: Investments; today: string }) {
+/** The approved Investments screen. Every value comes from ui-reference/investments.html. children: newer than the picture, his SIPs. */
+export function InvestmentsView({ data: d, today, children }: { data: Investments; today: string; children?: ReactNode }) {
   const to = (type: HoldingType) => (d.groups.find((g) => g.type === type)?.putInPaise ? `#${type === 'FD' ? 'deposits' : 'holdings'}` : type === 'FD' ? '/investments/add-fd' : `/investments/add/${type.toLowerCase()}`);
   return (
     <div className="screen">
@@ -55,6 +56,8 @@ export function InvestmentsView({ data: d, today }: { data: Investments; today: 
           })}
         </div>
       </section>
+
+      {children}
 
       {d.comingUp.length > 0 && <section>
         <h2 className="title">Coming up</h2>

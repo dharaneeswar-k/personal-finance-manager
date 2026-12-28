@@ -15,8 +15,11 @@ import { History } from './screens/History';
 import { Home } from './screens/Home';
 import { AddHolding } from './screens/invest/AddHolding';
 import { FdPage } from './screens/invest/FdPage';
+import { AddSip } from './screens/invest/AddSip';
 import { HoldingPage } from './screens/invest/HoldingPage';
 import { AddFd, ChooseKind, Investments } from './screens/invest/Investments';
+import { SipCalculator } from './screens/invest/SipCalculator';
+import { Sips } from './screens/invest/Sips';
 import { Login } from './screens/Login';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
@@ -102,6 +105,9 @@ function Private() {
       <Route path="/investments" element={<Investments />} />
       <Route path="/investments/add" element={<ChooseKind />} />
       <Route path="/investments/add-fd" element={<AddFd />} />
+      <Route path="/investments/add/sip" element={<AddSip />} />
+      <Route path="/investments/sips" element={<Sips />} />
+      <Route path="/investments/sip-calculator" element={<SipCalculator />} />
       <Route path="/investments/add/:kind" element={<AddHolding />} />
       <Route path="/investments/fd/:id" element={<FdPage />} />
       <Route path="/investments/:id" element={<HoldingPage />} />

@@ -20,6 +20,9 @@ export function toPaise(text: string): number | null {
   return match[1] ? -paise : paise;
 }
 
+/** Whole rupees with Indian commas while he types: 50,000. Eight digits at most. */
+export const commas = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 8); return digits ? Number(digits).toLocaleString('en-IN') : ''; };
+
 /** The text for an input box: 1250.50 */
 export function toInput(paise: number): string {
   return rupees(paise).replace('₹', '').replace('−', '-').replaceAll(',', '');

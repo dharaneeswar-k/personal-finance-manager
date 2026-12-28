@@ -1,5 +1,7 @@
 package app.money.invest;
 
+import app.money.account.AccountService;
+import app.money.account.AccountService.AccountView;
 import app.money.common.IndiaTime;
 import app.money.common.Money;
 import app.money.invest.Holdings.Fd;
@@ -13,7 +15,9 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
@@ -24,17 +28,19 @@ import org.springframework.transaction.annotation.Transactional;
 /** Everything the Investments screens show. Reads only. */
 @Service
 public class InvestmentView implements NoticeSource {
-    private static final int REMIND_DAYS = 7;
+    private static final int REMIND_DAYS = 7, SIP_DAYS = 2;
     private final Holdings holdings;
     private final PriceService prices;
     private final InvestmentMoney money;
+    private final AccountService accounts;
     private final JdbcClient db;
     private final IndiaTime time;
 
-    InvestmentView(Holdings holdings, PriceService prices, InvestmentMoney money, JdbcClient db, IndiaTime time) {
+    InvestmentView(Holdings holdings, PriceService prices, InvestmentMoney money, AccountService accounts, JdbcClient db, IndiaTime time) {
         this.holdings = holdings;
         this.prices = prices;
         this.money = money;
+        this.accounts = accounts;
         this.db = db;
         this.time = time;
     }
@@ -52,6 +58,34 @@ public class InvestmentView implements NoticeSource {
     public record SipView(long amountPaise, int day, long accountId, LocalDate nextDue, long inDays, BigDecimal unitsGuess) {}
     public record Detail(HoldingView holding, BigDecimal quantity, BigDecimal averagePrice, BigDecimal price, LocalDate priceDate, boolean priceTyped, boolean priceOld,
                          SipView sip, List<LotView> lots, List<SaleView> sales) {}
+
+    /** needsPaise: only when it comes within a week and the bank has too little. What it and the SIPs before it take from that bank. */
+    public record SipLine(long id, String name, long amountPaise, int day, String account, long accountPaise, Long needsPaise, LocalDate nextDue, long inDays,
+                          BigDecimal unitsGuess, long putInPaise, long valuePaise) {}
+    public record Sips(long perMonthPaise, List<SipLine> items) {}
+
+    @Transactional(readOnly = true)
+    public Sips sips() {
+        LocalDate today = time.today();
+        var last = prices.latest();
+        var banks = accounts.list().stream().collect(Collectors.toMap(AccountView::id, a -> a));
+        Map<Long, Long> needed = new HashMap<>();
+        List<SipLine> items = holdings.sips().stream().map(s -> {
+            var sip = s.sip();
+            var bank = banks.get(sip.accountId());
+            long inDays = ChronoUnit.DAYS.between(today, sip.nextDue());
+            Long needs = inDays < 0 || inDays > REMIND_DAYS ? null : needed.merge(bank.id(), sip.amount(), Long::sum);
+            var price = last.get(s.code());
+            HoldingView h = view(new Holding(s.id(), Type.FUND, s.name(), s.code(), null), price);
+            return new SipLine(s.id(), s.name(), sip.amount(), sip.day(), bank.name(), bank.balancePaise(), needs != null && needs > bank.balancePaise() ? needs : null, sip.nextDue(), inDays, units(sip.amount(), price), h.putInPaise(), h.valuePaise());
+        }).toList();
+        return new Sips(items.stream().mapToLong(SipLine::amountPaise).sum(), items);
+    }
+
+    /** About how many units an amount buys at the last price. */
+    private static BigDecimal units(long amount, PriceService.Price price) {
+        return price == null ? null : BigDecimal.valueOf(amount).movePointLeft(2).divide(price.price(), 3, RoundingMode.HALF_UP);
+    }
 
     @Transactional(readOnly = true)
     public Overview overview() {
@@ -81,10 +115,8 @@ public class InvestmentView implements NoticeSource {
         }
         List<Next> next = new ArrayList<>();
         fds.forEach(f -> next.add(new Next(f.id(), f.name() + (f.matured() ? " matured" : " matures"), f.maturityDate(), f.maturityPaise(), ChronoUnit.DAYS.between(today, f.maturityDate()))));
-        owned.forEach(h -> {
-            var sip = holdings.sip(h.id());
-            if (sip != null) next.add(new Next(h.id(), "Monthly SIP", sip.nextDue(), sip.amount(), ChronoUnit.DAYS.between(today, sip.nextDue())));
-        });
+        var sips = holdings.sips();
+        sips.forEach(s -> next.add(new Next(s.id(), sips.size() == 1 ? "Monthly SIP" : "SIP, " + s.name(), s.sip().nextDue(), s.sip().amount(), ChronoUnit.DAYS.between(today, s.sip().nextDue()))));
         next.sort(Comparator.comparing(Next::date));
         LocalDate from = owned.stream().filter(h -> h.type() != Type.GOLD).map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)
                 .or(() -> owned.stream().map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)).orElse(null);
@@ -143,8 +175,7 @@ public class InvestmentView implements NoticeSource {
         HoldingView view = view(h, price);
         BigDecimal quantity = Holdings.total(holdings.lots(id));
         var sip = holdings.sip(id);
-        SipView sipView = sip == null ? null : new SipView(sip.amount(), sip.day(), sip.accountId(), sip.nextDue(), ChronoUnit.DAYS.between(time.today(), sip.nextDue()),
-                price == null ? null : BigDecimal.valueOf(sip.amount()).movePointLeft(2).divide(price.price(), 3, RoundingMode.HALF_UP));
+        SipView sipView = sip == null ? null : new SipView(sip.amount(), sip.day(), sip.accountId(), sip.nextDue(), ChronoUnit.DAYS.between(time.today(), sip.nextDue()), units(sip.amount(), price));
         return new Detail(view, plain(quantity), average(view.putInPaise(), quantity), price == null ? null : plain(price.price()), price == null ? null : price.date(),
                 price != null && "TYPED".equals(price.source()), h.type() != Type.GOLD && price != null && prices.isOld(price.date()), sipView,
                 db.sql("select bought_on, quantity, cost from investment_lot where investment_id = ? order by bought_on desc, id desc").param(id)
@@ -197,10 +228,12 @@ public class InvestmentView implements NoticeSource {
             out.add(days > 0 ? new Draft("fd:" + f.id() + ":soon", f.name() + " matures in " + days + (days == 1 ? " day" : " days"), amount + " comes back.", link)
                     : new Draft("fd:" + f.id() + ":" + f.end(), f.name() + " has matured", "Did the money come back, or was it renewed?", link));
         }
-        for (Holding h : holdings.holdings()) {
-            var sip = holdings.sip(h.id());
-            if (sip != null && !sip.nextDue().isAfter(today)) {
-                out.add(new Draft("sip:" + h.id() + ":" + sip.nextDue(), "Did your SIP go through?", h.name() + ", " + Money.rupees(sip.amount()) + ".", "/investments/" + h.id()));
+        for (SipLine s : sips().items()) {
+            String link = "/investments/" + s.id();
+            if (s.inDays() <= 0) out.add(new Draft("sip:" + s.id() + ":" + s.nextDue(), "Did your SIP go through?", s.name() + ", " + Money.rupees(s.amountPaise()) + ".", link));
+            else if (s.needsPaise() != null && s.inDays() <= SIP_DAYS) {
+                out.add(new Draft("sip-low:" + s.id() + ":" + s.nextDue(), "Too little money for your SIP", s.account() + " has " + Money.rupees(s.accountPaise()) + ", and "
+                        + Money.rupees(s.needsPaise()) + " is needed " + (s.inDays() == 1 ? "tomorrow." : "in " + s.inDays() + " days."), link));
             }
         }
         for (var j : prices.jumps()) out.add(new Draft("price:" + j.id(), "Is this price right?", j.name() + " changed a lot in a day. It may be a split.", "/investments"));

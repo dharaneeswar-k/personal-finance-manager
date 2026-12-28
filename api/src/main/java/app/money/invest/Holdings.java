@@ -1,5 +1,7 @@
 package app.money.invest;
 
+import app.money.account.Account;
+import app.money.account.AccountService;
 import app.money.common.ApiException;
 import app.money.common.IndiaTime;
 import app.money.rules.FdMath;
@@ -11,6 +13,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -27,13 +31,15 @@ public class Holdings {
     private final InvestmentMoney money;
     private final PriceService prices;
     private final TransactionService transactions;
+    private final AccountService accounts;
     private final IndiaTime time;
 
-    Holdings(JdbcClient db, InvestmentMoney money, PriceService prices, TransactionService transactions, IndiaTime time) {
+    Holdings(JdbcClient db, InvestmentMoney money, PriceService prices, TransactionService transactions, AccountService accounts, IndiaTime time) {
         this.db = db;
         this.money = money;
         this.prices = prices;
         this.transactions = transactions;
+        this.accounts = accounts;
         this.time = time;
     }
 
@@ -57,6 +63,10 @@ public class Holdings {
     public record Buy(BigDecimal quantity, long cost, LocalDate date, long accountId) {}
     public record Holding(long id, Type type, String name, String code, Integer purity) {}
     public record Sip(long amount, int day, long accountId, LocalDate nextDue) {}
+    public record SipOf(long id, String name, String code, Sip sip) {}
+    public record SipDue(long id, String name, long amount, long accountId, LocalDate date) {}
+    /** addedBank: the account that came with it, new or no longer hidden, else null. */
+    public record AddedFd(long id, Long addedBank) {}
 
     // Fixed deposits
 
@@ -67,6 +77,19 @@ public class Holdings {
         String name = bank + " FD";
         Long txn = money.pay(accountId, amount, start, name);
         return insertFd(name, accountId, amount, rate, months, start, remind, txn);
+    }
+
+    /**
+     * A bank that is not in the app yet, or hidden, comes with its FD. That money was never counted here, so nothing leaves an account.
+     * balance: what is in the bank now, null when he does not know.
+     */
+    @Transactional
+    public AddedFd addFdInBank(String bank, Long balance, long amount, BigDecimal rate, int months, LocalDate start, boolean remind) {
+        Long known = accounts.bankNamed(bank).orElse(null);
+        if (known != null && !accounts.bringBack(known, balance)) return new AddedFd(addFd(known, amount, rate, months, start, remind), null);
+        notLater(start);
+        long account = known != null ? known : accounts.add(bank, Account.Type.BANK, balance == null ? 0 : balance);
+        return new AddedFd(insertFd(bank.strip() + " FD", account, amount, rate, months, start, remind, null), account);
     }
 
     private long insertFd(String name, long accountId, long amount, BigDecimal rate, int months, LocalDate start, boolean remind, Long txn) {
@@ -134,10 +157,11 @@ public class Holdings {
 
     // Stocks, funds and gold
 
-    /** The same stock or fund again is another buy, not a second holding. */
+    /** The same stock or fund again is another buy, not a second holding. buy null: a new SIP that has not bought anything yet. */
     @Transactional
     public long add(Type type, String name, String code, Integer purity, Buy buy, Sip sip) {
-        notLater(buy.date());
+        if (buy == null && sip == null) throw ApiException.bad("INVALID", "Type what you bought.");
+        if (buy != null) notLater(buy.date());
         String clean = name.strip(), key = switch (type) {
             case STOCK -> code == null || code.isBlank() ? clean.toUpperCase(Locale.ROOT) : code.strip().toUpperCase(Locale.ROOT);
             case FUND -> code == null || code.isBlank() ? "OWN:" + clean.toUpperCase(Locale.ROOT) : code.strip();
@@ -147,7 +171,8 @@ public class Holdings {
         long id = db.sql("select id from investment where active and type = ? and code = ?").param(type.name()).param(key).query(Long.class).optional()
                 .orElseGet(() -> insert(type, clean, key, purity));
         if (type == Type.FUND) prices.copyToOwned(); // first, so the real price is used and not what he paid
-        buyMore(id, buy);
+        if (sip != null && sip(id) != null) throw ApiException.bad("HAS_SIP", "You already have a SIP in this fund. Open it to change the amount.");
+        if (buy != null) buyMore(id, buy);
         if (sip != null) setSip(id, sip);
         return id;
     }
@@ -176,7 +201,7 @@ public class Holdings {
         Long txn = money.bringBack(toAccount, received, day, h.name());
         db.sql("insert into investment_sale (investment_id, sold_on, quantity, received, profit, txn_id) values (?, ?, ?, ?, ?, ?)")
                 .param(id).param(day).param(quantity).param(received).param(received - sold.cost()).param(txn).update();
-        if (lots(id).isEmpty()) db.sql("update investment set active = false where id = ?").param(id).update();
+        endIfEmpty(id);
         return received - sold.cost();
     }
 
@@ -185,6 +210,7 @@ public class Holdings {
     public void changeQuantity(long id, BigDecimal newTotal) {
         Holding h = holding(id);
         List<Lot> lots = lots(id);
+        if (lots.isEmpty()) throw ApiException.bad("INVALID", "There is nothing to change yet.");
         BigDecimal old = total(lots);
         save(Lots.scale(lots, newTotal));
         var last = prices.latest().get(h.code());
@@ -209,6 +235,30 @@ public class Holdings {
     @Transactional
     public void stopSip(long id) {
         db.sql("delete from sip where investment_id = ?").param(id).update();
+        endIfEmpty(id);
+    }
+
+    /** Nothing left and no SIP that will buy more: it leaves the list. */
+    private void endIfEmpty(long id) {
+        if (lots(id).isEmpty() && sip(id) == null) db.sql("update investment set active = false where id = ?").param(id).update();
+    }
+
+    /** Every SIP he has, the next one first. */
+    public List<SipOf> sips() {
+        return db.sql("select i.id, i.name, i.code, s.amount, s.day_of_month, s.account_id, s.next_due from sip s join investment i on i.id = s.investment_id where i.active order by s.next_due, i.id")
+                .query((rs, n) -> new SipOf(rs.getLong(1), rs.getString(2), rs.getString(3), new Sip(rs.getLong(4), rs.getInt(5), rs.getLong(6), rs.getObject(7, LocalDate.class)))).list();
+    }
+
+    /** What his SIPs will take from his banks from today up to a day. A late one is asked about instead: its money may be gone already. */
+    public List<SipDue> sipsUntil(LocalDate until) {
+        List<SipDue> out = new ArrayList<>();
+        for (SipOf s : sips()) {
+            for (LocalDate day = s.sip().nextDue(); !day.isAfter(until); day = Repeat.MONTHLY.after(day, s.sip().day())) {
+                if (!day.isBefore(time.today())) out.add(new SipDue(s.id(), s.name(), s.sip().amount(), s.sip().accountId(), day));
+            }
+        }
+        out.sort(Comparator.comparing(SipDue::date));
+        return out;
     }
 
     /** due is the one he saw, so a double tap counts once. units null: skipped this month. */

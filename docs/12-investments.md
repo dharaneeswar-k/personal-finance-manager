@@ -49,6 +49,8 @@ Use `BigDecimal` or carefully rounded doubles for the power, then store paise.
 - Holding: scheme (searched by name, saved by AMFI scheme code), units, amount put in.
 - Direct or Regular, and Growth or IDCW, are different schemes. Show the full scheme name so he picks the right one.
 - SIP: amount, day of month, account. When the debit arrives, suggest units = amount / that day's NAV. He confirms or types the units from his statement, because charges and the date can change them slightly.
+- One SIP for each fund. A SIP can start before the first unit is bought. A fund without units and without a SIP leaves the list.
+- All SIPs are on one page. A bank with too little money for the SIPs of the next 7 days is shown in red there, and a message comes 1 or 2 days before.
 
 ## Gold
 
@@ -77,7 +79,7 @@ Checked on 27 December 2026. Check again when you build it.
 - Worth today = total of today's values. Profit = worth today minus put in. If it is a loss, say "Loss" and show a minus sign.
 - The shares in the bar must add up to 100%. Round down, then give the spare points to the largest remainders.
 - Coming up: next SIPs and maturities, soonest first.
-- The + opens a choice: FD, Stock, Mutual fund, Gold. Only the FD form is designed. Build the other forms from the same pieces.
+- The + opens a choice: FD, Monthly SIP, Mutual fund, Stock, Gold. Only the FD form is designed. Build the other forms from the same pieces.
 - Hidden amounts apply here too.
 - No advice: never say buy, sell or hold.
 

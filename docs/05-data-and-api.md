@@ -57,6 +57,8 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `GET /budgets`, `/bills`, `/cards`, `/goals`, `/people` and changes | Plan |
 | `GET /investments` | The Investments screen in one call. Same shape as `reference-data/investments.json` |
 | `POST /investments/fd`, `/stock`, `/fund`, `/gold`; sell, close and edit | Holdings |
+| `POST /investments/fd` with `newBank` | Adds a bank he types, with the money in it, and its deposit. The deposit takes no money from it. A hidden bank comes back the same way |
+| `GET /investments/sips` | Every SIP: amount, day, bank, next date, worth, and if the bank has too little for it in the next 7 days |
 | `POST /investments/fd/preview` | Maturity sum while he types |
 | `GET /funds/search?q=`, `POST /prices/refresh`, `PUT /prices/manual` | Prices |
 | `GET /dues` | Bills and card bills of the next 30 days in one list, what he has, and how much would be missing |

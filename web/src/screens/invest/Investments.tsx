@@ -1,17 +1,21 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Icon } from '../../components/Icon';
+import { RowList, type RowItem } from '../../components/RowList';
 import { Amt, BackHeader, BottomBar, useBack, useSave, Wait } from '../../components/ui';
 import { api, refreshAll } from '../../lib/api';
 import { useAccounts } from '../../lib/data';
 import { indiaToday } from '../../lib/dates';
-import { useInvestments } from '../../lib/invest';
+import { useInvestments, useSips } from '../../lib/invest';
+import { inDays } from '../../lib/plan';
 import { AddFdView } from './AddFdView';
 import { InvestmentsView } from './InvestmentsView';
 
 const KINDS = [
-  ['/investments/add-fd', 'fixed-deposit', 'Fixed deposit', 'Bank, amount, rate and months'], ['/investments/add/stock', 'stocks', 'Stock', 'How many shares, and what you paid'],
-  ['/investments/add/fund', 'mutual-fund', 'Mutual fund', 'One time, or a monthly SIP'], ['/investments/add/gold', 'gold', 'Gold', 'Grams, and what you paid'],
+  ['/investments/add-fd', 'fixed-deposit', 'Fixed deposit', 'Bank, amount, rate and months'], ['/investments/add/sip', 'sip', 'Monthly SIP', 'A fund you buy every month'],
+  ['/investments/add/fund', 'mutual-fund', 'Mutual fund', 'Units you bought one time'], ['/investments/add/stock', 'stocks', 'Stock', 'How many shares, and what you paid'],
+  ['/investments/add/gold', 'gold', 'Gold', 'Grams, and what you paid'],
 ] as const;
+const CALCULATOR: RowItem = { to: '/investments/sip-calculator', icon: 'calculator', name: 'SIP calculator', text: 'What a SIP can become' };
 
 export function Investments() {
   const data = useInvestments();
@@ -24,24 +28,40 @@ export function Investments() {
         <BackHeader title="Investments" />
         <div className="glass empty"><div className="label">Nothing here yet</div><p className="soft">{data.data.notPlacedPaise ? <>You sent <Amt>{(data.data.notPlacedPaise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}</Amt> to investments. What did you buy?</> : 'Add what you own. I do the sums. Buying is not counted as spending.'}</p></div>
         <Kinds />
+        <section><h2 className="title">Not sure yet?</h2><RowList rows={[CALCULATOR]} /></section>
         <BottomBar current="/worth" />
       </div>
     );
   }
-  return <InvestmentsView data={data.data} today={indiaToday()} />;
+  return <InvestmentsView data={data.data} today={indiaToday()}><SipRows /></InvestmentsView>;
 }
 
-function Kinds() {
+function SipRows() {
+  const sips = useSips().data;
+  const month = sips?.perMonthPaise ?? 0, next = sips?.items[0];
+  return (
+    <section>
+      <h2 className="title">Every month</h2>
+      <RowList rows={[
+        { to: '/investments/sips', icon: 'sip', name: 'Monthly SIPs', text: next ? next.inDays <= 0 ? 'Did your SIP go through?' : `Next ${inDays(next.inDays)}` : 'Funds you buy every month', paise: month || undefined },
+        { ...CALCULATOR, to: `${CALCULATOR.to}${month ? `?amount=${month / 100}` : ''}` },
+      ]} />
+    </section>
+  );
+}
+
+/** replace: after saving, Back goes to Investments and not to this list again. */
+function Kinds({ replace }: { replace?: boolean }) {
   return (
     <div className="glass list">
       {KINDS.map(([to, icon, name, text]) => (
-        <Link key={to} to={to} className="pic-row"><Icon name={icon} /><span className="grow"><span className="block label">{name}</span><span className="block soft">{text}</span></span><Icon name="line-chevron" /></Link>
+        <Link key={to} to={to} replace={replace} className="pic-row"><Icon name={icon} /><span className="grow"><span className="block label">{name}</span><span className="block soft">{text}</span></span><Icon name="line-chevron" /></Link>
       ))}
     </div>
   );
 }
 
-export const ChooseKind = () => <div className="screen"><BackHeader title="Add an investment" /><Kinds /></div>;
+export const ChooseKind = () => <div className="screen"><BackHeader title="Add an investment" /><Kinds replace /></div>;
 
 function PriceQuestion({ id, name, before, now }: { id: number; name: string; before: number; now: number }) {
   const { busy, save } = useSave();
@@ -60,18 +80,22 @@ function PriceQuestion({ id, name, before, now }: { id: number; name: string; be
 
 const ORDER = ['ICICI', 'SLICE', 'UNION'];
 /** "Union Bank" is just "Union" on this screen, as in the design. */
-const short = (name: string) => name.replace(/ bank$/i, '');
+const short = (name: string) => (ORDER.includes(name.replace(/ bank$/i, '').toUpperCase()) ? name.replace(/ bank$/i, '') : name);
 
 export function AddFd() {
   const accounts = useAccounts();
-  const navigate = useNavigate();
   const back = useBack();
   const { busy, error, save } = useSave();
   if (!accounts.data) return <div className="screen"><BackHeader title="Add FD" /><Wait error={accounts.error} retry={() => accounts.refetch()} /></div>;
   const rank = (name: string) => { const i = ORDER.indexOf(short(name).toUpperCase()); return i < 0 ? 9 : i; };
   const banks = accounts.data.filter((a) => a.active && a.type === 'BANK').map((a) => ({ id: a.id, name: short(a.name) })).sort((a, b) => rank(a.name) - rank(b.name));
-  if (!banks.length) return <div className="screen"><BackHeader title="Add FD" /><div className="glass empty"><div className="label">Add a bank account first</div><button type="button" className="link" onClick={() => navigate('/settings')}>Go to Settings</button></div></div>;
-  let id = 0;
-  return <AddFdView banks={banks} busy={busy} problem={error} start={{ bank: banks[0]!.id, amount: '', rate: '', months: '12', startDate: indiaToday(), remind: true }}
-    onSave={(fd) => save(async () => { id = (await api<{ id: number }>('/investments/fd', 'POST', fd)).id; }, 'FD saved', { after: () => back('/investments'), undo: () => api(`/investments/${id}`, 'DELETE').then(() => refreshAll()) })} />;
+  let made: { id: number; addedBank: number | null };
+  // Undo also hides the bank that came with it. Adding that bank again brings it back.
+  const undo = async () => {
+    await api(`/investments/${made.id}`, 'DELETE');
+    if (made.addedBank) await api(`/accounts/${made.addedBank}`, 'PATCH', { active: false });
+    await refreshAll();
+  };
+  return <AddFdView canAdd banks={banks} busy={busy} problem={error} start={{ bank: banks[0]?.id ?? null, amount: '', rate: '', months: '12', startDate: indiaToday(), remind: true }}
+    onSave={(fd) => save(async () => { made = await api('/investments/fd', 'POST', fd); }, 'FD saved', { after: () => back('/investments'), undo })} />;
 }

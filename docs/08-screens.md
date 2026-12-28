@@ -54,7 +54,8 @@ Three parts with a switch at the top: History, Budgets, Reports.
 
 - To pay in the next 30 days, what he has, and if he would be short on any day. His regular income counts from the day it comes, but not when it is late and he has not confirmed it
 - "Pay next": bills and card bills in one list by date, late ones first in red. A weekly bill is there each time. A card bill that is not made yet says "So far"
-- Then: Credit cards, Bills and salary, Lent and borrowed, Big costs this year
+- SIPs are in the same list, and a tap opens the fund
+- Then: Credit cards, Bills and salary, Monthly SIPs, Lent and borrowed, Big costs this year
 
 ## Net worth
 
@@ -64,6 +65,19 @@ Three parts with a switch at the top: History, Budgets, Reports.
 - "In one year": the same kind of line, dashed because it is not real yet. "How I get this" opens every part of the sum. Before that, the steps that are missing: his salary, his daily limit
 - "You own" and "You owe", each account and part in its own row. A bank below zero asks "Is this right?"
 - Goals show "Save ₹8,300 a month to reach it". Their money is in his banks, so it is not added
+
+## Monthly SIPs (from Dues, Net worth and Investments)
+
+- What he invests each month, how many SIPs, the next date, what he put in and the profit
+- On the day: "Did your SIP go through?" with the units, right on this page
+- Each SIP: amount, day, bank, worth. In red when the bank has too little for it in the next 7 days
+- "Add a SIP": fund, amount, next date, bank. "It is already running" adds the units he has till now
+
+## SIP calculator (from Monthly SIPs and Investments)
+
+- Monthly, one time, or for a goal. Years, return, raise it each year, prices go up
+- The result, what he put in and the growth. Then a line for each year, a table, "How I get this" and "What if"
+- "Add this SIP" opens the form with that amount
 
 ## Credit cards (from Dues)
 
