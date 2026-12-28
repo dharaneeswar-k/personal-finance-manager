@@ -15,7 +15,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 4. Daily limit and Undiyal | Done | `UndiyalTest`, `UndiyalApiTest`, midnight browser test, `e2e/screenshots/phase-4/` |
 | 5. Bank SMS | Done for ICICI and Union Bank | `ParserTest`, `SmsApiTest`, `e2e/sms.spec.ts`. All 5 real messages read correctly (checked outside git) |
 | 6. Plan | Done | `PlanTest`, `PlanRulesTest`, `e2e/plan.spec.ts`. The real, logged-in Home with typed-in sample numbers differs 0.003% from the approved picture (`e2e/real-home.spec.ts`) |
-| 7. Investments | Done, live fund prices not checked | `compare.mjs` investments 0.025%, add-fd 0.000%. `InvestmentRulesTest`, `InvestmentTest`, `e2e/invest.spec.ts` |
+| 7. Investments | Done. Live fund prices work on Render, seen in his screenshot of 29 December | `compare.mjs` investments 0.025%, add-fd 0.000%. `InvestmentRulesTest`, `InvestmentTest`, `e2e/invest.spec.ts` |
 | 8. Reports, import, export | Done, real statements not checked | `SheetRowsTest`, `ReportsTest`, `e2e/reports.spec.ts`. A statement read twice adds nothing |
 | 9. Python | Done, category model off until there is enough real data | 12 Python tests, `InsightTest`, `e2e/insight.spec.ts`. Settings shows how many payments are missing |
 | 10. Phone app and safety | Done | `SafetyTest`, `PushCryptoTest` (the example in the standard), `e2e/phone.spec.ts`: offline entries and a lost answer both give one entry. Backup restored into an empty database. 0 package warnings from `npm audit`. First load on slow 4G with a 4x slower processor: 1.4 s, again: 0.3 s |
@@ -25,9 +25,10 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, step 1. Menu and Home | Done, not seen on the iPhone yet | He keeps the look and wants it easier to use. Home, Spends, +, Dues, Net worth. `DuesTest`, `e2e/menu.spec.ts`, `e2e/screenshots/phase-13/`. The three approved pictures still match, `docs/02-ui-rules.md` says what is newer than them |
 | 2.0, step 2. Net worth | Done, not seen on the iPhone yet | Change this month, own and owe side by side, the line till now, one year ahead with its sum. `AheadTest`, `NetWorthTest`, `e2e/worth.spec.ts`, `e2e/screenshots/phase-14/` |
 | 2.0, his extra wish. Any bank, SIPs, calculator | Done, not seen on the iPhone yet | "Add another bank" in Add FD, "Add a SIP", one page with all SIPs, SIP calculator. SIPs are also in Dues, Net worth and "Can I afford this?". `SipTest`, `web/src/lib/sip.test.ts`, `e2e/sip.spec.ts`, `e2e/screenshots/phase-15/` |
+| 2.0, his extra wish. Gold price | Done on sample data. The first real change shows after the next market day | He types the shop price once, then it moves with the gold funds in AMFI's file. Change since the last market day, in a week, in a month, a line, the sum, and a notification from 2%. Fund names no longer end in ";;": AMFI added two columns. `GoldMarketTest`, `AmfiPricesTest`, `InvestmentTest`, `e2e/gold.spec.ts`, `e2e/screenshots/phase-16/` |
 
-Browser tests: 44 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 195 tests. Python: 12. Web units: 14.
+Browser tests: 46 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 202 tests. Python: 12. Web units: 14.
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned

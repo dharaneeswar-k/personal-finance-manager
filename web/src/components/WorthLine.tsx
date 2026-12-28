@@ -5,8 +5,8 @@ import { rupees } from '../lib/money';
 import type { Point } from '../lib/report';
 import { Amt, useHide } from './ui';
 
-/** One amount over time. Slide over it, or use the arrow keys: the date and amount above it follow. ahead: not real yet, so the line is dashed. under: a second amount for each point, such as what he put in. text: how to write an amount. */
-export function WorthLine({ line, label, day, ahead, under = [], text = (paise) => rupees(whole(paise)), children }: { line: Point[]; label: string; day: (date: string, at: number) => string; ahead?: boolean; under?: number[]; text?: (paise: number) => string; children?: ReactNode | ((at: number) => ReactNode) }) {
+/** One amount over time. Slide over it, or use the arrow keys: the date and amount above it follow. ahead: not real yet, so the line is dashed. under: a second amount for each point, such as what he put in. text: how to write an amount. end: the name of the last day, when it is not today. */
+export function WorthLine({ line, label, day, ahead, under = [], text = (paise) => rupees(whole(paise)), end = 'Today', children }: { line: Point[]; label: string; day: (date: string, at: number) => string; ahead?: boolean; under?: number[]; text?: (paise: number) => string; end?: string; children?: ReactNode | ((at: number) => ReactNode) }) {
   const { hidden } = useHide();
   const [chosen, setChosen] = useState<number | null>(null);
   const last = line.length - 1, on = Math.min(chosen ?? last, last), p = line[on]!;
@@ -36,6 +36,6 @@ export function WorthLine({ line, label, day, ahead, under = [], text = (paise) 
       <polyline points={line.map((q, i) => `${x(i)},${y(q.amountPaise)}`).join(' ')} fill="none" stroke="#6A44D6" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={ahead ? '1 5' : undefined} />
       <circle cx={x(on)} cy={y(p.amountPaise)} r="5" fill="#6A44D6" stroke="#fff" strokeWidth="2" />
     </svg>
-    <div className="between line-ends"><span>{ahead ? 'Today' : dayShort(line[0]!.date)}</span><span>Slide to see each {gap === 1 ? 'day' : gap === 7 ? 'week' : gap < 32 ? 'month' : 'year'}</span><span>{ahead ? shortDay(line[last]!.date) : 'Today'}</span></div>
+    <div className="between line-ends"><span>{ahead ? 'Today' : dayShort(line[0]!.date)}</span><span>Slide to see each {gap < 7 ? 'day' : gap === 7 ? 'week' : gap < 32 ? 'month' : 'year'}</span><span>{ahead ? shortDay(line[last]!.date) : end}</span></div>
   </>;
 }

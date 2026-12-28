@@ -13,11 +13,20 @@ export type Investments = {
   comingUp: { id: number; name: string; date: string; amountPaise: number; inDays: number }[];
   fixedDeposits: Fd[]; holdings: Holding[]; notPlacedPaise: number;
   priceQuestions: { id: number; name: string; before: number; now: number; date: string }[];
+  gold?: GoldNow[]; // not in data the phone kept from before
+};
+/** One gram and all he has gained since that day. */
+export type GoldMove = { span: 'DAY' | 'WEEK' | 'MONTH'; from: string; percent: number; gramPaise: number; worthPaise: number };
+export type GoldNow = { id: number; purity: number; gramPaise: number; follows: boolean; day: GoldMove | null };
+/** follows: false when he must type today's price once. percent and funds: since he typed it, null before the next market day. */
+export type Gold = {
+  follows: boolean; typed: number; typedOn: string; percent: number | null; funds: number; day: string; typeAgain: boolean; moves: GoldMove[]; line: { date: string; amountPaise: number }[];
 };
 export type HoldingDetail = {
   holding: Holding; quantity: number; averagePrice: number; price: number | null; priceDate: string | null; priceTyped: boolean; priceOld: boolean;
   sip: { amountPaise: number; day: number; accountId: number; nextDue: string; inDays: number; unitsGuess: number | null } | null;
   lots: { date: string; quantity: number; costPaise: number }[]; sales: { date: string; quantity: number; receivedPaise: number; profitPaise: number }[];
+  gold?: Gold | null;
 };
 /** needsPaise: only when it comes within a week and the bank has too little for it and the SIPs before it. */
 export type SipLine = {

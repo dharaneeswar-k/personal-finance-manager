@@ -21,7 +21,7 @@ On 28 December 2026 he asked for a clearer app with the same look. These things 
 - **The menu:** Home, Spends, +, Dues, Net worth. The pictures show Home, History, +, Plan, Reports
 - **Home:** a settings button next to the bell, one question about the salary, and "Pay next" above Budgets
 - **Add FD:** a dashed "Add another bank" under the three banks
-- **Investments:** "Every month" under the four tiles, with his SIPs and the SIP calculator
+- **Investments:** "Every month" under the four tiles, with his SIPs and the SIP calculator. Above it "Gold price", only when he has gold
 
 The reference screens (`/__reference/...`) get the menu of the pictures from `Reference.tsx`, so `compare.mjs` still checks everything else. The new menu is checked in `e2e/menu.spec.ts`. Colours, cards, icons and type did not change: he said the UI is fine, the way to use it was not.
 

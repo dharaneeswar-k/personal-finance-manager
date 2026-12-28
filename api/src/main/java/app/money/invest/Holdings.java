@@ -157,9 +157,9 @@ public class Holdings {
 
     // Stocks, funds and gold
 
-    /** The same stock or fund again is another buy, not a second holding. buy null: a new SIP that has not bought anything yet. */
+    /** The same stock or fund again is another buy, not a second holding. buy null: a new SIP that has not bought anything yet. priceToday: when he knows it. */
     @Transactional
-    public long add(Type type, String name, String code, Integer purity, Buy buy, Sip sip) {
+    public long add(Type type, String name, String code, Integer purity, Buy buy, Sip sip, BigDecimal priceToday) {
         if (buy == null && sip == null) throw ApiException.bad("INVALID", "Type what you bought.");
         if (buy != null) notLater(buy.date());
         String clean = name.strip(), key = switch (type) {
@@ -174,6 +174,7 @@ public class Holdings {
         if (sip != null && sip(id) != null) throw ApiException.bad("HAS_SIP", "You already have a SIP in this fund. Open it to change the amount.");
         if (buy != null) buyMore(id, buy);
         if (sip != null) setSip(id, sip);
+        if (priceToday != null) typePrice(id, priceToday);
         return id;
     }
 

@@ -77,7 +77,8 @@ class InvestmentController {
     }
 
     record AddHolding(@NotNull Type type, @NotBlank(message = "Give it a name.") @Size(max = 200, message = "Use a shorter name.") String name, @Size(max = 30) String code,
-                      @Min(1) @Max(24) Integer purity, @Valid BuyBody buy, @Valid SipBody sip) {}
+                      @Min(1) @Max(24) Integer purity, @Valid BuyBody buy, @Valid SipBody sip,
+                      @DecimalMin(value = "0.0001", message = PRICE) @Digits(integer = 12, fraction = 4, message = PRICE) BigDecimal priceToday) {}
 
     record Sell(@NotNull(message = COUNT) @DecimalMin(value = "0.0001", message = COUNT) @Digits(integer = 12, fraction = 4, message = COUNT) BigDecimal quantity,
                 @Min(value = 0, message = Money.TOO_SMALL) @Max(value = Money.MAX, message = Money.TOO_LARGE) long receivedPaise,
@@ -131,7 +132,7 @@ class InvestmentController {
     @PostMapping("/investments")
     Id add(@Valid @RequestBody AddHolding b) {
         if (b.type() == Type.FD || b.type() == Type.GOLD && b.purity() == null) throw ApiException.bad("INVALID", "Choose the purity.");
-        return new Id(holdings.add(b.type(), b.name(), b.code(), b.purity(), b.buy() == null ? null : b.buy().buy(), b.sip() == null ? null : b.sip().sip()));
+        return new Id(holdings.add(b.type(), b.name(), b.code(), b.purity(), b.buy() == null ? null : b.buy().buy(), b.sip() == null ? null : b.sip().sip(), b.priceToday()));
     }
 
     @GetMapping("/investments/sips")

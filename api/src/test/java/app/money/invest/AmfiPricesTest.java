@@ -30,4 +30,24 @@ class AmfiPricesTest {
         assertThat(quotes.get(2).name()).isEqualTo("Sample; Odd Name - Growth");
         assertThat(AmfiPrices.read(new StringReader(""))).isEmpty();
     }
+
+    /** The layout since 2026, with Plan and Option as their own columns. His screenshot showed "Axis Gold ETF;;" before this. */
+    @Test
+    void readsPlanAndOption() throws IOException {
+        var quotes = AmfiPrices.read(new StringReader("""
+                Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+
+                Sample Mutual Fund
+                100001;INF000000001;-;Sample Gold ETF;;;103.2127;28-Dec-2026
+                100002;INF000000002;-;Sample Growth Fund;Direct Plan;Growth;50;28-Dec-2026
+                100003;INF000000003;-;Sample Growth Fund;Regular Plan;IDCW;40;28-Dec-2026
+                100004;-;-;Sample Debt Fund - Direct Plan - Growth;Direct Plan;Growth;12;28-Dec-2026
+                100005;-;-;Sample; Odd Name;-;N.A.;7;28-Dec-2026
+                100006;-;-;Short row;8;28-Dec-2026
+                """));
+        assertThat(quotes).extracting(PriceSource.Quote::name).containsExactly("Sample Gold ETF", "Sample Growth Fund - Direct Plan - Growth",
+                "Sample Growth Fund - Regular Plan - IDCW", "Sample Debt Fund - Direct Plan - Growth", "Sample; Odd Name", "Short row");
+        assertThat(quotes.getFirst().price()).isEqualByComparingTo("103.2127");
+        assertThat(AmfiPrices.read(new StringReader("100001;-;-;Sample Gold ETF;;;103.2127;28-Dec-2026\n")).getFirst().name()).as("without the first line").isEqualTo("Sample Gold ETF");
+    }
 }

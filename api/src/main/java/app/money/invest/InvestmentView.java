@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,17 +29,20 @@ import org.springframework.transaction.annotation.Transactional;
 /** Everything the Investments screens show. Reads only. */
 @Service
 public class InvestmentView implements NoticeSource {
-    private static final int REMIND_DAYS = 7, SIP_DAYS = 2;
+    private static final int REMIND_DAYS = 7, SIP_DAYS = 2, GOLD_NEWS_DAYS = 3;
+    private static final BigDecimal BIG_MOVE = BigDecimal.TWO; // percent in one market day
     private final Holdings holdings;
     private final PriceService prices;
+    private final GoldView gold;
     private final InvestmentMoney money;
     private final AccountService accounts;
     private final JdbcClient db;
     private final IndiaTime time;
 
-    InvestmentView(Holdings holdings, PriceService prices, InvestmentMoney money, AccountService accounts, JdbcClient db, IndiaTime time) {
+    InvestmentView(Holdings holdings, PriceService prices, GoldView gold, InvestmentMoney money, AccountService accounts, JdbcClient db, IndiaTime time) {
         this.holdings = holdings;
         this.prices = prices;
+        this.gold = gold;
         this.money = money;
         this.accounts = accounts;
         this.db = db;
@@ -51,13 +55,15 @@ public class InvestmentView implements NoticeSource {
                          long valuePaise, long maturityPaise, int barPercent, Long bankMaturityPaise, boolean interestPaidOut, boolean remind, boolean matured) {}
     public record HoldingView(long id, String type, String name, String detail, long putInPaise, long valuePaise) {}
     public record Overview(long worthPaise, long putInPaise, long profitPaise, LocalDate pricesFrom, List<Group> groups, List<Next> comingUp,
-                           List<FdView> fixedDeposits, List<HoldingView> holdings, long notPlacedPaise, List<PriceService.Jump> priceQuestions) {}
+                           List<FdView> fixedDeposits, List<HoldingView> holdings, long notPlacedPaise, List<PriceService.Jump> priceQuestions, List<GoldNow> gold) {}
+    /** One gram of his gold. day: how it moved on the last market day, null while only one is known. */
+    public record GoldNow(long id, int purity, long gramPaise, boolean follows, GoldView.Move day) {}
 
     public record LotView(LocalDate date, BigDecimal quantity, long costPaise) {}
     public record SaleView(LocalDate date, BigDecimal quantity, long receivedPaise, long profitPaise) {}
     public record SipView(long amountPaise, int day, long accountId, LocalDate nextDue, long inDays, BigDecimal unitsGuess) {}
     public record Detail(HoldingView holding, BigDecimal quantity, BigDecimal averagePrice, BigDecimal price, LocalDate priceDate, boolean priceTyped, boolean priceOld,
-                         SipView sip, List<LotView> lots, List<SaleView> sales) {}
+                         SipView sip, List<LotView> lots, List<SaleView> sales, GoldView.Gold gold) {}
 
     /** needsPaise: only when it comes within a week and the bank has too little. What it and the SIPs before it take from that bank. */
     public record SipLine(long id, String name, long amountPaise, int day, String account, long accountPaise, Long needsPaise, LocalDate nextDue, long inDays,
@@ -120,7 +126,7 @@ public class InvestmentView implements NoticeSource {
         next.sort(Comparator.comparing(Next::date));
         LocalDate from = owned.stream().filter(h -> h.type() != Type.GOLD).map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)
                 .or(() -> owned.stream().map(h -> last.get(h.code())).filter(Objects::nonNull).map(PriceService.Price::date).min(LocalDate::compareTo)).orElse(null);
-        return new Overview(worth, putIn, worth - putIn, from, groups, next, fds, views, money.notPlaced(), prices.jumps());
+        return new Overview(worth, putIn, worth - putIn, from, groups, next, fds, views, money.notPlaced(), prices.jumps(), goldNow(owned, last));
     }
 
     /** For net worth: what everything is worth now, and money he sent that is not placed yet. */
@@ -177,11 +183,23 @@ public class InvestmentView implements NoticeSource {
         var sip = holdings.sip(id);
         SipView sipView = sip == null ? null : new SipView(sip.amount(), sip.day(), sip.accountId(), sip.nextDue(), ChronoUnit.DAYS.between(time.today(), sip.nextDue()), units(sip.amount(), price));
         return new Detail(view, plain(quantity), average(view.putInPaise(), quantity), price == null ? null : plain(price.price()), price == null ? null : price.date(),
-                price != null && "TYPED".equals(price.source()), h.type() != Type.GOLD && price != null && prices.isOld(price.date()), sipView,
+                price != null && "TYPED".equals(price.source()), (h.type() != Type.GOLD || price != null && !"TYPED".equals(price.source())) && price != null && prices.isOld(price.date()), sipView,
                 db.sql("select bought_on, quantity, cost from investment_lot where investment_id = ? order by bought_on desc, id desc").param(id)
                         .query((rs, n) -> new LotView(rs.getObject(1, LocalDate.class), plain(rs.getBigDecimal(2)), rs.getLong(3))).list(),
                 db.sql("select sold_on, quantity, received, profit from investment_sale where investment_id = ? order by sold_on desc, id desc").param(id)
-                        .query((rs, n) -> new SaleView(rs.getObject(1, LocalDate.class), plain(rs.getBigDecimal(2)), rs.getLong(3), rs.getLong(4))).list());
+                        .query((rs, n) -> new SaleView(rs.getObject(1, LocalDate.class), plain(rs.getBigDecimal(2)), rs.getLong(3), rs.getLong(4))).list(),
+                h.type() == Type.GOLD ? gold.of(h, quantity) : null);
+    }
+
+    private List<GoldNow> goldNow(List<Holding> owned, Map<String, PriceService.Price> last) {
+        List<GoldNow> out = new ArrayList<>();
+        for (Holding h : owned) {
+            var g = h.type() == Type.GOLD ? gold.of(h, Holdings.total(holdings.lots(h.id()))) : null;
+            if (g == null) continue;
+            var day = g.moves().stream().filter(m -> m.span() == GoldView.Span.DAY).findFirst().orElse(null);
+            out.add(new GoldNow(h.id(), h.purity(), Lots.value(BigDecimal.ONE, last.get(h.code()).price()), g.follows(), day));
+        }
+        return out;
     }
 
     private FdView fd(Fd f, LocalDate today) {
@@ -236,7 +254,28 @@ public class InvestmentView implements NoticeSource {
                         + Money.rupees(s.needsPaise()) + " is needed " + (s.inDays() == 1 ? "tomorrow." : "in " + s.inDays() + " days."), link));
             }
         }
+        goldNews(today).ifPresent(out::add);
         for (var j : prices.jumps()) out.add(new Draft("price:" + j.id(), "Is this price right?", j.name() + " changed a lot in a day. It may be a split.", "/investments"));
         return out;
+    }
+
+    /** A big move on the last market day, told once. Only what happened: never what to do. */
+    private Optional<Draft> goldNews(LocalDate today) {
+        List<Holding> owned = holdings.holdings().stream().filter(h -> h.type() == Type.GOLD).toList();
+        if (owned.isEmpty()) return Optional.empty();
+        var last = prices.latest();
+        var now = goldNow(owned, last).stream().filter(g -> g.day() != null && g.day().percent().abs().compareTo(BIG_MOVE) >= 0).toList();
+        if (now.isEmpty()) return Optional.empty();
+        GoldNow g = now.getFirst();
+        LocalDate day = last.get(owned.stream().filter(h -> h.id() == g.id()).findFirst().orElseThrow().code()).date();
+        if (day.isBefore(today.minusDays(GOLD_NEWS_DAYS))) return Optional.empty();
+        boolean up = g.day().percent().signum() > 0;
+        long worth = now.stream().mapToLong(n -> n.day().worthPaise()).sum();
+        return Optional.of(new Draft("gold:" + day, "Gold went " + (up ? "up " : "down ") + plain(g.day().percent().abs()).toPlainString() + "% in a day",
+                "1 gram is about " + whole(g.gramPaise()) + " now. Your gold is worth " + whole(Math.abs(worth)) + (up ? " more." : " less."), "/investments/" + g.id()));
+    }
+
+    private static String whole(long paise) {
+        return Money.rupees(Math.round(paise / 100.0) * 100);
     }
 }

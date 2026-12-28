@@ -36,6 +36,7 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
   const [count, setCount] = useState('');
   const [paid, setPaid] = useState('');
   const [date, setDate] = useState(indiaToday());
+  const [now, setNow] = useState('');
   const [account, setAccount] = useState(accounts[0]?.id ?? 0);
   const quantity = toCount(count);
   const paise = toPaise(paid) ?? 0;
@@ -47,8 +48,9 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
     if (!quantity) return setError(kind === 'stock' ? 'Type how many shares.' : kind === 'fund' ? 'Type how many units. Your statement shows it.' : 'Type how many grams.');
     if (paise <= 0) return setError('Type what you paid in all.');
     if (!date) return setError('Choose a date.');
+    if (now && !toCount(now)) return setError('Type a price above ₹0.');
     return save(() => api('/investments', 'POST', {
-      type: words.type, name, code: kind === 'stock' ? symbol : scheme?.code, purity: kind === 'gold' ? purity : undefined,
+      type: words.type, name, code: kind === 'stock' ? symbol : scheme?.code, purity: kind === 'gold' ? purity : undefined, priceToday: toCount(now) ?? undefined,
       buy: { quantity, costPaise: paise, date, accountId: account },
     }), 'Saved', { after: () => back('/investments') });
   };
@@ -68,6 +70,10 @@ function Form({ kind, accounts }: { kind: keyof typeof WORDS; accounts: Account[
         <Box label="You paid in all, with charges" money value={paid} onChange={clear(setPaid)} />
         <DateBox label="Bought on" value={date} max={indiaToday()} onChange={setDate} />
       </section>
+      {kind === 'gold' && <section className="stack">
+        <Box label={`Shop price today, 1 gram of ${purity} carat`} money value={now} onChange={clear(setNow)} />
+        <p className="soft">Type it one time. After that it goes up and down by itself every night, like the gold market.</p>
+      </section>}
       <section><h2 className="label gap-under">Paid from</h2><Chips label="Paid from" small items={accounts} value={account} onChange={setAccount} /></section>
       {kind === 'fund' && <p className="soft">Do you buy it every month? <Link to="/investments/add/sip" replace className="link-text">Add a SIP</Link></p>}
       <section aria-live="polite" className="card">

@@ -31,6 +31,7 @@ Money columns are `BIGINT` paise. Times are `TIMESTAMPTZ`; each transaction also
 | `fixed_deposit` | investment_id, amount, rate (`NUMERIC(6,3)`), months, start_date, maturity_date, bank_maturity_amount, interest_paid_out, remind, status |
 | `sip` | id, investment_id, amount, day_of_month, account_id, next_due |
 | `price` | symbol or scheme_code, price_date, price (`NUMERIC(18,4)`), source; unique by code, date and source |
+| `gold_fund` | scheme_code, nav_date, nav: every gold fund on every market day. His gold follows them |
 | `favourite` | name, amount, category, account |
 | `ingest_token` | token_hash, created_at, last_used_at, revoked_at |
 

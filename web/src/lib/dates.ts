@@ -33,6 +33,9 @@ export function addDays(day: string, n: number): string {
 /** 1st, 2nd, 3rd, 21st */
 export const nth = (n: number) => `${n}${n > 10 && n < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
+/** yesterday, or 25 December: for the middle of a sentence */
+export const sinceDay = (day: string, today: string) => (day === addDays(today, -1) ? 'yesterday' : dayName(day, today));
+
 /** Today, Yesterday, 25 December, or 25 December 2025 in another year */
 export function dayName(day: string, today: string): string {
   if (day === today) return 'Today';

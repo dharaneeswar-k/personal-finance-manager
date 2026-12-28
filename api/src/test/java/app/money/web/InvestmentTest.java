@@ -184,4 +184,77 @@ class InvestmentTest extends ApiTest {
         send("POST", "/api/investments", holding("GOLD", "Gold", "", "2", 20000, ",\"purity\":22"));
         assertThat(inv().<String>get("$.holdings[1].detail")).isEqualTo("2 grams, 22 carat");
     }
+
+    /** Four gold funds that all moved from 100 to nav, and what must not be read as one. */
+    private void goldFile(String day, String nav) {
+        StringBuilder out = new StringBuilder("Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date\n");
+        List<String> names = List.of("Sample Gold ETF;;", "Example ETF Gold BeES;;", "Other Gold Exchange Traded Fund;;", "Fourth Gold ETF;;",
+                "Sample Gold ETF Fund of Fund;Direct Plan;Growth", "Sample Gold and Silver ETF;;", "Sample Silver ETF;;", "Sample Gold ETF FOF;Regular Plan;Growth");
+        for (int i = 0; i < names.size(); i++) out.append("%d;-;-;%s;%s;%s\n".formatted(200001 + i, names.get(i), i < 4 ? nav : "500", day));
+        file = out.toString();
+    }
+
+    private Answer refreshed(String day, String nav, String clock) throws Exception {
+        at(clock, "23:00");
+        goldFile(day, nav);
+        assertThat(send("POST", "/api/prices/refresh", null).<Boolean>get("$.ok")).isTrue();
+        return inv();
+    }
+
+    @Test
+    void goldMovesWithTheGoldFunds() throws Exception {
+        refreshed("08-Jan-2027", "100", "2027-01-09");
+        at("2027-01-10", "10:00"); // a Sunday
+        long id = send("POST", "/api/investments", holding("GOLD", "Gold", "", "10", 110000, ",\"purity\":22,\"priceToday\":10000")).num("$.id");
+        assertThat(inv().num("$.worthPaise")).as("today's shop price, not what he paid with making charges").isEqualTo(10000000);
+        assertThat(inv().<List<Object>>get("$.gold[*].day")).containsOnlyNulls();
+        assertThat(send("GET", "/api/investments/" + id, null).<Boolean>get("$.gold.follows")).isTrue();
+
+        Answer up = refreshed("11-Jan-2027", "102.5", "2027-01-11");
+        assertThat(up.num("$.worthPaise")).isEqualTo(10250000);
+        assertThat(up.num("$.gold[0].gramPaise")).isEqualTo(1025000);
+        assertThat(up.<String>get("$.gold[0].day.from")).isEqualTo("2027-01-08");
+        assertThat(up.num("$.gold[0].day.gramPaise")).isEqualTo(25000);
+        assertThat(up.num("$.gold[0].day.worthPaise")).isEqualTo(250000);
+        Answer d = send("GET", "/api/investments/" + id, null);
+        assertThat(d.<Double>get("$.gold.percent")).isEqualTo(2.5);
+        assertThat(d.num("$.gold.funds")).as("silver and funds of funds are not read").isEqualTo(4);
+        assertThat(d.<Boolean>get("$.priceTyped")).isFalse();
+        assertThat(d.<List<Object>>get("$.gold.line")).hasSize(2);
+        assertThat(send("GET", "/api/net-worth", null).num("$.investmentsPaise")).isEqualTo(10250000);
+        assertThat(notices()).contains("Gold went up 2.5% in a day", "1 gram is about ₹10,250 now. Your gold is worth ₹2,500 more.");
+
+        assertThat(refreshed("12-Jan-2027", "101", "2027-01-12").num("$.worthPaise")).as("1% above the typed price").isEqualTo(10100000);
+        assertThat(notices()).as("a small move is not news").doesNotContain("Gold went down");
+        send("PUT", "/api/investments/" + id + "/price", "{\"price\":10500}");
+        assertThat(inv().num("$.worthPaise")).as("the shop price he types wins").isEqualTo(10500000);
+        Answer down = refreshed("13-Jan-2027", "97.97", "2027-01-13");
+        assertThat(down.num("$.worthPaise")).as("3% down from what he typed").isEqualTo(10185000);
+        assertThat(notices()).contains("Gold went down 3% in a day");
+        status = 503;
+        at("2027-01-14", "23:00");
+        send("POST", "/api/prices/refresh", null);
+        assertThat(inv().num("$.worthPaise")).as("no new file: the last price stays").isEqualTo(10185000);
+        at("2027-01-25", "10:00");
+        assertThat(send("GET", "/api/investments/" + id, null).<Boolean>get("$.priceOld")).isTrue();
+    }
+
+    @Test
+    void oldGoldWaitsForTodaysPrice() throws Exception {
+        refreshed("08-Jan-2027", "100", "2027-01-09");
+        refreshed("11-Jan-2027", "101", "2027-01-11");
+        long id = send("POST", "/api/investments", holding("GOLD", "Gold", "", "2", 12000, ",\"purity\":24").replace("2027-01-10", "2023-05-04")).num("$.id");
+        assertThat(inv().num("$.worthPaise")).isEqualTo(1200000);
+        assertThat(send("GET", "/api/investments/" + id, null).<Boolean>get("$.gold.follows")).isFalse();
+        assertThat(inv().<List<Boolean>>get("$.gold[*].follows")).containsExactly(false);
+        send("PUT", "/api/investments/" + id + "/price", "{\"price\":12000}");
+        Answer d = send("GET", "/api/investments/" + id, null);
+        assertThat(d.<Boolean>get("$.gold.follows")).isTrue();
+        assertThat(d.num("$.gold.moves[0].gramPaise")).as("12000 - 12000 / 1.01").isEqualTo(11881);
+        assertThat(refreshed("12-Jan-2027", "102.01", "2027-01-12").num("$.worthPaise")).isEqualTo(2424000);
+    }
+
+    private String notices() throws Exception {
+        return send("GET", "/api/notices", null).body();
+    }
 }

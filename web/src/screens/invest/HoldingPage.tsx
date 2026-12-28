@@ -9,11 +9,12 @@ import { whole, type HoldingDetail } from '../../lib/invest';
 import { rupees, signed, toInput, toPaise } from '../../lib/money';
 import { inDays } from '../../lib/plan';
 import { toCount } from './AddHolding';
+import { GoldPrice } from './GoldPrice';
 import { SipDone } from './SipDone';
 
 const UNIT = { STOCK: ['share', 'shares'], FUND: ['unit', 'units'], GOLD: ['gram', 'grams'], FD: ['', ''] } as const;
 type Action = 'price' | 'buy' | 'sell' | 'quantity' | 'sip';
-const price = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 4 })}`;
+const price = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 4 })}`;
 
 export function HoldingPage() {
   const id = Number(useParams().id);
@@ -25,7 +26,7 @@ export function HoldingPage() {
 function Open({ id, d }: { id: number; d: HoldingDetail }) {
   const back = useBack();
   const { busy, error, setError, save } = useSave();
-  const [action, setAction] = useState<Action | null>(null);
+  const [action, setAction] = useState<Action | null>(d.gold && !d.gold.follows ? 'price' : null); // his gold needs today's price once
   const { holding: h, sip } = d;
   const many = UNIT[h.type][1];
   const profit = whole(h.valuePaise - h.putInPaise);
@@ -49,6 +50,7 @@ function Open({ id, d }: { id: number; d: HoldingDetail }) {
         {sip && <div><span className="soft">SIP on the {nth(sip.day)}, {inDays(sip.inDays)}</span><Amt className="label">{rupees(sip.amountPaise)}</Amt></div>}
       </div>
       {d.priceOld && <p className="soft">There is no new price since {longDay(d.priceDate!)}. You can type one.</p>}
+      {d.gold && <GoldPrice gold={d.gold} gramPaise={Math.round((d.price ?? 0) * 100)} />}
       {sip && sip.inDays <= 0 && <SipDone key={sip.nextDue} id={id} sip={sip} />}
       <Chips<Action | ''> label="What do you want to do?" small items={actions} value={action ?? ''} onChange={(a) => { setAction(a === action ? null : a as Action); setError(''); }} />
       {action && <ActionForm key={action} action={action} id={id} d={d} busy={busy} save={save} setError={setError} done={() => setAction(null)} />}

@@ -96,6 +96,8 @@ Three parts with a switch at the top: History, Budgets, Reports.
 
 Same layout as Add FD: chips, input boxes, a violet card with the result, one wide button. Fields are in `12-investments.md`.
 
+The page of his gold also has "Gold price": since the last market day, in a week, in a month, each for one gram and for all he has. Then the line of one gram, and the sum behind the price in words.
+
 ## Reports
 
 - Week, Month, Year at the top

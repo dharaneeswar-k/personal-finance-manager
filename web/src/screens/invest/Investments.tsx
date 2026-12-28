@@ -4,8 +4,9 @@ import { RowList, type RowItem } from '../../components/RowList';
 import { Amt, BackHeader, BottomBar, useBack, useSave, Wait } from '../../components/ui';
 import { api, refreshAll } from '../../lib/api';
 import { useAccounts } from '../../lib/data';
-import { indiaToday } from '../../lib/dates';
-import { useInvestments, useSips } from '../../lib/invest';
+import { indiaToday, sinceDay } from '../../lib/dates';
+import { useInvestments, useSips, whole, type GoldNow } from '../../lib/invest';
+import { rupees } from '../../lib/money';
 import { inDays } from '../../lib/plan';
 import { AddFdView } from './AddFdView';
 import { InvestmentsView } from './InvestmentsView';
@@ -33,7 +34,24 @@ export function Investments() {
       </div>
     );
   }
-  return <InvestmentsView data={data.data} today={indiaToday()}><SipRows /></InvestmentsView>;
+  return <InvestmentsView data={data.data} today={indiaToday()}><GoldRows gold={data.data.gold ?? []} /><SipRows /></InvestmentsView>;
+}
+
+/** What one gram costs now, and how it moved on the last market day. */
+function GoldRows({ gold }: { gold: GoldNow[] }) {
+  if (!gold.length) return null;
+  const text = ({ follows, day }: GoldNow) => {
+    if (!follows) return "Type today's price once";
+    if (!day) return 'The first change comes soon';
+    const paise = whole(day.gramPaise);
+    return paise === 0 ? `Same as ${sinceDay(day.from, indiaToday())}` : <>{paise > 0 ? 'Up' : 'Down'} {rupees(Math.abs(paise))} since {sinceDay(day.from, indiaToday())}</>;
+  };
+  return (
+    <section>
+      <h2 className="title">Gold price</h2>
+      <RowList rows={gold.map((g) => ({ to: `/investments/${g.id}`, icon: 'gold', name: `1 gram, ${g.purity} carat`, text: text(g), paise: g.follows ? whole(g.gramPaise) : undefined }))} />
+    </section>
+  );
 }
 
 function SipRows() {

@@ -54,15 +54,26 @@ Use `BigDecimal` or carefully rounded doubles for the power, then store paise.
 
 ## Gold
 
-Grams, purity, amount paid. He types the price per gram when he wants to update it.
+Grams, purity, amount paid, and the shop price of one gram today.
+
+He types the price once. After that it follows the gold funds in AMFI's file, which value their gold at Indian exchange prices since April 2026:
+
+- price now = the price he typed x (fund price now / fund price on the day he typed it), with the middle change of all gold funds. One fund with a split or a wrong price changes nothing
+- Only funds that hold gold themselves: "gold" and "ETF" or "exchange traded" in the name, without silver, funds of funds and payouts. Fewer than 3 funds: no change is shown
+- A day counts when at least half of the funds have a new price. The file is sometimes fetched before all of them do
+- AMFI's file only has the last price, so the app keeps its own days in `gold_fund`. The line and "in a month" grow from 28 December 2026
+- A price from before the funds were followed, such as what he paid in 2023, never moves. The app asks for today's price once
+- A typed price wins until the next market day. After 3 months the page asks to type it again, because fund charges make it drift
+- 2% or more in one market day is a notification. It says what happened, never what to do
+- Making charges and GST are not in it, and the page says so
 
 ## Prices
 
 | For | Source | Notes |
 |---|---|---|
-| Mutual funds | AMFI's daily file, `https://portal.amfiindia.com/spages/NAVAll.txt` (also at `www.amfiindia.com/spages/NAVAll.txt`) | Free. Text split by `;`: scheme code, two ISIN columns, scheme name, NAV, date. Company names and headings sit between the rows, so skip lines that do not fit. Old schemes stay in it with old dates |
+| Mutual funds | AMFI's daily file, `https://portal.amfiindia.com/spages/NAVAll.txt` (also at `www.amfiindia.com/spages/NAVAll.txt`) | Free. Text split by `;`: scheme code, two ISIN columns, scheme name, NAV, date. Company names and headings sit between the rows, so skip lines that do not fit. Old schemes stay in it with old dates. In 2026 it got two more columns, Plan and Option, between the name and the NAV. Both layouts are read, the first line says which |
 | Stocks | End-of-day file from NSE or BSE | Free tools exist, but they are unofficial, addresses change, and NSE also sells this data. Read the current terms before using one. If it is not clearly allowed or keeps failing, leave it off and let him type prices |
-| Gold | Typed by him | |
+| Gold | Typed by him once, then the change of gold funds in the same AMFI file | Gold price APIs exist, but free limits and Indian prices could not be confirmed. IBJA has no free official one |
 
 Checked on 27 December 2026. Check again when you build it.
 

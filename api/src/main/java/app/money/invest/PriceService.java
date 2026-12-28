@@ -26,15 +26,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class PriceService {
     private static final Logger log = LoggerFactory.getLogger(PriceService.class);
     private static final int MAX_AGE_DAYS = 400;
+    private static final String GOLD = "GOLD"; // how the codes of his gold begin
     private final PriceSource source;
+    private final GoldPrices gold;
     private final boolean on;
     private final JdbcClient db;
     private final JdbcTemplate batch;
     private final TransactionTemplate tx;
     private final IndiaTime time;
 
-    PriceService(PriceSource source, @Value("${app.prices.amfi-on}") boolean on, JdbcClient db, JdbcTemplate batch, TransactionTemplate tx, IndiaTime time) {
+    PriceService(PriceSource source, GoldPrices gold, @Value("${app.prices.amfi-on}") boolean on, JdbcClient db, JdbcTemplate batch, TransactionTemplate tx, IndiaTime time) {
         this.source = source;
+        this.gold = gold;
         this.on = on;
         this.db = db;
         this.batch = batch;
@@ -82,6 +85,7 @@ public class PriceService {
                 on conflict (code) do update set name = excluded.name, nav = excluded.nav, nav_date = excluded.nav_date
                   where excluded.nav_date >= fund_scheme.nav_date""", quotes.stream().map(q -> new Object[] {q.code(), q.name(), q.price(), q.date()}).toList());
         copyToOwned();
+        gold.keep();
     }
 
     /** Takes the price of each fund he owns out of the scheme list. Also used right after he adds one. */
@@ -99,12 +103,29 @@ public class PriceService {
                 });
     }
 
-    /** The newest price wins; on the same day his own typed price does. */
+    /** The newest price wins; on the same day his own typed price does. Gold: the one he typed, moved as much as gold funds since then. */
     public Map<String, Price> latest() {
         return latestOn(time.today());
     }
 
     public Map<String, Price> latestOn(LocalDate day) {
+        Map<String, Price> out = stored(day);
+        if (out.keySet().stream().noneMatch(code -> code.startsWith(GOLD))) return out;
+        var market = gold.market();
+        out.replaceAll((code, p) -> {
+            if (!code.startsWith(GOLD)) return p;
+            var now = market.price(p.price(), p.date(), day);
+            return now.moved() ? new Price(now.price(), now.date(), "GOLD") : p;
+        });
+        return out;
+    }
+
+    /** The last price he typed for his gold. Null when there is none. */
+    Price typed(String code) {
+        return stored(time.today()).get(code);
+    }
+
+    private Map<String, Price> stored(LocalDate day) {
         Map<String, Price> out = new HashMap<>();
         db.sql("select distinct on (code) code, price, price_date, source from price where status = 'OK' and price_date <= ? order by code, price_date desc, source desc")
                 .param(day).query(rs -> {
@@ -118,6 +139,16 @@ public class PriceService {
         Map<String, NavigableMap<LocalDate, BigDecimal>> out = new HashMap<>();
         db.sql("select code, price_date, price from price where status = 'OK' and price_date <= ? order by source").param(time.today()).query(rs -> {
             out.computeIfAbsent(rs.getString(1), k -> new TreeMap<>()).put(rs.getObject(2, LocalDate.class), rs.getBigDecimal(3));
+        });
+        if (out.keySet().stream().noneMatch(code -> code.startsWith(GOLD))) return out;
+        var market = gold.market();
+        out.forEach((code, typed) -> {
+            if (!code.startsWith(GOLD)) return;
+            var known = new TreeMap<>(typed);
+            for (LocalDate day : market.days()) {
+                var base = known.floorEntry(day);
+                if (base != null) typed.put(day, market.price(base.getValue(), base.getKey(), day).price());
+            }
         });
         return out;
     }
