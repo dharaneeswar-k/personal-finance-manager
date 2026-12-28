@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,8 @@ import tools.jackson.databind.json.JsonMapper;
 /** The address the iPhone Shortcut sends to, and its setup in Settings. */
 @RestController
 class IngestController {
+    /** Only what happened, never the text, an amount or the key. */
+    private static final Logger log = LoggerFactory.getLogger(IngestController.class);
     private static final int MAX_TEXT = 2000, MAX_BODY = 16_000, PER_MINUTE = 60;
     private final IngestTokens tokens;
     private final SmsService sms;
@@ -42,16 +46,20 @@ class IngestController {
     @PostMapping("/api/ingest/sms")
     ResponseEntity<String> receive(@RequestHeader(name = "Authorization", required = false) String authorization, HttpServletRequest request) throws IOException {
         String token = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7) ? authorization.substring(7).strip() : "";
-        long id = tokens.find(token).orElseThrow(() ->
-                new ApiException(HttpStatus.UNAUTHORIZED, "BAD_TOKEN", "This key does not work. Make a new one in Settings."));
+        long id = tokens.find(token).orElseThrow(() -> {
+            log.info("Bank SMS refused: {}", token.isEmpty() ? "no key" : "wrong key");
+            return new ApiException(HttpStatus.UNAUTHORIZED, "BAD_TOKEN", "This key does not work. Make a new one in Settings.");
+        });
         if (!allowed()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY", "Too many messages. Wait a minute.");
         byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
         String text = body.length > MAX_BODY ? null : text(body);
         if (text == null || text.isBlank() || text.length() > MAX_TEXT) {
+            log.info("Bank SMS refused: {}", body.length > MAX_BODY || text != null && text.length() > MAX_TEXT ? "too long" : text == null ? "no field named text" : "empty text");
             throw ApiException.bad("INVALID", "Send the message as \"text\", up to 2,000 characters.");
         }
         String word = sms.receive(text).word;
         tokens.used(id, word);
+        log.info("Bank SMS received: {}", word);
         return ResponseEntity.accepted().contentType(MediaType.TEXT_PLAIN).body(word);
     }
 
