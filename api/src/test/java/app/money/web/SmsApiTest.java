@@ -180,6 +180,16 @@ class SmsApiTest extends ApiTest {
     }
 
     @Test
+    void theLogSaysWhichBankAndWhyButNothingPrivate(CapturedOutput output) throws Exception {
+        email(SLICE_CREDIT, "2027-01-09T10:39:00Z");
+        email(SLICE_CREDIT.replace("RRN", "Ref id"), "2027-01-09T10:39:00Z");
+        says(ICICI_DEBIT, "saved");
+        assertThat(output.getAll()).contains("Bank email received: to-check", "SLICE money in, category not known",
+                "SLICE, could not read it, not found: name, RRN", "ICICI money out, category known", "Bank SMS received: saved");
+        assertThat(output.getAll()).doesNotContain("RAVI", "666677778888", "500.92", "4321", "09-Jan-27", "SWIGGY");
+    }
+
+    @Test
     void sliceToIciciIsOneTransfer() throws Exception {
         says(ICICI_CREDIT.replace("1.00", "1,250.50"), "to-check");
         assertThat(email(SLICE_DEBIT, "2027-01-09T18:25:00Z").body()).isEqualTo("saved");

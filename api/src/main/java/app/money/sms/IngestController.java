@@ -51,7 +51,10 @@ class IngestController {
             log.info("Bank SMS refused: {}", token.isEmpty() ? "no key" : "wrong key");
             return new ApiException(HttpStatus.UNAUTHORIZED, "BAD_TOKEN", "This key does not work. Make a new one in Settings.");
         });
-        if (!allowed()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY", "Too many messages. Wait a minute.");
+        if (!allowed()) {
+            log.info("Bank SMS refused: more than {} in a minute", PER_MINUTE);
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY", "Too many messages. Wait a minute.");
+        }
         byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
         JsonNode sent = body.length > MAX_BODY ? null : read(body);
         String text = string(sent, "text");
@@ -59,9 +62,10 @@ class IngestController {
             log.info("Bank SMS refused: {}", body.length > MAX_BODY || text != null && text.length() > MAX_TEXT ? "too long" : text == null ? "no field named text" : "empty text");
             throw ApiException.bad("INVALID", "Send the message as \"text\", up to 2,000 characters.");
         }
-        String word = sms.receive(text, instant(string(sent, "at"))).word;
+        String at = string(sent, "at");
+        String word = sms.receive(text, instant(at)).word;
         tokens.used(id, word);
-        log.info("Bank SMS received: {}", word);
+        log.info("Bank {} received: {}", at == null ? "SMS" : "email", word);
         return ResponseEntity.accepted().contentType(MediaType.TEXT_PLAIN).body(word);
     }
 

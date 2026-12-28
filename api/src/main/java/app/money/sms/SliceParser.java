@@ -2,9 +2,12 @@ package app.money.sms;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /** slice sends emails, not SMS. They name the day but not the time. */
@@ -40,6 +43,18 @@ class SliceParser implements BankParser {
     @Override
     public boolean isFrom(String text) {
         return text.contains("your slice account") || text.contains("your slice bank account");
+    }
+
+    @Override
+    public String missing(String text) {
+        Map<String, String> parts = new LinkedHashMap<>();
+        parts.put("amount", "(?:₹ ?" + SmsText.AMOUNT + " debited from|You have received ₹ ?" + SmsText.AMOUNT + " via UPI) ?");
+        parts.put("account", ACCOUNT);
+        parts.put("date", "Transaction date" + GAP + "\\d{1,2}-[A-Za-z]{3}-\\d{2}\\b");
+        parts.put("name", "\\b(?:To|From)" + GAP + ".{1,60}?" + GAP + "RRN");
+        parts.put("RRN", "RRN" + GAP + "\\d{6,20}\\b");
+        String none = parts.entrySet().stream().filter(p -> !Pattern.compile(p.getValue()).matcher(text).find()).map(Map.Entry::getKey).collect(Collectors.joining(", "));
+        return none.isEmpty() ? "every part is there, but not in the known order" : "not found: " + none;
     }
 
     @Override

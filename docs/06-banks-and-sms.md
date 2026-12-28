@@ -69,6 +69,8 @@ slice sends no SMS. `infra/gmail/slice-mail.gs` runs in his own Google account (
 
 The email names the day but not the time. So the script adds `"at"`, when the email arrived. It is used only when it falls on the day in the email; otherwise the entry is at noon.
 
+To find a problem: the script's log (Executions) says how many emails it found, how many are new and what the app answered. The server's log says SMS or email, which bank, in or out, and why it asks. Neither has an amount, a name, a number or the text.
+
 ## Parser rules
 
 - One class per bank, behind one interface. Each has a version number.

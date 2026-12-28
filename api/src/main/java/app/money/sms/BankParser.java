@@ -19,4 +19,9 @@ public interface BankParser {
 
     /** Empty when any required part is missing. The text already has single spaces. */
     Optional<ParsedSms> parse(String text);
+
+    /** For the log when parse is empty: which part was not found. Fixed words only, nothing from the text. */
+    default String missing(String text) {
+        return "a new style of message";
+    }
 }

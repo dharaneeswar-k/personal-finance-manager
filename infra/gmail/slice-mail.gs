@@ -3,7 +3,11 @@
  * It reads only slice's "Your UPI debit/credit transactions" emails. It never sends, changes or deletes an email.
  *
  * 1. Paste your key between the quotes below. It starts with Bearer.
- * 2. Choose "start" at the top and press Run. New payments from that moment are sent.
+ * 2. Save, choose "start" at the top and press Run. New payments from that moment are sent.
+ * 3. "start" keeps the key in this project's settings. You can then empty the quotes and save again,
+ *    so the key is not in a screenshot.
+ *
+ * The log (Executions, on the left) says what happened to each email. It never has an amount or a name.
  */
 const KEY = '';
 const ADDRESS = 'https://money-demo-7u9n.onrender.com/api/ingest/sms';
@@ -13,8 +17,9 @@ const FROM_SLICE = /@(?:[\w-]+\.)*slice\.bank\.in>?$/i;
 
 /** Run this one by hand, once. Running it again is safe. */
 function start() {
-  checkKey();
   const store = PropertiesService.getScriptProperties();
+  if (KEY.trim()) store.setProperty('key', KEY.trim());
+  key();
   if (!store.getProperty('from')) store.setProperty('from', String(Date.now()));
   ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'sendNew').forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('sendNew').timeBased().everyMinutes(5).create();
@@ -22,23 +27,33 @@ function start() {
   look();
 }
 
-/** Shows what it finds, without sending anything. No amounts are printed. */
+/** Shows what it finds, without sending anything. */
 function look() {
   const found = sliceEmails();
   console.log(found.length + ' slice payment email(s) in the last 3 days.');
+  if (found.length) console.log('The newest came at ' + time(found[found.length - 1].getDate()) + '.');
 }
 
 function sendNew() {
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return; // the last run is still busy
+  if (!lock.tryLock(1000)) {
+    console.log('The last check is still busy. Nothing to do.');
+    return;
+  }
   try {
-    checkKey();
+    key();
     const store = PropertiesService.getScriptProperties();
     const from = Number(store.getProperty('from') || Date.now());
     const done = JSON.parse(store.getProperty('done') || '[]');
-    for (const email of sliceEmails()) {
-      if (email.getDate().getTime() < from || done.includes(email.getId())) continue;
-      const answer = send(email);
+    const all = sliceEmails();
+    const old = all.filter((m) => m.getDate().getTime() < from);
+    const sent = all.filter((m) => !old.includes(m) && done.includes(m.getId()));
+    const fresh = all.filter((m) => !old.includes(m) && !sent.includes(m));
+    console.log('Found ' + all.length + ': ' + old.length + ' from before ' + time(new Date(from)) + ', ' + sent.length + ' already sent, ' + fresh.length + ' new.');
+    for (const email of fresh) {
+      const name = 'Email of ' + time(email.getDate()) + (/credit/i.test(email.getSubject()) ? ' (money in)' : ' (money out)');
+      console.log(name + ': sending.');
+      const answer = send(email, name);
       if (answer === 'later') return; // the server is waking up: the next run tries again
       done.push(email.getId());
       store.setProperty('done', JSON.stringify(done.slice(-300)));
@@ -57,31 +72,43 @@ function sliceEmails() {
   return ours.sort((a, b) => a.getDate() - b.getDate());
 }
 
-function send(email) {
+function send(email, name) {
+  const started = Date.now();
   const text = email.getPlainBody().replace(/\s+/g, ' ').split(/ Best,? Team /)[0].trim().slice(0, 1900);
   let answer;
   try {
     answer = UrlFetchApp.fetch(ADDRESS, {
       method: 'post',
       contentType: 'application/json',
-      headers: { Authorization: KEY.trim() },
+      headers: { Authorization: key() },
       payload: JSON.stringify({ text: text, at: email.getDate().toISOString() }),
       muteHttpExceptions: true,
     });
   } catch (e) {
-    console.log('The Money app did not answer. It will be tried again.');
+    console.log(name + ': the Money app did not answer in ' + seconds(started) + '. It will be tried again in 5 minutes.');
     return 'later';
   }
   const code = answer.getResponseCode();
   if (code === 401) throw new Error('The key does not work. Paste the new one at the top of this script.');
   if (code !== 202 && code !== 400) {
-    console.log('The Money app was not ready (' + code + '). It will be tried again.');
+    console.log(name + ': the Money app was not ready (' + code + ', ' + seconds(started) + '). It will be tried again in 5 minutes.');
     return 'later';
   }
-  console.log(code === 202 ? 'Sent: ' + answer.getContentText() : 'The Money app could not take this email.');
+  console.log(name + (code === 202 ? ': sent, the Money app says "' + answer.getContentText() + '" (' + seconds(started) + ').' : ': the Money app could not take it. Add this payment by hand.'));
   return 'done';
 }
 
-function checkKey() {
-  if (!/^Bearer \S{20,}$/.test(KEY.trim())) throw new Error('Paste your key at the top of this script, between the quotes. It starts with Bearer.');
+/** The pasted key, or the one "start" kept. */
+function key() {
+  const found = KEY.trim() || PropertiesService.getScriptProperties().getProperty('key') || '';
+  if (!/^Bearer \S{20,}$/.test(found)) throw new Error('Paste your key at the top of this script, between the quotes, and run "start". It starts with Bearer.');
+  return found;
+}
+
+function time(date) {
+  return Utilities.formatDate(date, 'Asia/Kolkata', 'd MMM h:mm a');
+}
+
+function seconds(started) {
+  return Math.round((Date.now() - started) / 1000) + ' s';
 }

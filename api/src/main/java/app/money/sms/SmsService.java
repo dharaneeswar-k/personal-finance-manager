@@ -18,12 +18,16 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** One bank message in, one entry out. Follows the steps in docs/06-banks-and-sms.md. Never logs the text. */
+/** One bank message in, one entry out. Follows the steps in docs/06-banks-and-sms.md. The log says which bank and why, never the text, a name, a number or an amount. */
 @Service
 public class SmsService {
+    private static final Logger log = LoggerFactory.getLogger(SmsService.class);
+
     public enum Result {
         SAVED("saved"), DUPLICATE("duplicate"), IGNORED("ignored"), TO_CHECK("to-check");
 
@@ -70,25 +74,35 @@ public class SmsService {
     @Transactional
     public Result receive(String raw, Instant arrived) {
         String text = SmsText.tidy(raw);
-        if (SmsText.hasOtp(text)) return Result.IGNORED;
+        if (SmsText.hasOtp(text)) return because(Result.IGNORED, "it has an OTP");
         inbox.lock();
         String hash = IngestTokens.hash(text);
-        if (inbox.seenInLastTwoMinutes(hash)) return Result.DUPLICATE;
+        if (inbox.seenInLastTwoMinutes(hash)) return because(Result.DUPLICATE, "the same text came in the last 2 minutes");
 
         List<BankParser> banks = banks(text);
         List<Read> read = read(banks, text);
         boolean notFinished = SmsText.notFinished(text);
+        String why;
         if (read.size() == 1 && !notFinished) {
             Read r = withTime(read.getFirst(), arrived);
             Optional<Account> account = account(r.parser().bankCode(), r.sms().accountDigits(), true);
             boolean dateMakesSense = instant(r.sms()).isBefore(time.now().plus(Duration.ofDays(1)));
             if (account.isPresent() && dateMakesSense) return save(r, account.get(), hash);
+            why = account.isEmpty() ? "read, but its last digits are not this account's" : "read, but its date is in the future";
         } else if (read.isEmpty() && !SmsText.looksLikePayment(text, !banks.isEmpty())) {
-            return Result.IGNORED;
+            return because(Result.IGNORED, "it does not look like a payment");
+        } else {
+            why = notFinished ? "it speaks of a payment that is not finished" : read.size() > 1 ? "two banks fit"
+                    : banks.isEmpty() ? "no known bank" : "could not read it, " + banks.getFirst().missing(text);
         }
         BankParser bank = !read.isEmpty() ? read.getFirst().parser() : banks.isEmpty() ? null : banks.getFirst();
         inbox.unread(hash, bank == null ? "OTHER" : bank.bankCode(), bank == null ? 0 : bank.version(), text);
-        return Result.TO_CHECK;
+        return because(Result.TO_CHECK, (bank == null ? "OTHER" : bank.bankCode()) + ", " + why);
+    }
+
+    private static Result because(Result result, String why) {
+        log.info("Bank message {}: {}", result.word, why);
+        return result;
     }
 
     /** Reads one message without saving anything. Empty for an OTP, an advert or any other text. */
@@ -125,9 +139,10 @@ public class SmsService {
     private Result save(Read read, Account account, String hash) {
         ParsedSms sms = read.sms();
         String bank = read.parser().bankCode();
+        String what = bank + (sms.moneyIn() ? " money in" : " money out");
         String key = String.join(":", bank, sms.accountDigits(), sms.moneyIn() ? "in" : "out",
                 sms.refNo() == null ? hash + ":" + time.now().toEpochMilli() : sms.refNo());
-        if (sources.findBySourceAndExternalKey(TxnSource.Source.SMS, key).isPresent()) return Result.DUPLICATE;
+        if (sources.findBySourceAndExternalKey(TxnSource.Source.SMS, key).isPresent()) return because(Result.DUPLICATE, what + ", this reference is already saved");
 
         account.bankSays(sms.balance(), instant(sms));
         Txn txn = new Txn(account.getId(), sms.moneyIn() ? TxnType.INCOME : TxnType.EXPENSE, sms.amount(), instant(sms));
@@ -142,7 +157,7 @@ public class SmsService {
             txns.flush();
             sources.save(new TxnSource(waiting.get().getId(), TxnSource.Source.SMS, key, time.now()));
             inbox.parsed(hash, bank, read.parser().version(), waiting.get().getId());
-            return Result.SAVED;
+            return because(Result.SAVED, what + ", the other half of a transfer he marked");
         }
 
         var guess = categoriser.guess(sms.party(), sms.moneyIn() ? Category.Kind.INCOME : Category.Kind.EXPENSE, sms.amount(), instant(sms), account.getName());
@@ -158,11 +173,12 @@ public class SmsService {
         if (otherSide.isPresent() && sms.refNo() != null && sms.refNo().equals(otherSide.get().getRefNo())) {
             Txn other = otherSide.get();
             transactions.linkTransfer(sms.moneyIn() ? other.getId() : txn.getId(), sms.moneyIn() ? txn.getId() : other.getId());
-            return Result.SAVED;
+            return because(Result.SAVED, what + ", joined with his other account by the same reference");
         }
-        if (guess.isPresent() && otherSide.isEmpty() && matches.typedByHand(txn).isEmpty()) return Result.SAVED;
+        boolean typed = matches.typedByHand(txn).isPresent();
+        if (guess.isPresent() && otherSide.isEmpty() && !typed) return because(Result.SAVED, what + ", category known");
         txn.setStatus(TxnStatus.NEEDS_CHECK);
-        return Result.TO_CHECK;
+        return because(Result.TO_CHECK, what + (otherSide.isPresent() ? ", may be a transfer" : typed ? ", may be one he typed" : ", category not known"));
     }
 
     /** The first message from a bank teaches the account's last digits. Other digits are another account: do not guess. */
