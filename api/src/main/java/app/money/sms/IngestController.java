@@ -5,6 +5,7 @@ import app.money.common.IndiaTime;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import org.slf4j.Logger;
@@ -52,22 +53,36 @@ class IngestController {
         });
         if (!allowed()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY", "Too many messages. Wait a minute.");
         byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
-        String text = body.length > MAX_BODY ? null : text(body);
+        JsonNode sent = body.length > MAX_BODY ? null : read(body);
+        String text = string(sent, "text");
         if (text == null || text.isBlank() || text.length() > MAX_TEXT) {
             log.info("Bank SMS refused: {}", body.length > MAX_BODY || text != null && text.length() > MAX_TEXT ? "too long" : text == null ? "no field named text" : "empty text");
             throw ApiException.bad("INVALID", "Send the message as \"text\", up to 2,000 characters.");
         }
-        String word = sms.receive(text).word;
+        String word = sms.receive(text, instant(string(sent, "at"))).word;
         tokens.used(id, word);
         log.info("Bank SMS received: {}", word);
         return ResponseEntity.accepted().contentType(MediaType.TEXT_PLAIN).body(word);
     }
 
-    private String text(byte[] body) {
+    private JsonNode read(byte[] body) {
         try {
-            JsonNode text = json.readTree(body).get("text");
-            return text == null || !text.isString() ? null : text.stringValue();
+            return json.readTree(body);
         } catch (JacksonException e) {
+            return null;
+        }
+    }
+
+    private static String string(JsonNode sent, String name) {
+        JsonNode value = sent == null ? null : sent.get(name);
+        return value == null || !value.isString() ? null : value.stringValue();
+    }
+
+    /** Optional: when an email arrived. Anything that is not a time is left out. */
+    private static Instant instant(String at) {
+        try {
+            return at == null ? null : Instant.parse(at);
+        } catch (DateTimeParseException e) {
             return null;
         }
     }

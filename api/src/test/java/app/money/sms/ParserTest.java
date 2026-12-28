@@ -15,6 +15,11 @@ public class ParserTest {
     public static final String ICICI_CREDIT = "ICICI Bank Savings Account XX123 is credited with Rs 1.00 on 09-Jan-27 at 23:54:32 for payment received from MR RAVI via UPI App. UPI Ref. No.: 777788889999";
     public static final String ICICI_DEBIT = "ICICI Bank Savings Account XX123 is debited for Rs 1,250.00 on 09-Jan-27 at 23:55:02 for payment to SWIGGY from UPI App. UPI Ref. No.: 222233334444. Call 18000000 for dispute.";
 
+    /** slice sends emails. This is the text of one, up to "Best". */
+    public static final String SLICE_DEBIT = "Hi Dharaneeswar,\n\n₹1,250.50 debited from your slice account xx4321 via UPI.\n\nTransaction date\n09-Jan-27\nTo\nRAVI K\nRRN\n777788889999\n";
+    public static final String SLICE_CREDIT = "Hi Dharaneeswar, You have received ₹1 via UPI in your slice bank account xx4321. Avl. Bal. ₹500.92 Transaction date 09-Jan-27 From RAVI K RRN 666677778888";
+
+    final SliceParser slice = new SliceParser();
     final UnionBankParser union = new UnionBankParser();
     final IciciParser icici = new IciciParser();
 
@@ -38,6 +43,19 @@ public class ParserTest {
                 LocalDateTime.of(2027, 1, 9, 23, 54, 32), "MR RAVI", "777788889999", null));
         assertThat(icici.parse(ICICI_DEBIT)).contains(new ParsedSms(false, 125000, "123",
                 LocalDateTime.of(2027, 1, 9, 23, 55, 2), "SWIGGY", "222233334444", null));
+    }
+
+    @Test
+    void sliceBothWays() {
+        LocalDateTime noon = LocalDateTime.of(2027, 1, 9, 12, 0);
+        assertThat(slice.parse(SmsText.tidy(SLICE_DEBIT))).contains(new ParsedSms(false, 125050, "4321", noon, "RAVI K", "777788889999", null));
+        assertThat(slice.parse(SLICE_CREDIT)).contains(new ParsedSms(true, 100, "4321", noon, "RAVI K", "666677778888", 50092L));
+        assertThat(slice.parse(SLICE_CREDIT.replace(" Avl. Bal. ₹500.92", "")).orElseThrow().balance()).isNull();
+        assertThat(slice.parse(SLICE_CREDIT.replace("09-Jan-27", "39-Jan-27"))).isEmpty();
+        assertThat(slice.parse(SLICE_CREDIT.replace("₹1 ", "₹ "))).isEmpty();
+        assertThat(slice.parse(SmsText.tidy(SLICE_DEBIT + SLICE_CREDIT))).as("two payments in one").isEmpty();
+        assertThat(slice.parse(SmsText.tidy(SLICE_DEBIT + SLICE_DEBIT))).as("two payments in one").isEmpty();
+        assertThat(slice.isFrom(ICICI_CREDIT) || icici.isFrom(SLICE_CREDIT) || union.isFrom(SLICE_CREDIT)).isFalse();
     }
 
     @Test
@@ -100,6 +118,7 @@ public class ParserTest {
         long start = System.nanoTime();
         union.parse(nasty);
         icici.parse("Account XX123 is debited for Rs 1 on 09-Jan-27 at 10:00:00 for payment to " + "a from ".repeat(280));
+        slice.parse("₹1 debited from your slice account xx4321 via UPI. Transaction date 09-Jan-27 To " + "a RRN ".repeat(280));
         SmsText.mask("to " + "A ".repeat(990));
         SmsText.hasOtp("never share " + "OTP/".repeat(490) + "x");
         assertThat(System.nanoTime() - start).isLessThan(500_000_000L);

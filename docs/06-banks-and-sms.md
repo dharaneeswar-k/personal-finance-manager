@@ -63,6 +63,12 @@ Only messages with a trigger word leave the phone.
 - The phone may be offline. Then the send fails and that message is lost. The monthly statement import fills the gap.
 - No SMS at all for some small UPI payments is possible. Manual add and import cover it.
 
+## slice: emails
+
+slice sends no SMS. `infra/gmail/slice-mail.gs` runs in his own Google account (Apps Script), every 5 minutes. It finds slice's "Your UPI debit/credit transactions" emails, checks that the sender is `@slice.bank.in`, and sends the text up to "Best" to the same address with the same key. It does not need the phone, and it tries again when the server is asleep.
+
+The email names the day but not the time. So the script adds `"at"`, when the email arrived. It is used only when it falls on the day in the email; otherwise the entry is at noon.
+
 ## Parser rules
 
 - One class per bank, behind one interface. Each has a version number.

@@ -63,12 +63,13 @@ Chosen while building:
 
 Bank SMS:
 
-- slice sends no SMS, only email. Its entries come by hand or import. An iPhone email automation can use the same address later; it needs one real, masked email
+- slice sends no SMS, only email. `SliceParser` reads its UPI debit and credit emails (styles taken from his 3 real ones). `infra/gmail/slice-mail.gs` sends them from his Google account; not yet run in a real one
 - Not covered yet, because there is no sample: card payment, ATM withdrawal, failed or reversed payment. They wait in "Payments to check"
 - The first message from a bank teaches that account's last digits. Other digits are never guessed
 - "Never share OTP" at the end of a normal payment is a warning, not an OTP. A message that carries an OTP is dropped before anything is saved
 - A message no parser can read is kept with every unknown capitalised word hidden, for 30 days
-- The words for the iPhone automations are `debited`, `Dr Rs` and `redited`
+- The words for the iPhone automations are `debited`, `Dr Rs`, `credited` and `Credited`
+- On his iPhone 13 (iOS 26.2), 28 Dec: ICICI "credited" works with the phone unlocked. With it locked, 3 of 3 were missed, although "Allow Running When Locked" is on. A second shortcut that sends the copied SMS works
 
 Plan, investments, reports, import:
 

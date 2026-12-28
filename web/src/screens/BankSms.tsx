@@ -8,8 +8,8 @@ const RESULTS: Record<string, string> = {
   saved: 'Saved as a payment', duplicate: 'I already had this one', ignored: 'Not a payment, so nothing was saved', 'to-check': 'Waiting in Payments to check',
 };
 
-/** The words come from his real messages. "redited" fits both "Credited" (Union Bank) and "credited" (ICICI). */
-const WORDS = [['debited', 'ICICI, money out'], ['Dr Rs', 'Union Bank, money out'], ['redited', 'Both banks, money in']] as const;
+/** The words come from his real messages. Whole words: "credited" worked on his iPhone, part of a word was never seen to. */
+const WORDS = [['debited', 'ICICI, money out'], ['Dr Rs', 'Union Bank, money out'], ['credited', 'ICICI, money in'], ['Credited', 'Union Bank, money in']] as const;
 
 export function BankSms() {
   const setup = useQuery({ queryKey: ['sms-setup'], queryFn: () => api<SmsSetup>('/sms/setup'), refetchInterval: 4000 });
@@ -64,7 +64,6 @@ export function BankSms() {
         <h2 className="title">2. Automations on your iPhone</h2>
         <p className="soft">Make one for each of these words:</p>
         <div className="glass list">{WORDS.map(([word, use]) => <div key={word}><span><span className="block label">{word}</span><span className="block soft">{use}</span></span><button type="button" className="link" aria-label={`Copy ${word}`} onClick={() => copy(word, word)}>Copy</button></div>)}</div>
-        <p className="soft">"redited" is on purpose: it finds "Credited" and "credited".</p>
         <Steps items={[
           <>Open Shortcuts, then Automation, then +, then Message.</>,
           <>In "Message Contains", type the word. Leave the sender empty.</>,
@@ -73,7 +72,7 @@ export function BankSms() {
           <>Open its details. Method: POST. Add a header: Authorization, and paste the key.</>,
           <>Request Body: JSON. Add a text field named "text". Its value is the message (Shortcut Input).</>,
         ]} />
-        <p className="soft">Names can differ a little between iOS versions.</p>
+        <p className="soft">Names can differ a little between iOS versions. If a message is missed while the iPhone is locked, add that payment with +. slice sends emails, not SMS, so it needs its own setup.</p>
       </section>
       <section className="stack">
         <h2 className="title">3. Test it</h2>

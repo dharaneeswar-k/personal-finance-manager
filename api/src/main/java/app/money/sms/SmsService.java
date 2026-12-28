@@ -15,6 +15,7 @@ import app.money.transaction.TxnSources;
 import app.money.transaction.Txns;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -62,6 +63,12 @@ public class SmsService {
 
     @Transactional
     public Result receive(String raw) {
+        return receive(raw, null);
+    }
+
+    /** arrived: when the bank's message came, if the sender knows. Used only for a bank that names no time. */
+    @Transactional
+    public Result receive(String raw, Instant arrived) {
         String text = SmsText.tidy(raw);
         if (SmsText.hasOtp(text)) return Result.IGNORED;
         inbox.lock();
@@ -72,7 +79,7 @@ public class SmsService {
         List<Read> read = read(banks, text);
         boolean notFinished = SmsText.notFinished(text);
         if (read.size() == 1 && !notFinished) {
-            Read r = read.getFirst();
+            Read r = withTime(read.getFirst(), arrived);
             Optional<Account> account = account(r.parser().bankCode(), r.sms().accountDigits(), true);
             boolean dateMakesSense = instant(r.sms()).isBefore(time.now().plus(Duration.ofDays(1)));
             if (account.isPresent() && dateMakesSense) return save(r, account.get(), hash);
@@ -104,6 +111,15 @@ public class SmsService {
 
     private static List<Read> read(List<BankParser> banks, String text) {
         return banks.stream().flatMap(p -> p.parse(text).map(s -> new Read(p, s)).stream()).toList();
+    }
+
+    /** The arrival time counts only when it is on the day the bank named. Otherwise it stays noon. */
+    private Read withTime(Read read, Instant arrived) {
+        if (read.parser().hasTime()) return read;
+        ParsedSms s = read.sms();
+        LocalDateTime at = LocalDateTime.ofInstant(arrived == null ? time.now() : arrived, IndiaTime.ZONE);
+        if (!at.toLocalDate().equals(s.at().toLocalDate())) return read;
+        return new Read(read.parser(), new ParsedSms(s.moneyIn(), s.amount(), s.accountDigits(), at, s.party(), s.refNo(), s.balance()));
     }
 
     private Result save(Read read, Account account, String hash) {

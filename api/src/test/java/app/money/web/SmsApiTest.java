@@ -2,6 +2,8 @@ package app.money.web;
 
 import static app.money.sms.ParserTest.ICICI_CREDIT;
 import static app.money.sms.ParserTest.ICICI_DEBIT;
+import static app.money.sms.ParserTest.SLICE_CREDIT;
+import static app.money.sms.ParserTest.SLICE_DEBIT;
 import static app.money.sms.ParserTest.UNION_DEBIT;
 import static app.money.sms.ParserTest.UNION_MOBILE;
 import static app.money.sms.ParserTest.UNION_NEFT;
@@ -159,6 +161,33 @@ class SmsApiTest extends ApiTest {
         assertThat(h.num("$.month.incomePaise")).isZero();
         assertThat(balance("ICICI")).isEqualTo(-50000);
         assertThat(balance("Union Bank")).isEqualTo(50000);
+    }
+
+    Answer email(String text, String at) throws Exception {
+        return raw(token, json.writeValueAsString(java.util.Map.of("text", text, "at", at)));
+    }
+
+    @Test
+    void sliceEmailTakesItsTimeFromTheEmail() throws Exception {
+        assertThat(email(SLICE_CREDIT, "2027-01-09T10:39:00Z").body()).isEqualTo("to-check");
+        assertThat(email(SLICE_CREDIT, "2027-01-09T10:39:00Z").body()).isEqualTo("duplicate");
+        assertThat(toCheck().<String>get("$.payments[0].entry.at")).startsWith("2027-01-09T10:39");
+        assertThat(balance("slice")).isEqualTo(100);
+        // The email came after midnight, or its time makes no sense: the bank's day stays, at noon
+        assertThat(email(SLICE_CREDIT.replace("666677778888", "666677770000"), "2027-01-10T01:00:00Z").body()).isEqualTo("to-check");
+        assertThat(email(SLICE_CREDIT.replace("666677778888", "666677771111"), "yesterday").body()).isEqualTo("to-check");
+        assertThat(db.sql("select count(*) from txn where txn_at = timestamptz '2027-01-09 12:00+05:30'").query(Long.class).single()).isEqualTo(2);
+    }
+
+    @Test
+    void sliceToIciciIsOneTransfer() throws Exception {
+        says(ICICI_CREDIT.replace("1.00", "1,250.50"), "to-check");
+        assertThat(email(SLICE_DEBIT, "2027-01-09T18:25:00Z").body()).isEqualTo("saved");
+        assertThat(home().num("$.toCheckCount")).isZero();
+        assertThat(home().num("$.month.spentPaise")).isZero();
+        assertThat(home().num("$.month.incomePaise")).isZero();
+        assertThat(balance("slice")).isEqualTo(-125050);
+        assertThat(balance("ICICI")).isEqualTo(125050);
     }
 
     @Test

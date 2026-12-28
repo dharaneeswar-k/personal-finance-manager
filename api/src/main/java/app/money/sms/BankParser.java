@@ -9,6 +9,11 @@ public interface BankParser {
     /** Goes up when the parser changes. */
     int version();
 
+    /** False when the bank names only the day. The parser then says noon. */
+    default boolean hasTime() {
+        return true;
+    }
+
     /** Decided from the wording, because the phone may not tell us the sender. */
     boolean isFrom(String text);
 

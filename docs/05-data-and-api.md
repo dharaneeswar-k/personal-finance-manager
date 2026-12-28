@@ -61,7 +61,7 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `GET /reports/summary?from&to`, `/reports/by-category`, `/reports/net-worth` | Reports |
 | `POST /import/preview`, `POST /import/confirm` | Statement import, always shown before saving |
 | `GET /export.csv`, `GET /export.xlsx` | Export |
-| `POST /ingest/sms` | Shortcut only. `Authorization: Bearer <token>`, body `{"text": "..."}` |
+| `POST /ingest/sms` | Shortcut and email script only. `Authorization: Bearer <token>`, body `{"text": "..."}`, and for an email also `"at"`, when it arrived |
 
 `POST /ingest/sms` always answers quickly with `202` and one word: `saved`, `duplicate`, `ignored` or `to-check`. It never repeats the SMS back. Limit it to 60 calls a minute and 2,000 characters.
 
