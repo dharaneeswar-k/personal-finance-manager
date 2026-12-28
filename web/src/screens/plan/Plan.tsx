@@ -2,17 +2,20 @@ import { Link } from 'react-router';
 import { BudgetTiles } from '../../components/BudgetTiles';
 import { Icon } from '../../components/Icon';
 import { Amt, BottomBar, Wait } from '../../components/ui';
+import { useCards } from '../../lib/cards';
 import { rupees } from '../../lib/money';
+import { CardLine } from './Cards';
 import { inDays, useBills, useBudgets, useGoals, usePeople, useYear } from '../../lib/plan';
 
 export function Plan() {
   const budgets = useBudgets();
   const bills = useBills();
+  const cards = useCards();
   const goals = useGoals();
   const people = usePeople();
   const year = useYear();
-  const all = [budgets, bills, goals, people, year];
-  if (!budgets.data || !bills.data || !goals.data || !people.data || !year.data) {
+  const all = [budgets, bills, cards, goals, people, year];
+  if (!budgets.data || !bills.data || !cards.data || !goals.data || !people.data || !year.data) {
     return <div className="screen"><h1 className="title">Plan</h1><Wait error={all.find((q) => q.error)?.error} retry={() => all.forEach((q) => q.refetch())} /><BottomBar current="Plan" /></div>;
   }
   const limited = budgets.data.filter((b) => b.hasLimit);
@@ -20,11 +23,14 @@ export function Plan() {
   const spent = limited.reduce((s, b) => s + b.spentPaise, 0);
   const left = limit - spent;
   const bill = bills.data[0];
+  // The card whose bill comes first, else the first card.
+  const card = cards.data.filter((c) => c.details?.bill.openPaise).sort((a, b) => a.details!.bill.inDays - b.details!.bill.inDays)[0] ?? cards.data[0];
   const saved = goals.data.reduce((s, g) => s + g.savedPaise, 0);
   const perMonth = goals.data.reduce((s, g) => s + g.perMonthPaise, 0);
   const { owedToMePaise: owed, iOwePaise: owe } = people.data;
   const rows = [
     { to: '/plan/bills', icon: 'bills', name: 'Bills', text: bill ? <>{bill.name}, {inDays(bill.inDays)}</> : 'Rent, recharge, salary', amount: bill?.amountPaise },
+    { to: '/plan/cards', icon: 'credit-card', name: 'Credit cards', text: card ? <CardLine card={card} /> : 'What you owe and when to pay', amount: cards.data.length ? cards.data.reduce((s, c) => s + Math.max(0, c.owedPaise), 0) : undefined },
     { to: '/plan/goals', icon: 'undiyal', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'Save for something big', amount: goals.data.length ? saved : undefined },
     { to: '/plan/people', icon: 'family', name: 'Lent and borrowed', text: owed || owe ? owed ? 'They owe you' : 'You owe them' : 'All settled', amount: owed || owe || undefined },
     { to: '/plan/year', icon: 'trip', name: 'Big costs this year', text: year.data.perMonthPaise ? <>Save <Amt>{rupees(year.data.perMonthPaise)}</Amt> a month</> : 'Festivals, insurance, trips', amount: year.data.totalPaise || undefined },

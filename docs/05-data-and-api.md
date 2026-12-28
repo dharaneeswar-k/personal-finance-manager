@@ -22,6 +22,7 @@ Money columns are `BIGINT` paise. Times are `TIMESTAMPTZ`; each transaction also
 | `undiyal_move` | id, day, amount, note |
 | `budget` | id, category_id, amount, valid_from |
 | `bill` | id, name, amount, category_id, account_id, repeat rule, next_due, remind_days |
+| `credit_card` | account_id, credit_limit, statement_day, due_day, remind_days, investment_id (the FD behind it), the bill he typed. What he owes is the account's balance |
 | `goal`, `goal_entry` | target, target date, saved amounts |
 | `person_balance`, `person_entry` | who, lent or borrowed, amounts |
 | `investment` | id, type (FD, STOCK, FUND, GOLD), name, symbol or scheme_code, account_id, active |
@@ -53,7 +54,7 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `GET /accounts`, `/categories`, `/rules`, `/favourites` and changes | Settings data |
 | `GET /undiyal`, `POST /undiyal/moves` | Total, days, move out |
 | `PUT /daily-limit` | New limit from a date |
-| `GET /budgets`, `/bills`, `/goals`, `/people` and changes | Plan |
+| `GET /budgets`, `/bills`, `/cards`, `/goals`, `/people` and changes | Plan |
 | `GET /investments` | The Investments screen in one call. Same shape as `reference-data/investments.json` |
 | `POST /investments/fd`, `/stock`, `/fund`, `/gold`; sell, close and edit | Holdings |
 | `POST /investments/fd/preview` | Maturity sum while he types |

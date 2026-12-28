@@ -14,7 +14,7 @@ export function Afford() {
   const cost = Math.max(0, toPaise(price) ?? 0);
   const left = a.freePaise - cost;
   const big = rupees(Math.abs(left));
-  const parts = ([['Bills', 'before then', a.billsPaise], ['Goals', 'still to save this month', a.goalsPaise], [`The ${POT}`, 'kept aside', a.undiyalPaise], ['Daily limit', a.dailyLimitPaise ? <><Amt>{rupees(a.dailyLimitPaise)}</Amt> a day</> : 'not set', a.dailyPaise]] as const);
+  const parts = ([['Bills', 'before then', a.billsPaise], ...(a.cardsPaise ? [['Credit cards', 'bills before then', a.cardsPaise] as const] : []), ['Goals', 'still to save this month', a.goalsPaise], [`The ${POT}`, 'kept aside', a.undiyalPaise], ['Daily limit', a.dailyLimitPaise ? <><Amt>{rupees(a.dailyLimitPaise)}</Amt> a day</> : 'not set', a.dailyPaise]] as const);
   return (
     <div className="screen">
       <BackHeader title="Can I afford this?" />

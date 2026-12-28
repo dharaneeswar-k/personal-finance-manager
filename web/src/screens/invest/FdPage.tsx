@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Amt, BackHeader, Box, Chips, DateBox, Problem, Switch, useBack, useSave, Wait } from '../../components/ui';
 import { api } from '../../lib/api';
+import { useCards } from '../../lib/cards';
 import { usable, useAccounts } from '../../lib/data';
 import { fullDay, indiaToday } from '../../lib/dates';
 import { whole, type Fd } from '../../lib/invest';
@@ -19,7 +20,8 @@ function Open({ fd }: { fd: Fd }) {
   const back = useBack();
   const gone = ['investments', 'fd', fd.id];
   const navigate = useNavigate();
-  const accounts = usable(useAccounts().data).filter((a) => a.type !== 'INVESTMENT');
+  const accounts = usable(useAccounts().data).filter((a) => a.type !== 'INVESTMENT' && a.type !== 'CARD');
+  const card = useCards().data?.find((c) => c.details?.fd?.id === fd.id);
   const { busy, error, setError, save } = useSave();
   const [open, setOpen] = useState<'close' | 'renew' | 'bank' | null>(fd.matured ? 'close' : null);
   const [amount, setAmount] = useState(fd.matured ? toInput(whole(fd.maturityPaise)) : '');
@@ -60,10 +62,12 @@ function Open({ fd }: { fd: Fd }) {
         <div><span className="soft">Started on</span><span className="label">{fullDay(fd.startDate)}</span></div>
         <div><span className="soft">Matures on</span><span className="label">{fullDay(fd.maturityDate)}</span></div>
         <div><span className="soft">You get back</span><Amt className="label">{rupees(whole(fd.maturityPaise))}</Amt></div>
+        {card && <Link to={`/plan/cards/${card.id}`}><span className="soft">Used for your card</span><span className="label cut">{card.name}</span></Link>}
       </div>
       {fd.matured && <section><h2 className="label gap-under">Did the money come back, or was it renewed?</h2>
         <div className="chips even"><button type="button" className="chip" aria-pressed={open === 'close'} onClick={() => setOpen('close')}>It came back</button><button type="button" className="chip" aria-pressed={open === 'renew'} onClick={() => setOpen('renew')}>Renewed</button></div></section>}
       {open === 'close' && <form className="stack" onSubmit={(e) => { e.preventDefault(); void close(); }}>
+        {card && <p className="error" role="alert">{card.owedPaise > 0 ? <>{card.name} needs this FD, and you still owe <Amt>{rupees(card.owedPaise)}</Amt> on it. Pay the card first, and ask your bank before you close this FD.</> : <>{card.name} needs this FD. Ask your bank what happens to the card before you close it.</>}</p>}
         <Box label="How much came to your account" money value={amount} onChange={(v) => { setAmount(v); setError(''); }} />
         <DateBox label="On" value={date} max={indiaToday()} onChange={setDate} />
         <Chips label="Account" small items={accounts} value={account} onChange={setAccount} />

@@ -85,6 +85,15 @@ Keep where each entry came from, and never lose a note or category he typed.
 - Balance = opening balance plus all movements. When an SMS shows the bank's own balance, compare. If they differ, show it in Settings and offer to correct it. Do not change it silently.
 - A credit card balance is money owed. Take it away from net worth.
 
+## Credit cards
+
+- A purchase is spending on its own day. Paying the bill is a transfer from the bank to the card, all of it or a part.
+- **This bill** = what he owed at the end of the last statement day, minus all money that came to the card since then. Money pays the bill first. It is never more than what he owes.
+- **Next bill** = everything else he owes.
+- The due date is the first due day after the statement day. A short month uses its last day. Shopping on the statement day still goes on that bill.
+- He can type what is open on the last bill. That is kept for that bill only. The next one is worked out from the entries.
+- A card backed by an FD points to that FD. If the FD is renewed, the card points to the new one. If it is closed, the card page says so.
+
 ## Budgets
 
 - Limit per category per month. Left = limit minus spent. Warn at 80% and 100%.
@@ -93,4 +102,4 @@ Keep where each entry came from, and never lose a note or category he typed.
 
 ## Can I afford this?
 
-`free money` = total in bank and cash, minus bills due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.
+`free money` = total in bank and cash, minus bills and card bills due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

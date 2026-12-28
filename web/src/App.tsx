@@ -23,6 +23,7 @@ import { Notifications } from './screens/Notifications';
 import { Afford } from './screens/plan/Afford';
 import { BillForm, Bills } from './screens/plan/Bills';
 import { BudgetForm, NewBudget } from './screens/plan/Budgets';
+import { CardForm, CardPage, Cards, ChangeCard } from './screens/plan/Cards';
 import { GoalForm, Goals } from './screens/plan/Goals';
 import { People, PersonPage } from './screens/plan/People';
 import { Plan } from './screens/plan/Plan';
@@ -83,6 +84,10 @@ function Private() {
       <Route path="/budget/:id" element={<BudgetForm />} />
       <Route path="/plan/bills" element={<Bills />} />
       <Route path="/plan/bills/:id" element={<BillForm />} />
+      <Route path="/plan/cards" element={<Cards />} />
+      <Route path="/plan/cards/new" element={<CardForm />} />
+      <Route path="/plan/cards/:id" element={<CardPage />} />
+      <Route path="/plan/cards/:id/change" element={<ChangeCard />} />
       <Route path="/plan/goals" element={<Goals />} />
       <Route path="/plan/goals/:id" element={<GoalForm />} />
       <Route path="/plan/people" element={<People />} />

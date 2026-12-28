@@ -95,7 +95,9 @@ public class Holdings {
         Fd fd = openFd(id);
         if (time.today().isBefore(fd.end())) throw ApiException.bad("NOT_YET", "This FD has not matured yet.");
         end(id, "RENEWED");
-        return insertFd(fd.name(), fd.accountId(), amount, rate, months, fd.end(), fd.remind(), null);
+        long next = insertFd(fd.name(), fd.accountId(), amount, rate, months, fd.end(), fd.remind(), null);
+        db.sql("update credit_card set investment_id = ? where investment_id = ?").param(next).param(id).update(); // the new FD now stands behind the same card
+        return next;
     }
 
     private void end(long id, String status) {

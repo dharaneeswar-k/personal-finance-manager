@@ -1,0 +1,98 @@
+import { expect } from '@playwright/test';
+import { addExpense, API_ROOT, login, noSidewaysScroll, setClock, shot, test } from './helpers';
+
+test('a card backed by an FD: shop, see the bill, pay it, and a warning on the FD', async ({ page }) => {
+  await login(page);
+  await page.goto('/investments/add-fd');
+  await page.getByLabel('Amount').fill('25000');
+  await page.getByLabel('Interest a year').fill('7');
+  await page.getByLabel('For how long').fill('12');
+  await page.getByRole('button', { name: 'Save FD' }).tap();
+  await expect(page.locator('.list').first()).toContainText('ICICI FD matures');
+
+  await page.goto('/plan/cards');
+  await expect(page.getByText('No cards yet')).toBeVisible();
+  await shot(page, 12, 'cards-empty');
+  await page.locator('.wide', { hasText: 'Add a card' }).tap();
+  await page.getByRole('button', { name: 'Save card' }).tap();
+  await expect(page.getByRole('alert')).toHaveText('Give the card a name.');
+  await page.getByLabel('Name').fill('FD card');
+  await page.getByLabel('Limit').fill('20000');
+  await page.getByLabel('Bill comes on day').fill('2');
+  await page.getByLabel('Pay by day').fill('13');
+  await page.getByLabel('You owe on it now').fill('3000');
+  await page.getByLabel('Of that, still open on the last bill').fill('2000');
+  await page.getByRole('group', { name: 'FD behind this card' }).getByRole('button', { name: /FD,/ }).tap();
+  await page.screenshot({ path: `e2e/screenshots/phase-12/card-form-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await noSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Save card' }).tap();
+  await expect(page.getByText('Card added')).toBeVisible();
+  await expect(page.getByText('Bill ₹2,000, due in 3 days')).toBeVisible();
+  await shot(page, 12, 'cards');
+
+  await page.goto('/');
+  await addExpense(page, '500', 'Food', 'FD card');
+  await page.goto('/plan');
+  await expect(page.getByText('Bill ₹2,000, due in 3 days')).toBeVisible();
+  await page.screenshot({ path: `e2e/screenshots/phase-12/plan-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await page.getByRole('link', { name: /Credit cards/ }).tap();
+  await page.getByRole('link', { name: /FD card/ }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹3,500');
+  await expect(page.getByText('₹16,500 left')).toBeVisible();
+  await expect(page.getByText('Pay by 13 January, in 3 days')).toBeVisible();
+  await expect(page.getByText('Comes on 2 February')).toBeVisible();
+  await expect(page.getByText('FD behind this card')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: `e2e/screenshots/phase-12/card-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await noSidewaysScroll(page);
+
+  await page.getByLabel('How much did you pay?').fill('1500');
+  await expect(page.getByText('₹500 of this bill stays open. Banks add interest to that.')).toBeVisible();
+  await page.getByRole('button', { name: 'I paid it' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹2,000');
+  await expect(page.getByLabel('How much did you pay?')).toHaveValue('500');
+  await page.getByRole('button', { name: 'Undo' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹3,500');
+  await page.getByRole('button', { name: 'I paid it' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹1,500');
+  await expect(page.getByText('Paid', { exact: true })).toBeVisible();
+  await page.goto('/reports');
+  await expect(page.getByText('₹500').first()).toBeVisible();
+
+  await page.goto('/plan/cards');
+  await page.getByRole('link', { name: /FD card/ }).tap();
+  await page.getByRole('link', { name: /Matures on/ }).tap();
+  await expect(page.getByText('Used for your card')).toBeVisible();
+  await page.getByRole('button', { name: 'Closed early' }).tap();
+  await expect(page.getByRole('alert')).toContainText('you still owe ₹1,500 on it');
+  await page.screenshot({ path: `e2e/screenshots/phase-12/fd-warning-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await noSidewaysScroll(page);
+});
+
+test('a card added in Settings asks for its dates, then can be changed and reminds', async ({ page }) => {
+  await login(page);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Add an account' }).tap();
+  await page.getByLabel('Account name').fill('Shop card');
+  await page.getByRole('group', { name: 'Kind of account' }).getByRole('button', { name: 'Credit card' }).tap();
+  await page.getByRole('button', { name: 'Add account' }).tap();
+  await expect(page.getByText('Account added')).toBeVisible();
+  await page.goto('/plan/cards');
+  await expect(page.getByText('Add its limit and dates')).toBeVisible();
+  await page.getByRole('link', { name: /Shop card/ }).tap();
+  await page.getByLabel('Limit').fill('50000');
+  await page.getByLabel('Bill comes on day').fill('2');
+  await page.getByLabel('Pay by day').fill('22');
+  await page.getByLabel('You owe on it now').fill('1000');
+  await page.getByRole('button', { name: 'Save card' }).tap();
+  await expect(page.locator('.card .big')).toHaveText('₹1,000');
+  await page.getByRole('link', { name: 'Change' }).tap();
+  await page.getByLabel('Limit').fill('60000');
+  await page.getByRole('button', { name: 'Save card' }).tap();
+  await expect(page.getByText('Limit ₹60,000')).toBeVisible();
+  await expect(page.locator('.card .big')).toHaveText('₹1,000');
+  await setClock(page, '2027-01-22T04:30:00Z');
+  await page.goto('/notifications');
+  await expect(page.getByText('Shop card bill is due today')).toBeVisible();
+  expect((await page.request.get(`${API_ROOT}/api/health`)).ok()).toBe(true);
+});

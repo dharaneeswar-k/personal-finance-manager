@@ -86,6 +86,21 @@ public class Ledger {
                 .list().stream().mapToLong(Long::longValue).sum();
     }
 
+    /** Everything that moved in one account up to the end of a day. */
+    public long movedUpTo(long accountId, LocalDate day) {
+        return effects(accountId, "<=", day).stream().mapToLong(Long::longValue).sum();
+    }
+
+    /** Only the money that came into an account after a day. */
+    public long cameAfter(long accountId, LocalDate day) {
+        return effects(accountId, ">", day).stream().filter(e -> e > 0).mapToLong(Long::longValue).sum();
+    }
+
+    private List<Long> effects(long accountId, String when, LocalDate day) {
+        return db.sql("select type, status, amount from txn where deleted_at is null and account_id = ? and txn_date " + when + " ?").param(accountId).param(day)
+                .query((rs, n) -> MoneyRules.balanceEffect(TxnType.valueOf(rs.getString(1)), TxnStatus.valueOf(rs.getString(2)), rs.getLong(3))).list();
+    }
+
     public Map<Long, Long> usesByCategorySince(LocalDate day) {
         Map<Long, Long> out = new HashMap<>();
         db.sql("select category_id, count(*) from txn where deleted_at is null and category_id is not null and txn_date >= :day group by category_id")

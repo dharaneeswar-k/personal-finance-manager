@@ -19,9 +19,10 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 9. Python | Done, category model off until there is enough real data | 12 Python tests, `InsightTest`, `e2e/insight.spec.ts`. Settings shows how many payments are missing |
 | 10. Phone app and safety | Done | `SafetyTest`, `PushCryptoTest` (the example in the standard), `e2e/phone.spec.ts`: offline entries and a lost answer both give one entry. Backup restored into an empty database. 0 package warnings from `npm audit`. First load on slow 4G with a 4x slower processor: 1.4 s, again: 0.3 s |
 | 11. Ready to host | Done, nothing is online | Production compose with HTTPS and a clean database passes the browser tests (24, the other 5 need development-only screens). Update, automatic rollback, password change, backup and restore scripts were run |
+| 12. Credit card, FD card version | Done, only on sample data | `CardBillTest`, `CardTest`, `e2e/card.spec.ts`, `e2e/screenshots/phase-12/`. Card SMS and email are not read: no real sample yet |
 
-Browser tests: 29 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 153 tests. Python: 12. Web units: 8.
+Browser tests: 33 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 169 tests. Python: 12. Web units: 8.
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -92,6 +93,15 @@ Phone and safety:
 - Notifications hide amounts, come between 8:00 and 22:00, and only through Apple, Google, Mozilla or Microsoft
 - Logins last 30 days and survive a restart. Backups leave them out
 - The server's notification keys are made in the database the first time they are needed
+
+Credit cards (asked for on 28 December):
+
+- Works for a card backed by an FD and for normal cards. Rules in `docs/04-money-rules.md`
+- The card icon is new, drawn in the style of the others
+- When he does not know what is on the last bill, all he owes counts as this bill, so no payment is missed
+- An unpaid bill moves into the next one when that is made. Interest and fees are entries he adds himself
+- A payment the bank already reported, still in "Payments to check", is used instead of a second one
+- Left for later: best card today, rewards, EMI, yearly fees, 30% limit warning, reading card messages
 
 Render (asked for on 28 December):
 

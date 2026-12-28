@@ -41,10 +41,10 @@ public class AccountService {
     }
 
     @Transactional
-    public void add(String name, Account.Type type, long opening) {
+    public long add(String name, Account.Type type, long opening) {
         Account account = new Account(name.strip(), type, 100);
         account.setOpening(opening, time.today());
-        accounts.save(account);
+        return accounts.save(account).getId();
     }
 
     @Transactional

@@ -44,6 +44,14 @@ Slides up over the screen. The whole job should take about 5 seconds.
 - Investments opens the designed Investments screen
 - Goals show "Save ₹8,300 a month to reach it"
 
+## Credit cards (from Plan)
+
+- Built from the same pieces, there is no picture of it. The card icon is drawn in the style of the others
+- List: what he owes on all cards, and for each card the bill and its due date
+- One card: owed, limit bar, this bill, next bill, "Pay bill", and the FD behind it
+- The FD's own page shows "Used for your card", and warns before closing it
+- Never asks for a card number, PIN or CVV
+
 ## Add budget (opens from the dashed tile on Home)
 
 - Name, picture icon, monthly limit, and the switch "Counts in my daily limit"
