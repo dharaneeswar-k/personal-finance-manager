@@ -63,7 +63,7 @@ Chosen while building:
 
 Bank SMS:
 
-- slice sends no SMS, only email. `SliceParser` reads its UPI debit and credit emails (styles taken from his 3 real ones). `infra/gmail/slice-mail.gs` sends them from his Google account; not yet run in a real one
+- slice sends no SMS, only email. `SliceParser` reads its UPI debit and credit emails (styles taken from his 3 real ones). `infra/gmail/slice-mail.gs` sends them from his Google account. Works since 28 Dec: 3 real money-in emails were read. Money out not yet seen live
 - Not covered yet, because there is no sample: card payment, ATM withdrawal, failed or reversed payment. They wait in "Payments to check"
 - The first message from a bank teaches that account's last digits. Other digits are never guessed
 - "Never share OTP" at the end of a normal payment is a warning, not an OTP. A message that carries an OTP is dropped before anything is saved
