@@ -1,4 +1,5 @@
-# A free demo on Render: one container and one free database. The database is deleted by Render after 30 days: no real money data here.
+# A free demo on Render: one container and one free database. Steps: docs/15-render.md
+# Render deletes the database after 30 days: no real money data here.
 services:
   - type: web
     name: money-demo
@@ -7,7 +8,7 @@ services:
     region: singapore
     dockerfilePath: ./infra/render/Dockerfile
     dockerContext: .
-    healthCheckPath: /api/health
+    # No healthCheckPath: after a sleep the backend needs about a minute, and Render could take that for a failure.
     autoDeployTrigger: "off"
     envVars:
       - key: DATABASE_URL

@@ -51,6 +51,10 @@ public class PriceService {
         if (on) refresh();
     }
 
+    public boolean olderThan(LocalDate day) {
+        return db.sql("select not exists (select 1 from fund_scheme where nav_date >= ?)").param(day).query(Boolean.class).single();
+    }
+
     public Fetched refresh() {
         if (!on) return new Fetched(false, "Fund prices are switched off. You can type a price.");
         List<PriceSource.Quote> quotes;

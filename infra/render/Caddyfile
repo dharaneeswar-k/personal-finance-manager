@@ -1,0 +1,40 @@
+{
+	admin off
+	auto_https off
+}
+
+# Render handles HTTPS in front of this.
+:{$PORT:10000} {
+	encode zstd gzip
+	header {
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	@api path /api/* /webauthn/* /login/webauthn
+	handle @api {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy 127.0.0.1:8081 {
+			# After a sleep the backend needs a while. Hold the request until it is there.
+			lb_try_duration 180s
+			lb_try_interval 500ms
+			header_up X-Forwarded-Proto https
+			# Render's front door sets this itself, so a stranger cannot choose the address the login limit sees.
+			header_up X-Forwarded-For {header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/* /start/* /icon-*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

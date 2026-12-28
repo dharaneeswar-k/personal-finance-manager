@@ -91,6 +91,12 @@ Phone and safety:
 - Logins last 30 days and survive a restart. Backups leave them out
 - The server's notification keys are made in the database the first time they are needed
 
+Render (asked for on 28 December):
+
+- One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (24, 5 need development-only screens). Start at a tenth of a processor: about 55 s
+- The database is Render's free one, deleted after 30 days, so it is a demo. For real data: Neon, see `docs/15-render.md`
+- Not tried on Render itself yet. The field names in `render.yaml` and `RENDER_EXTERNAL_URL` come from examples and memory, Render's own pages are blocked here
+
 ## Known problems
 
 - The live AMFI price file was never read here: this workspace's network blocks `portal.amfiindia.com`. The reader is tested on made-up rows in the published layout. The first evening online will show if it works
