@@ -21,7 +21,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 11. Ready to host | Done, nothing is online | Production compose with HTTPS and a clean database passes the browser tests (24, the other 5 need development-only screens). Update, automatic rollback, password change, backup and restore scripts were run |
 
 Browser tests: 29 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 151 tests. Python: 12. Web units: 8.
+Backend: 153 tests. Python: 12. Web units: 8.
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -95,7 +95,7 @@ Render (asked for on 28 December):
 
 - One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (25, 5 need development-only screens). Start at a tenth of a processor: about 55 s
 - The database is Render's free one, deleted after 30 days, so it is a demo. For real data: Neon, see `docs/15-render.md`
-- Not tried on Render itself yet. The field names in `render.yaml` and `RENDER_EXTERNAL_URL` come from examples and memory, Render's own pages are blocked here
+- Live on Render since 28 December: https://money-demo-7u9n.onrender.com, started in 39 s there. The first deploys failed because `APP_PASSWORD` was too short. The page itself was not opened from this workspace, its network blocks the address
 
 ## Known problems
 
