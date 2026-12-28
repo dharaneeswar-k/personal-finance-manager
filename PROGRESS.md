@@ -93,7 +93,7 @@ Phone and safety:
 
 Render (asked for on 28 December):
 
-- One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (24, 5 need development-only screens). Start at a tenth of a processor: about 55 s
+- One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (25, 5 need development-only screens). Start at a tenth of a processor: about 55 s
 - The database is Render's free one, deleted after 30 days, so it is a demo. For real data: Neon, see `docs/15-render.md`
 - Not tried on Render itself yet. The field names in `render.yaml` and `RENDER_EXTERNAL_URL` come from examples and memory, Render's own pages are blocked here
 
