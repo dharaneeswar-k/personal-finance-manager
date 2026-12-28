@@ -8,6 +8,7 @@ export default defineConfig({
     srcDir: 'src',
     filename: 'sw.js',
     injectRegister: false,
+    useCredentials: true, // a tunnel such as ngrok gives the manifest only to a browser that sends its cookie
     injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,svg}', 'icon-192.png'] },
     manifest: {
       name: 'Money', short_name: 'Money', description: 'My money, day by day', lang: 'en-IN', start_url: '/', display: 'standalone',

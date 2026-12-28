@@ -21,7 +21,7 @@ export const passkeyApi = <T>(path: string, body?: unknown): Promise<T> => call<
 export const send = <T = void>(path: string, form: FormData): Promise<T> => call<T>(`/api${path}`, 'POST', form);
 
 async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { 'ngrok-skip-browser-warning': '1' }; // else a free ngrok link can answer with its own page
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers['content-type'] = 'application/json';
   const token = cookie('XSRF-TOKEN');
@@ -33,8 +33,11 @@ async function call<T>(path: string, method: string, body?: unknown): Promise<T>
     reach.tell(false);
     throw new ApiError(0, 'OFFLINE', 'You are offline. Check your connection, then try again.');
   }
-  reach.tell(![502, 503, 504].includes(res.status));
   const text = await res.text();
+  // A page instead of data comes from something in between (a tunnel, a Wi-Fi login), not from our server.
+  const wrongPage = res.ok && !!res.headers.get('content-type')?.includes('text/html');
+  reach.tell(!wrongPage && ![502, 503, 504].includes(res.status));
+  if (wrongPage) throw new ApiError(0, 'OFFLINE', 'The app could not reach your server. Try again in a minute.');
   if (res.ok) return (text ? JSON.parse(text) : undefined) as T;
   let error = { code: 'SERVER', message: 'The server did not answer. Try again in a minute.' };
   try {

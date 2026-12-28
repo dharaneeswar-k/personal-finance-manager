@@ -22,6 +22,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 
 Browser tests: 29 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
 Backend: 151 tests. Python: 12. Web units: 8.
+28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
 

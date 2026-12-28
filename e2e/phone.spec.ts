@@ -49,6 +49,25 @@ test('the answer is lost after saving: still one entry', async ({ page, errors }
   errors.length = 0;
 });
 
+test('a page from something in between is not an answer: the entry waits, then is saved once', async ({ page, errors }) => {
+  await login(page);
+  let between = false;
+  await page.route('**/api/**', (route) => {
+    expect(route.request().headers()['ngrok-skip-browser-warning']).toBe('1');
+    return between ? route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><p>Visit Site</p>' }) : route.continue();
+  });
+  await fillExpense(page, '35');
+  between = true;
+  await page.getByRole('button', { name: 'Save expense' }).tap();
+  await expect(page.getByText('1 entry waits on this phone.')).toBeVisible();
+  between = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('.offline')).toHaveCount(0);
+  await expect(page.locator('.list a')).toHaveCount(1);
+  await expect(page.locator('.list a').first()).toContainText('₹35');
+  errors.length = 0;
+});
+
 test('an entry the server refuses is shown, not lost silently', async ({ page, context, errors }) => {
   await login(page);
   await fillExpense(page, '15');
@@ -82,6 +101,7 @@ test('installed app: opens without a network with the last numbers, and forgets 
   await page.getByRole('button', { name: 'Log out' }).tap();
   await expect(page.getByLabel('Password')).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('last-data'))).toBeNull();
+  await expect(page.locator('link[rel=manifest]')).toHaveAttribute('crossorigin', 'use-credentials');
   const manifest = await (await page.request.get(`${BUILT}/manifest.webmanifest`)).json();
   for (const icon of manifest.icons) expect((await page.request.get(BUILT + icon.src)).headers()['content-type']).toBe('image/png');
   errors.length = 0;
