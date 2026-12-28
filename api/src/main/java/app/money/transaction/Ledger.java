@@ -14,7 +14,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -66,6 +69,21 @@ public class Ledger {
         return spending(movements(from, to)).stream()
                 .filter(s -> s.categoryId() == null || !leftOut.contains(s.categoryId()))
                 .collect(Collectors.groupingBy(Spend::date, Collectors.summingLong(Spend::amount)));
+    }
+
+    /** The day of his first entry. */
+    public Optional<LocalDate> firstDay() {
+        return db.sql("select min(txn_date) from txn where deleted_at is null").query(LocalDate.class).optional();
+    }
+
+    /** What each day after this one added to all he has. Money between his own accounts, or with a friend, adds nothing. */
+    public NavigableMap<LocalDate, Long> earnedLessSpent(LocalDate after) {
+        NavigableMap<LocalDate, Long> out = new TreeMap<>();
+        db.sql("select txn_date, type, status, sum(amount) from txn where deleted_at is null and type in ('EXPENSE', 'REFUND', 'INCOME') and txn_date > ? group by 1, 2, 3")
+                .param(after).query(rs -> {
+                    out.merge(rs.getObject(1, LocalDate.class), MoneyRules.balanceEffect(TxnType.valueOf(rs.getString(2)), TxnStatus.valueOf(rs.getString(3)), rs.getLong(4)), Long::sum);
+                });
+        return out;
     }
 
     public Map<Long, Long> movedByAccount() {

@@ -1,7 +1,6 @@
 package app.money.testing;
 
 import app.money.push.PushService;
-import app.money.report.NetWorth;
 import app.money.undiyal.UndiyalService;
 import java.time.Instant;
 import org.springframework.context.annotation.Profile;
@@ -18,14 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 class TestController {
     private final TestClock clock;
     private final UndiyalService undiyal;
-    private final NetWorth netWorth;
     private final PushService push;
     private final JdbcClient db;
 
-    TestController(TestClock clock, UndiyalService undiyal, NetWorth netWorth, PushService push, JdbcClient db) {
+    TestController(TestClock clock, UndiyalService undiyal, PushService push, JdbcClient db) {
         this.clock = clock;
         this.undiyal = undiyal;
-        this.netWorth = netWorth;
         this.push = push;
         this.db = db;
     }
@@ -40,7 +37,6 @@ class TestController {
     @PostMapping("/midnight")
     void midnight() {
         undiyal.saveDays();
-        netWorth.saveToday();
     }
 
     @PostMapping("/push")

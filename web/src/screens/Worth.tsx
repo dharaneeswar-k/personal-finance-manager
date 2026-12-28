@@ -1,10 +1,11 @@
+import { OneYear } from '../components/OneYear';
 import { RowList, type RowItem } from '../components/RowList';
 import { WorthLine } from '../components/WorthLine';
 import { Amt, BottomBar, Wait } from '../components/ui';
 import { useAccounts } from '../lib/data';
-import { dayShort } from '../lib/dates';
+import { fullDay } from '../lib/dates';
 import { whole } from '../lib/invest';
-import { rupees } from '../lib/money';
+import { rupees, signed } from '../lib/money';
 import { useGoals } from '../lib/plan';
 import { useNetWorth } from '../lib/report';
 
@@ -32,8 +33,7 @@ export function Worth() {
     ...(w.iOwePaise ? [{ to: '/plan/people', icon: 'family', name: 'You owe friends', text: 'Lent and borrowed', paise: whole(w.iOwePaise) }] : []),
   ];
   const minus = money.reduce((s, a) => s + Math.max(0, -a.balancePaise), 0) + w.iOwePaise;
-  const before = w.line.at(-2); // the last one is today, the others are the ends of earlier months
-  const change = before ? whole(w.totalPaise - before.amountPaise) : 0;
+  const change = whole(w.monthPaise ?? 0), grown = whole(w.monthGrowthPaise ?? 0);
   const saved = goals.data.reduce((s, g) => s + g.savedPaise, 0), perMonth = goals.data.reduce((s, g) => s + g.perMonthPaise, 0);
   const big = rupees(whole(w.totalPaise));
   return (
@@ -42,12 +42,17 @@ export function Worth() {
       <section className="card">
         <h2 className="card-label">What you own, minus what you owe</h2>
         <Amt block className={`big ${big.length > 8 ? 'long' : 'mid'}`}>{big}</Amt>
-        <div className="card-line card-part"><span>Own <Amt>{rupees(whole(w.totalPaise + minus))}</Amt></span><span>Owe <Amt>{rupees(whole(minus))}</Amt></span></div>
-        {change !== 0 && <div className="card-line"><span><Amt>{rupees(Math.abs(change))}</Amt> {change > 0 ? 'more' : 'less'} than on {dayShort(before!.date)}</span></div>}
+        {(change !== 0 || grown !== 0) && <div className="card-line card-part"><span>{change === 0 ? 'The same as at the start of this month' : <><Amt>{rupees(Math.abs(change))}</Amt> {change > 0 ? 'more' : 'less'} this month</>}</span></div>}
+        {grown !== 0 && <div className="card-line"><span>Savings <Amt>{signed(change - grown)}</Amt></span><span>Investments <Amt>{signed(grown)}</Amt></span></div>}
       </section>
-      {w.line.length > 1 && <section><h2 className="title">Month by month</h2><div className="glass thing mt"><WorthLine line={w.line} /></div></section>}
-      <section><h2 className="title">You own</h2><RowList rows={own} /></section>
-      {owe.length > 0 && <section><h2 className="title">You owe</h2><RowList rows={owe} /></section>}
+      <div className="halves">
+        <Side name="You own" paise={w.totalPaise + minus} to="own" />
+        <Side name="You owe" paise={minus} to="owe" />
+      </div>
+      {w.line.length > 1 && <section><h2 className="title">Till now</h2><div className="glass thing mt"><WorthLine line={w.line} label="Your net worth till now" day={(d) => (d === w.line.at(-1)!.date ? 'Today' : fullDay(d))} /></div></section>}
+      <OneYear />
+      <section id="own"><h2 className="title">You own</h2><RowList rows={own} /></section>
+      <section id="owe"><h2 className="title">You owe</h2>{owe.length > 0 ? <RowList rows={owe} /> : <p className="soft under">Nothing. No card bill, no loan from a friend.</p>}</section>
       <section>
         <h2 className="title">Saving for</h2>
         <RowList rows={[{ to: '/plan/goals', icon: 'gift', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'A bike, a trip, an emergency fund', paise: goals.data.length ? saved : undefined }]} />
@@ -57,3 +62,11 @@ export function Worth() {
     </div>
   );
 }
+
+/** The two sides of the sum. A tap goes to its list, further down. */
+const Side = ({ name, paise, to }: { name: string; paise: number; to: string }) => (
+  <button type="button" className="glass account side" onClick={() => document.getElementById(to)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+    <span className="block account-name">{name}</span>
+    <Amt block className={`account-balance${rupees(whole(paise)).length > 9 ? ' long' : ''}`}>{rupees(whole(paise))}</Amt>
+  </button>
+);

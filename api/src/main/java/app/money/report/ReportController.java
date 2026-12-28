@@ -11,10 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 class ReportController {
     private final ReportService reports;
     private final NetWorth netWorth;
+    private final YearAhead ahead;
 
-    ReportController(ReportService reports, NetWorth netWorth) {
+    ReportController(ReportService reports, NetWorth netWorth, YearAhead ahead) {
         this.reports = reports;
         this.netWorth = netWorth;
+        this.ahead = ahead;
     }
 
     /** date is any day of the week, month or year he wants. */
@@ -26,5 +28,10 @@ class ReportController {
     @GetMapping("/api/net-worth")
     NetWorth.View netWorth() {
         return netWorth.view();
+    }
+
+    @GetMapping("/api/net-worth/year")
+    YearAhead.View yearAhead() {
+        return ahead.view();
     }
 }

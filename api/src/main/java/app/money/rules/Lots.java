@@ -2,8 +2,10 @@ package app.money.rules;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NavigableMap;
 
 /** Buys of one holding, oldest first. */
 public final class Lots {
@@ -50,6 +52,13 @@ public final class Lots {
     /** quantity x price in rupees, as whole paise. */
     public static long value(BigDecimal quantity, BigDecimal price) {
         return quantity.multiply(price).movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact();
+    }
+
+    /** The last price known on a day. Before the first one, that first price. Null without any price. */
+    public static BigDecimal priceOn(LocalDate day, NavigableMap<LocalDate, BigDecimal> prices) {
+        if (prices == null || prices.isEmpty()) return null;
+        var last = prices.floorEntry(day);
+        return last == null ? prices.firstEntry().getValue() : last.getValue();
     }
 
     /** Whole percents that always add up to 100: round down, then the largest remainders get the spare points. */

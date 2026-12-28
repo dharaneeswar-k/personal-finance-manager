@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.ToLongFunction;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,6 +96,39 @@ public class InvestmentView implements NoticeSource {
     public long worth() {
         Overview o = overview();
         return o.worthPaise() + o.notPlacedPaise();
+    }
+
+    /** Stocks, funds and gold: the part whose price nobody knows in advance. */
+    @Transactional(readOnly = true)
+    public long priced() {
+        return overview().holdings().stream().mapToLong(HoldingView::valuePaise).sum();
+    }
+
+    /** What his deposits earn from today up to a day. */
+    @Transactional(readOnly = true)
+    public long interestUntil(LocalDate day) {
+        LocalDate today = time.today();
+        return holdings.fds().stream().mapToLong(f -> f.interest(today, day)).sum();
+    }
+
+    /** How much everything had grown by a day, above what he put in. Something he sold counts from the day he sold it. */
+    @Transactional(readOnly = true)
+    public ToLongFunction<LocalDate> grownBy() {
+        record Lot(long holding, String code, LocalDate bought, BigDecimal quantity, long cost) {}
+        record Sale(LocalDate day, long profit) {}
+        List<Fd> fds = holdings.fdsSoFar();
+        var known = prices.history();
+        var lots = db.sql("select i.id, i.code, l.bought_on, l.quantity, l.cost from investment_lot l join investment i on i.id = l.investment_id where i.active")
+                .query((rs, n) -> new Lot(rs.getLong(1), rs.getString(2), rs.getObject(3, LocalDate.class), rs.getBigDecimal(4), rs.getLong(5))).list()
+                .stream().collect(Collectors.groupingBy(Lot::holding)).values();
+        List<Sale> sales = db.sql("select sold_on, profit from investment_sale").query((rs, n) -> new Sale(rs.getObject(1, LocalDate.class), rs.getLong(2))).list();
+        return day -> fds.stream().mapToLong(f -> f.valueOn(day) - f.amount()).sum()
+                + sales.stream().filter(s -> !s.day().isAfter(day)).mapToLong(Sale::profit).sum()
+                + lots.stream().mapToLong(all -> {
+                    var had = all.stream().filter(l -> !l.bought().isAfter(day)).toList();
+                    var price = had.isEmpty() ? null : Lots.priceOn(day, known.get(had.getFirst().code()));
+                    return price == null ? 0 : Lots.value(had.stream().map(Lot::quantity).reduce(BigDecimal.ZERO, BigDecimal::add), price) - had.stream().mapToLong(Lot::cost).sum();
+                }).sum();
     }
 
     @Transactional(readOnly = true)

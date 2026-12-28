@@ -58,8 +58,10 @@ Three parts with a switch at the top: History, Budgets, Reports.
 
 ## Net worth
 
-- What he owns minus what he owes, both numbers, and the change since the last saved month
-- The line has one point a month
+- The violet card: what he owns minus what he owes, and the change this month. When investments moved too, the change is split into savings and investments
+- "You own" and "You owe" side by side. A tap goes to that list
+- "Till now": a line with one point a day, or one a week after two months. The number above it follows his finger, or the arrow keys
+- "In one year": the same kind of line, dashed because it is not real yet. "How I get this" opens every part of the sum. Before that, the steps that are missing: his salary, his daily limit
 - "You own" and "You owe", each account and part in its own row. A bank below zero asks "Is this right?"
 - Goals show "Save ₹8,300 a month to reach it". Their money is in his banks, so it is not added
 

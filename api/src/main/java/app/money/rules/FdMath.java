@@ -21,6 +21,11 @@ public final class FdMath {
         return Math.min(atMaturity, grow(amount, rate, 4.0 * days / 365));
     }
 
+    /** Interest that the bank pays out to his account in some days, instead of adding it to the deposit. */
+    public static long paidOut(long amount, BigDecimal rate, long days) {
+        return BigDecimal.valueOf(amount).multiply(rate).multiply(BigDecimal.valueOf(days)).divide(BigDecimal.valueOf(36_500), 0, RoundingMode.HALF_UP).longValueExact();
+    }
+
     /** Started on the 31st: the last day of the month when it has no 31st. */
     public static LocalDate maturityDate(LocalDate start, int months) {
         YearMonth month = YearMonth.from(start).plusMonths(months);

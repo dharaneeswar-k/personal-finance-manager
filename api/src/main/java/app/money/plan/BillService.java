@@ -194,6 +194,27 @@ public class BillService implements NoticeSource {
         return toPayUntil(until).stream().mapToLong(ToPay::amountPaise).sum();
     }
 
+    public record OtherPayment(String name, long amountPaise, LocalDate date) {}
+
+    /**
+     * What he paid between two days that is not one of his bills, the largest first. Refunds are taken off.
+     * A payment with a bill's name, or its amount and category, is that bill, also when he never linked them.
+     */
+    @Transactional(readOnly = true)
+    public List<OtherPayment> otherPayments(LocalDate from, LocalDate to) {
+        return db.sql("""
+                        select coalesce(t.merchant, t.note, c.name, 'A payment') as name,
+                          case when t.type = 'REFUND' then -t.amount else t.amount - coalesce((select sum(r.amount) from txn r
+                            where r.refund_of = t.id and r.deleted_at is null and r.status <> 'REVERSED'), 0) end as net, t.txn_date
+                        from txn t left join category c on c.id = t.category_id
+                        where t.deleted_at is null and t.status <> 'REVERSED' and t.txn_date between :from and :to
+                          and (t.type = 'EXPENSE' or t.type = 'REFUND' and t.refund_of is null)
+                          and not exists (select 1 from bill_payment p where p.txn_id = t.id)
+                          and not exists (select 1 from bill b where b.active and (lower(b.name) = lower(t.merchant) or b.amount = t.amount and b.category_id = t.category_id))
+                        order by net desc, t.id""")
+                .param("from", from).param("to", to).query((rs, n) -> new OtherPayment(rs.getString(1), rs.getLong(2), rs.getObject(3, LocalDate.class))).list();
+    }
+
     /** Regular money that comes after today, up to a day. What should be here already is left out: he has not confirmed it. */
     @Transactional(readOnly = true)
     public List<ToPay> toComeUntil(LocalDate until) {

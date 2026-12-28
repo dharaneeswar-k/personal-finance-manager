@@ -2,7 +2,7 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 2.0, step 1 of 5 is done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
+**Current phase:** 2.0, steps 1 and 2 of 5 are done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
 **Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
@@ -23,9 +23,10 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 12. Credit card, FD card version | Done, only on sample data | `CardBillTest`, `CardTest`, `e2e/card.spec.ts`, `e2e/screenshots/phase-12/`. Card SMS and email are not read: no real sample yet |
 
 | 2.0, step 1. Menu and Home | Done, not seen on the iPhone yet | He keeps the look and wants it easier to use. Home, Spends, +, Dues, Net worth. `DuesTest`, `e2e/menu.spec.ts`, `e2e/screenshots/phase-13/`. The three approved pictures still match, `docs/02-ui-rules.md` says what is newer than them |
+| 2.0, step 2. Net worth | Done, not seen on the iPhone yet | Change this month, own and owe side by side, the line till now, one year ahead with its sum. `AheadTest`, `NetWorthTest`, `e2e/worth.spec.ts`, `e2e/screenshots/phase-14/` |
 
-Browser tests: 36 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 174 tests. Python: 12. Web units: 8.
+Browser tests: 39 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 188 tests. Python: 12. Web units: 8.
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -114,6 +115,9 @@ Credit cards (asked for on 28 December):
 - The salary question comes only when nothing came this month and no regular income is known
 - `/api/reports` still sends the net worth, for phones that have not loaded the new version yet
 - Bank and cash icons are new, drawn in the style of the others
+- The net worth line is counted back from his entries, no longer saved each night. The table `net_worth` stays, unused, so going back to the old version works
+- One year ahead uses plain sums, not a model, so he can check every part. Rules in `docs/04-money-rules.md`
+- After a split or bonus, the old prices of that stock change with it, so the line does not jump
 
 Render (asked for on 28 December):
 

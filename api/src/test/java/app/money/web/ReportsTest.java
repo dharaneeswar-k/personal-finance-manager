@@ -5,17 +5,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
-import app.money.report.NetWorth;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 
 class ReportsTest extends ApiTest {
-    @Autowired NetWorth netWorth;
-
     private Answer importing(String step, byte[] file, String... params) throws Exception {
         var req = multipart("/api/import/" + step).file(new MockMultipartFile("file", "x", null, file)).with(user("ravi"))
                 .cookie(new Cookie("XSRF-TOKEN", "t")).header("X-XSRF-TOKEN", "t");
@@ -79,17 +75,6 @@ class ReportsTest extends ApiTest {
         assertThat(report("WEEK", "2027-02-03").num("$.spentPaise")).isEqualTo(250000);
         long all = balance("ICICI") + balance("Cash") + balance("Union Bank") + 100000;
         assertThat(m.num("$.netWorth.totalPaise")).isEqualTo(all);
-    }
-
-    @Test
-    void theNetWorthLineHasOnePointAMonth() throws Exception {
-        add("INCOME", 1000, "Cash", "Salary", "");
-        netWorth.saveToday();
-        at("2027-01-31", "23:55");
-        add("INCOME", 1000, "Cash", "Salary", "");
-        netWorth.saveToday();
-        at("2027-02-02", "10:00");
-        assertThat(report("MONTH", "2027-02-02").<List<Number>>get("$.netWorth.line[*].amountPaise")).extracting(Number::longValue).containsExactly(200000L, 200000L);
     }
 
     @Test

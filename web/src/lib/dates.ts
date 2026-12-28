@@ -22,6 +22,8 @@ export const weekDay = (day: string) => show(day, { weekday: 'short' });
 /** 5 Jan 2027 */
 export const shortDay = (day: string) => show(day, { day: 'numeric', month: 'short', year: 'numeric' });
 
+export const daysBetween = (from: string, to: string) => Math.round((read(to).getTime() - read(from).getTime()) / 86_400_000);
+
 export function addDays(day: string, n: number): string {
   const d = read(day);
   d.setUTCDate(d.getUTCDate() + n);

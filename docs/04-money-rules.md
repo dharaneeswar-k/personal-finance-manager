@@ -85,6 +85,23 @@ Keep where each entry came from, and never lose a note or category he typed.
 - Balance = opening balance plus all movements. When an SMS shows the bank's own balance, compare. If they differ, show it in Settings and offer to correct it. Do not change it silently.
 - A credit card balance is money owed. Take it away from net worth.
 
+## Net worth over time
+
+- An earlier day is counted back from today: take away what he earned and spent after that day, and what his investments grew after it. Nothing is saved, so a corrected balance or an old entry corrects the whole line. A balance he typed counts as always there.
+- Growth of a stock, fund or gold on a day uses the last price known on that day. Before the first known price, that first price. Something he sold counts on the day he sold it.
+- Moving money, paying a card, lending and buying an investment do not move the line.
+
+## One year ahead
+
+`in one year` = net worth today + regular income − bills − big costs he planned − other spending + interest of his FDs, all up to the same date next year. The page shows every part.
+
+- Regular income counts after today. Late income counts after he confirms it. Late bills count.
+- **Other spending** is his real spending in the last whole weeks, at least 4 and at most 12, for each day of the year. It needs 10 days with spending. Before that it is his daily limit for each day. A payment for a bill is left out: it is in the bills. The same name, or the same amount and category, means it is that bill.
+- A one-time buy, such as a phone, is not repeated for the year: ₹2,000 or more, and more than 28 days of all smaller spending. The page names it.
+- Stocks, funds and gold stay at today's price. An FD earns until it matures, then the money stays as it is.
+- SIPs, card payments and goals move money and change nothing. The page says what the goals of this year cost.
+- It is a calculation, not a promise and not advice.
+
 ## Credit cards
 
 - A purchase is spending on its own day. Paying the bill is a transfer from the bank to the card, all of it or a part.

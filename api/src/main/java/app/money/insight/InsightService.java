@@ -55,7 +55,7 @@ class InsightService implements NoticeSource {
         LocalDate today = time.today();
         MonthPeriod month = MonthPeriod.containing(today, users.theUser().getMonthStartDay());
         long spent = Ledger.spending(ledger.movements(month.from(), today)).stream().mapToLong(Spend::amount).sum();
-        LocalDate first = db.sql("select min(txn_date) from txn where deleted_at is null").query(LocalDate.class).optional().orElse(today);
+        LocalDate first = ledger.firstDay().orElse(today);
         LocalDate from = first.isBefore(today.minusDays(DAYS_USED)) ? today.minusDays(DAYS_USED) : first;
         Map<LocalDate, Long> daily = new TreeMap<>();
         if (from.isBefore(today)) {

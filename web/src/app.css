@@ -242,8 +242,10 @@ a.wide, a.chip { display: grid; place-items: center; }
 .numbers td { font-weight: 600; }
 .thing-bar.slim { margin-top: 8px; }
 .worth { font-size: 26px; font-weight: 600; line-height: 1.3; }
-.worth-line { display: block; width: 100%; margin-top: 12px; touch-action: pan-y; }
-.worth-parts { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.worth-line { display: block; width: 100%; margin-top: 12px; touch-action: pan-y; cursor: pointer; border-radius: 12px; }
+.worth-line:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.line-ends { margin-top: 6px; font-size: 14px; color: var(--ink-soft); line-height: 1.3; }
+.side { text-align: left; }
 
 /* Import */
 .area textarea { display: block; width: 100%; margin-top: 6px; border: 0; padding: 0; background: transparent; font: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); resize: vertical; }

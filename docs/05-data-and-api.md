@@ -60,7 +60,8 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `POST /investments/fd/preview` | Maturity sum while he types |
 | `GET /funds/search?q=`, `POST /prices/refresh`, `PUT /prices/manual` | Prices |
 | `GET /dues` | Bills and card bills of the next 30 days in one list, what he has, and how much would be missing |
-| `GET /net-worth` | What he owns minus what he owes, its parts, and one point a month |
+| `GET /net-worth` | What he owns minus what he owes, its parts, the change this month, and a line with a point for each day or week |
+| `GET /net-worth/year` | One year ahead, with every part of the sum, or what is missing for it |
 | `GET /reports/summary?from&to`, `/reports/by-category`, `/reports/net-worth` | Reports |
 | `POST /import/preview`, `POST /import/confirm` | Statement import, always shown before saving |
 | `GET /export.csv`, `GET /export.xlsx` | Export |

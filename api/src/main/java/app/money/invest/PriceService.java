@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -109,6 +111,22 @@ public class PriceService {
                     out.put(rs.getString(1), new Price(rs.getBigDecimal(2), rs.getObject(3, LocalDate.class), rs.getString(4)));
                 });
         return out;
+    }
+
+    /** Every price he had, by code and day. */
+    Map<String, NavigableMap<LocalDate, BigDecimal>> history() {
+        Map<String, NavigableMap<LocalDate, BigDecimal>> out = new HashMap<>();
+        db.sql("select code, price_date, price from price where status = 'OK' and price_date <= ? order by source").param(time.today()).query(rs -> {
+            out.computeIfAbsent(rs.getString(1), k -> new TreeMap<>()).put(rs.getObject(2, LocalDate.class), rs.getBigDecimal(3));
+        });
+        return out;
+    }
+
+    /** One share became more, or fewer. Old prices follow, so what he had on an old day stays the same. */
+    @Transactional
+    void split(String code, BigDecimal before, BigDecimal after) {
+        db.sql("update price set price = greatest(round(price * :before / :after, 4), 0.0001) where code = :code and status = 'OK'")
+                .param("before", before).param("after", after).param("code", code).update();
     }
 
     @Transactional

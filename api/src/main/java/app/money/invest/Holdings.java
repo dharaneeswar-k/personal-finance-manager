@@ -10,6 +10,7 @@ import app.money.transaction.TransactionService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -44,6 +45,12 @@ public class Holdings {
 
         public long valueOn(LocalDate day) {
             return paidOut ? amount : FdMath.valueOn(day, amount, rate, start, end, maturity());
+        }
+
+        /** What it earns between two days, inside the deposit or paid to his bank. Nothing after it ends. */
+        long interest(LocalDate from, LocalDate to) {
+            if (!paidOut) return valueOn(to) - valueOn(from);
+            return from.isBefore(end) ? FdMath.paidOut(amount, rate, ChronoUnit.DAYS.between(from, to.isBefore(end) ? to : end)) : 0;
         }
     }
 
@@ -106,7 +113,16 @@ public class Holdings {
     }
 
     public List<Fd> fds() {
-        return db.sql("select f.*, i.name from fixed_deposit f join investment i on i.id = f.investment_id where i.active and f.status = 'OPEN' order by f.maturity_date, i.id")
+        return fds("i.active and f.status = 'OPEN'");
+    }
+
+    /** With those he renewed: what they earned is inside the next one. */
+    List<Fd> fdsSoFar() {
+        return fds("i.active and f.status = 'OPEN' or f.status = 'RENEWED'");
+    }
+
+    private List<Fd> fds(String which) {
+        return db.sql("select f.*, i.name from fixed_deposit f join investment i on i.id = f.investment_id where " + which + " order by f.maturity_date, i.id")
                 .query((rs, n) -> new Fd(rs.getLong("investment_id"), rs.getString("name"), rs.getLong("account_id"), rs.getLong("amount"),
                         rs.getBigDecimal("rate").stripTrailingZeros(), rs.getInt("months"), rs.getObject("start_date", LocalDate.class), rs.getObject("maturity_date", LocalDate.class),
                         rs.getObject("bank_maturity_amount", Long.class), rs.getBoolean("interest_paid_out"), rs.getBoolean("remind"), rs.getString("status"))).list();
@@ -172,6 +188,7 @@ public class Holdings {
         BigDecimal old = total(lots);
         save(Lots.scale(lots, newTotal));
         var last = prices.latest().get(h.code());
+        prices.split(h.code(), old, newTotal);
         if (last != null) prices.type(h.code(), last.price().multiply(old).divide(newTotal, 4, RoundingMode.HALF_UP));
     }
 
