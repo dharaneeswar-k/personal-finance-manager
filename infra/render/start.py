@@ -33,7 +33,7 @@ def main() -> None:
         sys.exit("APP_PASSWORD must have 10 characters or more.")
     env.update(database(env.pop("DATABASE_URL", "")))
     env["APP_URL"] = (env.get("APP_URL") or env.get("RENDER_EXTERNAL_URL") or "http://localhost:10000").rstrip("/")
-    env.update(ML_URL="http://127.0.0.1:8000", SERVER_ADDRESS="127.0.0.1", SERVER_FORWARD_HEADERS_STRATEGY="native", APP_SLEEPS="true")
+    env.update(ML_URL="http://127.0.0.1:8000", SERVER_ADDRESS="127.0.0.1", SERVER_FORWARD_HEADERS_STRATEGY="native", APP_SLEEPS="true", APP_USER_FOLLOW="true")
     plain = {k: os.environ[k] for k in ("PATH", "PORT", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "LANG") if k in os.environ}
     backend = {**env, "PORT": "8081"}
 

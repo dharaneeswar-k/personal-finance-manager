@@ -2,6 +2,8 @@ package app.money.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.money.auth.AppUsers;
+import app.money.auth.FirstUser;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -12,8 +14,10 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -43,6 +47,28 @@ class SafetyTest extends ApiTest {
         assertThat(with(again, "GET", "/api/home", null).status()).isEqualTo(401);
         with(phone, "POST", "/api/auth/logout", null);
         assertThat(with(phone, "GET", "/api/home", null).status()).isEqualTo(401);
+    }
+
+    @Test
+    void aNewPasswordInTheSettingsLogsOutEverywhere(@Autowired AppUsers users, @Autowired PasswordEncoder encoder) throws Exception {
+        String phone = login(PHONE);
+        String before = users.theUser().getPasswordHash();
+        start(users, encoder, "test-password-1", true);
+        start(users, encoder, "short", true);
+        start(users, encoder, "another-password-2", false);
+        assertThat(users.theUser().getPasswordHash()).isEqualTo(before);
+        assertThat(with(phone, "GET", "/api/home", null).status()).isEqualTo(200);
+        try {
+            start(users, encoder, "another-password-2", true);
+            assertThat(encoder.matches("another-password-2", users.theUser().getPasswordHash())).isTrue();
+            assertThat(with(phone, "GET", "/api/home", null).status()).isEqualTo(401);
+        } finally {
+            start(users, encoder, "test-password-1", true);
+        }
+    }
+
+    private void start(AppUsers users, PasswordEncoder encoder, String password, boolean follow) {
+        new FirstUser(users, encoder, "ravi", password, "Ravi", follow, db).run(null);
     }
 
     @Test

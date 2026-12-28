@@ -18,7 +18,7 @@ If `money-demo` is already there, open it, tap **Manual Deploy**, then the lates
 - After 15 minutes without use the server sleeps. The app still opens at once with the last numbers. New numbers need about a minute
 - While it sleeps, no notifications come, and a bank SMS can get lost because the iPhone may not wait that long. For automatic SMS, use a server that is always on
 - The nightly jobs run when it wakes up. The net worth of a month is then the last day the app was open
-- Changing `APP_PASSWORD` in Render later does nothing: the password is saved the first time
+- To change the password, change `APP_PASSWORD` in Render under Environment and save. The app starts again and logs out everywhere
 - `infra/backup.sh` does not work here. Use Settings, Export to Excel, now and then
 
 ## How it is made
