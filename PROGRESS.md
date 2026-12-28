@@ -96,5 +96,5 @@ Phone and safety:
 - Bank statement layouts are guessed from column names. Not checked with a real file from any of the three banks
 - A real push from Apple was not tried. The encryption matches the example in the standard, and sending was tested against a stand-in
 - Face ID was tested with Chromium's test passkey, not on an iPhone. Nothing was tried on a real iPhone
-- Images for ARM: `api` and `web` were built here. For `ml` only checked that every package has an ARM version. The GitHub workflow builds all three
+- The ARM images build (GitHub workflow, all three), but were not started on an ARM server
 - `./start.sh` needs other base images in this workspace because of its proxy, so here the images were built with those
