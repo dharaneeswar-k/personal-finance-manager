@@ -1,0 +1,30 @@
+# A free demo on Render: one container and one free database. The database is deleted by Render after 30 days: no real money data here.
+services:
+  - type: web
+    name: money-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: money-demo-db, property: connectionString }
+      - key: APP_USERNAME
+        value: me
+      - key: APP_PASSWORD # Render asks for it. At least 10 characters
+        sync: false
+      - key: APP_NAME
+        value: Dharaneeswar
+      - key: COOKIE_SECURE
+        value: "true"
+databases:
+  - name: money-demo-db
+    plan: free
+    region: singapore
+    databaseName: money
+    user: money
+    postgresMajorVersion: "18"
+    ipAllowList: [] # only the app can reach it
