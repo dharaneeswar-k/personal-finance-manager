@@ -1,0 +1,4 @@
+# Windows must keep Linux line ends, or the scripts do not start there or in Docker.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
