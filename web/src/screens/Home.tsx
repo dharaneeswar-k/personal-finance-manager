@@ -9,7 +9,7 @@ const SEEN = 'coin-seen';
 export function Home() {
   const home = useQuery({ queryKey: ['home'], queryFn: () => api<HomeData>('/home') });
   const fresh = useFreshCoin(home.data);
-  if (!home.data) return <div className="screen"><Wait error={home.error} retry={() => home.refetch()} /><BottomBar current="Home" /></div>;
+  if (!home.data) return <div className="screen"><Wait error={home.error} retry={() => home.refetch()} /><BottomBar current="/" /></div>;
   return <HomeView home={home.data} freshCoin={fresh} />;
 }
 

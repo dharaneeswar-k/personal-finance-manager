@@ -110,7 +110,7 @@ test('History: search, filters, a transfer and an income', async ({ page }) => {
   await shot(page, 3, 'add-transfer');
   await page.getByRole('button', { name: 'Save transfer' }).tap();
   await expect(page.locator('.account', { hasText: 'Cash' })).toContainText('₹1,000');
-  await page.getByRole('link', { name: 'History' }).tap();
+  await page.getByRole('link', { name: 'Spends' }).tap();
   await expect(page.getByRole('region', { name: 'Today' })).toContainText('₹250 spent');
   await expect(page.locator('.list a')).toHaveCount(3);
   await noSidewaysScroll(page);

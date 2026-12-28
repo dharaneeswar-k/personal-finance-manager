@@ -7,7 +7,8 @@ import { API_ROOT, login, setClock, STACK, test } from './helpers';
 
 /**
  * The strongest check of the design: the sample numbers are typed into the real app, over four days, through the real API.
- * The real, logged-in Home must then look like the approved picture. Only the name is swapped, because the test user is made up.
+ * The real, logged-in Home must then look like the approved picture. The name is swapped, because the test user is made up.
+ * Newer than the picture, on his wish: the settings button, which is taken out here, and the menu, which is covered in both. menu.spec.ts checks these two.
  */
 test('the real Home is the approved picture', async ({ page, browser }, info) => {
   test.skip(info.project.name !== 'chromium', 'The picture was made in Chromium');
@@ -64,10 +65,11 @@ test('the real Home is the approved picture', async ({ page, browser }, info) =>
   await real.goto(`${STACK ?? 'http://localhost:5174'}/`);
   await expect(real.getByText('Hi, Ravi')).toBeVisible();
   await real.locator('.head .title').evaluate((e) => { e.textContent = 'Hi, Dharaneeswar'; });
+  await real.getByRole('link', { name: 'Settings', exact: true }).evaluate((e) => e.remove());
   await real.evaluate(() => document.fonts.ready);
   const folder = 'e2e/screenshots/phase-6';
-  const a = PNG.sync.read(await design.screenshot({ fullPage: true }));
-  const shot = await real.screenshot({ fullPage: true });
+  const a = PNG.sync.read(await design.screenshot({ fullPage: true, mask: [design.getByRole('navigation', { name: 'Main' })] }));
+  const shot = await real.screenshot({ fullPage: true, mask: [real.getByRole('navigation', { name: 'Main' })] });
   fs.writeFileSync(`${folder}/real-home-like-the-picture.png`, shot);
   const b = PNG.sync.read(shot);
   expect([b.width, b.height]).toEqual([a.width, a.height]);

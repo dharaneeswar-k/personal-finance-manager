@@ -8,7 +8,7 @@ export type NetWorth = { totalPaise: number; accountsPaise: number; investmentsP
 export type Report = {
   period: Period; from: string; to: string; before: string; after: string | null; soFar: boolean;
   incomePaise: number; spentPaise: number; savedPaise: number; savedPercent: number | null; beforeIncomePaise: number; beforeSpentPaise: number;
-  bars: Bar[]; categories: Slice[]; sources: Slice[]; shops: { name: string; amountPaise: number; times: number }[]; netWorth: NetWorth;
+  bars: Bar[]; categories: Slice[]; sources: Slice[]; shops: { name: string; amountPaise: number; times: number }[];
 };
 
 export type Forecast = { state: 'READY' | 'WAIT' | 'OFF'; monthEnd: string; weeksNeeded: number; lowPaise: number; usualPaise: number; highPaise: number };
@@ -18,3 +18,4 @@ export const useLearning = () => useQuery({ queryKey: ['learning'], queryFn: () 
 
 export const useReport = (period: Period, date: string) =>
   useQuery({ queryKey: ['report', period, date], queryFn: () => api<Report>(`/reports?period=${period}${date ? `&date=${date}` : ''}`), placeholderData: keepPreviousData });
+export const useNetWorth = () => useQuery({ queryKey: ['net-worth'], queryFn: () => api<NetWorth>('/net-worth') });

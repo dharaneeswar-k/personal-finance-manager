@@ -170,7 +170,7 @@ test('a smaller size fits more, stays after opening again, and can go back', asy
   await size.tap();
   expect(await width()).toBe(433);
   await shot(page, 10, 'small-settings');
-  for (const [path, name] of [['/', 'home'], ['/add', 'add'], ['/history', 'history'], ['/plan', 'plan'], ['/reports', 'reports'], ['/investments', 'investments']]) {
+  for (const [path, name] of [['/', 'home'], ['/add', 'add'], ['/history', 'history'], ['/budgets', 'budgets'], ['/reports', 'reports'], ['/dues', 'dues'], ['/worth', 'worth'], ['/investments', 'investments']]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await width()).toBe(433);

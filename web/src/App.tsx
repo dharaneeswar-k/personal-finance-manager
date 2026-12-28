@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Amt, HideProvider, ToastProvider, useToast, Wait } from './components/ui';
 import { api, ApiError, queries, refreshAll } from './lib/api';
 import { untilIndiaMidnight } from './lib/dates';
@@ -9,6 +9,7 @@ import { forget, useOffline } from './lib/offline';
 import { Add } from './screens/Add';
 import { BankSms } from './screens/BankSms';
 import { Check } from './screens/Check';
+import { Dues } from './screens/Dues';
 import { Entry } from './screens/Entry';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
@@ -23,15 +24,16 @@ import { Notifications } from './screens/Notifications';
 import { Afford } from './screens/plan/Afford';
 import { BillForm, Bills } from './screens/plan/Bills';
 import { BudgetForm, NewBudget } from './screens/plan/Budgets';
+import { BudgetsPage } from './screens/plan/BudgetsPage';
 import { CardForm, CardPage, Cards, ChangeCard } from './screens/plan/Cards';
 import { GoalForm, Goals } from './screens/plan/Goals';
 import { People, PersonPage } from './screens/plan/People';
-import { Plan } from './screens/plan/Plan';
 import { YearPlan } from './screens/plan/Year';
 import { Import } from './screens/Import';
 import { NotFound } from './screens/NotFound';
 import { Safety } from './screens/Safety';
 import { Undiyal } from './screens/Undiyal';
+import { Worth } from './screens/Worth';
 
 // This branch is removed from the real build.
 const Reference = import.meta.env.DEV ? lazy(() => import('./screens/Reference').then((m) => ({ default: m.Reference }))) : null;
@@ -79,7 +81,10 @@ function Private() {
       <Route path="/settings/import" element={<Import />} />
       <Route path="/settings/safety" element={<Safety />} />
       <Route path="/settings" element={<Settings />} />
-      <Route path="/plan" element={<Plan />} />
+      <Route path="/budgets" element={<BudgetsPage />} />
+      <Route path="/dues" element={<Dues />} />
+      <Route path="/worth" element={<Worth />} />
+      <Route path="/plan" element={<Navigate to="/dues" replace />} />
       <Route path="/budget/new" element={<NewBudget />} />
       <Route path="/budget/:id" element={<BudgetForm />} />
       <Route path="/plan/bills" element={<Bills />} />

@@ -106,15 +106,23 @@ export function BackHeader({ title, children }: { title: string; children?: Reac
   );
 }
 
-const TABS = [['/', 'Home', 'line-home'], ['/history', 'History', 'line-history'], null, ['/plan', 'Plan', 'line-plan'], ['/reports', 'Reports', 'line-reports']] as const;
+export type Tab = { to: string; name: string; icon: string };
+/** The menu he asked for on 28 December 2026. settings: the button at the top of Home, from the same day. */
+export const MenuContext = createContext<{ tabs: [Tab, Tab, Tab, Tab]; settings: boolean }>({
+  tabs: [{ to: '/', name: 'Home', icon: 'line-home' }, { to: '/history', name: 'Spends', icon: 'line-history' }, { to: '/dues', name: 'Dues', icon: 'line-dues' }, { to: '/worth', name: 'Net worth', icon: 'line-worth' }],
+  settings: true,
+});
 
+/** current: the address of the tab this screen belongs to. */
 export function BottomBar({ current }: { current: string }) {
   const over = useSomethingBelow();
+  const { tabs } = useContext(MenuContext);
+  const show = (t: Tab) => <Link key={t.to} to={t.to} aria-current={t.to === current ? 'page' : undefined}><Icon name={t.icon} />{t.name}</Link>;
   return (
     <nav aria-label="Main" className={`glass bar${over ? ' over' : ''}`}>
-      {TABS.map((tab) => tab
-        ? <Link key={tab[0]} to={tab[0]} aria-current={tab[1] === current ? 'page' : undefined}><Icon name={tab[2]} />{tab[1]}</Link>
-        : <Link key="add" to="/add" className="plus" aria-label="Add a transaction"><Icon name="line-plus" /></Link>)}
+      {tabs.slice(0, 2).map(show)}
+      <Link to="/add" className="plus" aria-label="Add a transaction"><Icon name="line-plus" /></Link>
+      {tabs.slice(2).map(show)}
     </nav>
   );
 }

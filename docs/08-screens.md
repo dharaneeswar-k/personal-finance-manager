@@ -2,7 +2,13 @@
 
 Home, Investments and Add FD are designed: copy them from `ui-reference/`. Build the rest from the pieces in `02-ui-rules.md`, then show him a screenshot. He may ask for changes.
 
-Bottom bar on every main screen: Home, History, +, Plan, Reports. The current one has the soft violet pill. Settings opens from the greeting at the top of Home.
+Bottom bar on every main screen: Home, Spends, +, Dues, Net worth. The current one has the soft violet pill. Settings opens from the button at the top of Home, and from the greeting.
+
+## Home, newer than its picture
+
+- One question at a time, and only when it helps: "When does your salary come?" when nothing came this month and no regular income is known, or "Did Salary come?" from its day on
+- "Pay next": the first three bills or card bills of the next 30 days. A tap opens the place where "I paid it" is one more tap
+- Both are gone when there is nothing to say
 
 ## Add (opens from +)
 
@@ -24,7 +30,11 @@ Slides up over the screen. The whole job should take about 5 seconds.
 - Today sits on top as "₹400 so far, goes in at midnight"
 - Button "I moved this to savings": he types the amount and account
 
-## History
+## Spends
+
+Three parts with a switch at the top: History, Budgets, Reports.
+
+### History
 
 - Search, then filter chips: account, category, dates, in or out
 - Glass lists grouped by day, with each day's total
@@ -36,15 +46,24 @@ Slides up over the screen. The whole job should take about 5 seconds.
 - "What was this for?" with category tiles, and a switch, "Always use this for this shop"
 - Possible transfers and duplicates ask a yes or no question
 
-## Plan
+### Budgets
 
-- Five parts: Budgets, Bills, Goals, Lent and borrowed, Investments
-- Budgets use the same tiles as Home
-- Bills show the next due date first
-- Investments opens the designed Investments screen
-- Goals show "Save ₹8,300 a month to reach it"
+- What is left in all budgets, the same tiles as Home, and "Can I afford this?"
 
-## Credit cards (from Plan)
+## Dues
+
+- To pay in the next 30 days, what he has, and if he would be short on any day. His regular income counts from the day it comes, but not when it is late and he has not confirmed it
+- "Pay next": bills and card bills in one list by date, late ones first in red. A weekly bill is there each time. A card bill that is not made yet says "So far"
+- Then: Credit cards, Bills and salary, Lent and borrowed, Big costs this year
+
+## Net worth
+
+- What he owns minus what he owes, both numbers, and the change since the last saved month
+- The line has one point a month
+- "You own" and "You owe", each account and part in its own row. A bank below zero asks "Is this right?"
+- Goals show "Save ₹8,300 a month to reach it". Their money is in his banks, so it is not added
+
+## Credit cards (from Dues)
 
 - Built from the same pieces, there is no picture of it. The card icon is drawn in the style of the others
 - List: what he owes on all cards, and for each card the bill and its due date
@@ -64,7 +83,7 @@ Same layout as Add FD: chips, input boxes, a violet card with the result, one wi
 ## Reports
 
 - Week, Month, Year at the top
-- Income against spending, spending by category (bars, sorted, with amounts written on them), top shops, savings rate, net worth line
+- Income against spending, spending by category (bars, sorted, with amounts written on them), top shops, savings rate
 - Use category colours from the design. Do not use a pie with many slices. Every chart also has its numbers as text
 
 ## Settings

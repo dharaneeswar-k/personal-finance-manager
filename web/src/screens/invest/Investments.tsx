@@ -15,7 +15,7 @@ const KINDS = [
 
 export function Investments() {
   const data = useInvestments();
-  if (!data.data) return <div className="screen"><BackHeader title="Investments" /><Wait error={data.error} retry={() => data.refetch()} /><BottomBar current="Plan" /></div>;
+  if (!data.data) return <div className="screen"><BackHeader title="Investments" /><Wait error={data.error} retry={() => data.refetch()} /><BottomBar current="/worth" /></div>;
   const question = data.data.priceQuestions[0];
   if (question) return <PriceQuestion {...question} />;
   if (!data.data.fixedDeposits.length && !data.data.holdings.length) {
@@ -24,7 +24,7 @@ export function Investments() {
         <BackHeader title="Investments" />
         <div className="glass empty"><div className="label">Nothing here yet</div><p className="soft">{data.data.notPlacedPaise ? <>You sent <Amt>{(data.data.notPlacedPaise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })}</Amt> to investments. What did you buy?</> : 'Add what you own. I do the sums. Buying is not counted as spending.'}</p></div>
         <Kinds />
-        <BottomBar current="Plan" />
+        <BottomBar current="/worth" />
       </div>
     );
   }

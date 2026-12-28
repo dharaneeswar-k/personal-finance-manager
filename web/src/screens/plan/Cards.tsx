@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { Amt, BackHeader, Box, Chips, Problem, useBack, useSave, Wait } from '../../components/ui';
 import { api, newKey } from '../../lib/api';
@@ -109,6 +109,9 @@ function PayBill({ card: c, bill }: { card: Card; bill: number }) {
   const key = useRef(newKey());
   const account = chosen ?? accounts[0]?.id ?? null;
   const paise = toPaise(amount);
+  const form = useRef<HTMLFormElement>(null);
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === '#pay') form.current?.scrollIntoView({ block: 'end' }); }, [hash]);
   const submit = () => {
     if (!paise || paise < 0) return setError('Type an amount above ₹0.');
     const options: Parameters<typeof save>[2] = { after: () => { key.current = newKey(); } };
@@ -119,7 +122,7 @@ function PayBill({ card: c, bill }: { card: Card; bill: number }) {
     }, 'Payment saved', options);
   };
   return (
-    <form className="stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form ref={form} className="stack to-end" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       <h2 className="title">Pay bill</h2>
       <p className="soft">Pay it in your bank app first, then note it here. It does not count as spending again.</p>
       <Box label="How much did you pay?" money value={amount} onChange={(v) => { setAmount(v); setError(''); }} />

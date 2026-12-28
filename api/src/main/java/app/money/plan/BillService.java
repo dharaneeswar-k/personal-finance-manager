@@ -13,8 +13,11 @@ import app.money.transaction.TxnSource;
 import app.money.transaction.TxnView;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -161,20 +164,56 @@ public class BillService implements NoticeSource {
         return rows().stream().filter(r -> r.id() == id).findFirst().orElseThrow(() -> ApiException.notFound("bill"));
     }
 
-    /** Bills still to pay from today up to a day, also ones that come more than once. */
-    public long dueUntil(LocalDate until) {
-        long sum = 0;
+    /** One time that a bill has to be paid, or that regular money comes. */
+    public record ToPay(long id, String name, String icon, long amountPaise, LocalDate due) {}
+
+    /** Bills still to pay up to a day. A weekly one is there once for each week. Late ones are in it, money coming in is not. */
+    @Transactional(readOnly = true)
+    public List<ToPay> toPayUntil(LocalDate until) {
+        return times(until, Category.Kind.EXPENSE).toList();
+    }
+
+    private Stream<ToPay> times(LocalDate until, Category.Kind kind) {
+        List<ToPay> out = new ArrayList<>();
         for (Row r : rows()) {
-            if (categories.findById(r.bill().categoryId()).orElseThrow().getKind() == Category.Kind.INCOME) continue;
-            LocalDate due = r.bill().nextDue();
+            Edit b = r.bill();
+            Category c = categories.findById(b.categoryId()).orElseThrow();
+            if (c.getKind() != kind) continue;
+            LocalDate due = b.nextDue();
             while (!due.isAfter(until)) {
-                sum += r.bill().amount();
-                LocalDate next = r.bill().repeats().after(due, r.dueDay());
+                out.add(new ToPay(r.id(), b.name(), c.getIcon(), b.amount(), due));
+                LocalDate next = b.repeats().after(due, r.dueDay());
                 if (!next.isAfter(due)) break;
                 due = next;
             }
         }
-        return sum;
+        return out.stream();
+    }
+
+    public long dueUntil(LocalDate until) {
+        return toPayUntil(until).stream().mapToLong(ToPay::amountPaise).sum();
+    }
+
+    /** Regular money that comes after today, up to a day. What should be here already is left out: he has not confirmed it. */
+    @Transactional(readOnly = true)
+    public List<ToPay> toComeUntil(LocalDate until) {
+        LocalDate today = time.today();
+        return times(until, Category.Kind.INCOME).filter(t -> t.due().isAfter(today)).toList();
+    }
+
+    /** Regular money that should be here by now, the oldest first. */
+    public record ToCome(long id, String name, long amountPaise) {}
+
+    public Optional<ToCome> shouldHaveCome() {
+        return moneyIn().filter(r -> !r.bill().nextDue().isAfter(time.today())).findFirst().map(r -> new ToCome(r.id(), r.bill().name(), r.bill().amount()));
+    }
+
+    public boolean hasRegularIncome() {
+        return moneyIn().findAny().isPresent();
+    }
+
+    private Stream<Row> moneyIn() {
+        return rows().stream().filter(r -> categories.findById(r.bill().categoryId()).orElseThrow().getKind() == Category.Kind.INCOME);
     }
 
     /** The next regular Salary, or null when he has not added one. */
@@ -191,7 +230,7 @@ public class BillService implements NoticeSource {
             String title = b.moneyIn() ? (b.inDays() > 0 ? b.name() + " comes " + in(b.inDays()) : "Did " + b.name() + " arrive?")
                     : b.inDays() < 0 ? b.name() + " was due" : b.name() + " is due " + in(b.inDays());
             return new Draft("bill:%d:%s:%s".formatted(b.id(), b.nextDue(), when), title,
-                    Money.rupees(b.amountPaise()) + (b.moneyIn() ? ". Tap to confirm it." : ". Tap to mark it paid."), "/plan/bills");
+                    Money.rupees(b.amountPaise()) + (b.moneyIn() ? ". Tap to confirm it." : ". Tap to mark it paid."), "/plan/bills?open=" + b.id());
         }).toList();
     }
 

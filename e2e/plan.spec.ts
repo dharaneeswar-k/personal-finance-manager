@@ -18,8 +18,9 @@ test('a budget from its tile to 80% and over', async ({ page }) => {
   await page.goto('/notifications');
   await expect(page.getByText('80% of Food is used')).toBeVisible();
   await shot(page, 6, 'notifications');
-  await page.goto('/plan');
+  await page.goto('/budgets');
   await expect(page.locator('.card .big')).toHaveText('₹150');
+  await page.screenshot({ path: `e2e/screenshots/phase-13/budgets-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
   await page.getByRole('link', { name: 'Add budget' }).tap();
   await page.getByLabel('Name').fill('Courses');
   await page.getByRole('button', { name: 'Study' }).tap();
@@ -84,9 +85,12 @@ test('a goal, a friend and a big cost', async ({ page }) => {
   await page.getByRole('button', { name: 'Save cost' }).tap();
   await expect(page.locator('.card .big')).toHaveText('₹4,000');
   await shot(page, 6, 'year');
-  await page.goto('/plan');
+  await page.goto('/dues');
   await expect(page.getByText('They owe you')).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.screenshot({ path: `e2e/screenshots/phase-6/plan-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await expect(page.getByRole('link', { name: /Big costs this year/ })).toContainText('₹12,000');
+  await noSidewaysScroll(page);
+  await page.goto('/worth');
+  await expect(page.getByRole('link', { name: /Goals/ })).toContainText('₹25,000');
+  await expect(page.getByRole('link', { name: /Friends owe you/ })).toContainText('₹500');
   await noSidewaysScroll(page);
 });

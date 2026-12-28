@@ -2,7 +2,8 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** all 11 built. Stopped before anything goes online, as planned
+**Current phase:** 2.0, step 1 of 5 is done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
+**Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
 | Phase | Status | Proof (test run, screenshot, commit) |
@@ -21,8 +22,10 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 11. Ready to host | Done, nothing is online | Production compose with HTTPS and a clean database passes the browser tests (24, the other 5 need development-only screens). Update, automatic rollback, password change, backup and restore scripts were run |
 | 12. Credit card, FD card version | Done, only on sample data | `CardBillTest`, `CardTest`, `e2e/card.spec.ts`, `e2e/screenshots/phase-12/`. Card SMS and email are not read: no real sample yet |
 
-Browser tests: 33 pass in Chromium. 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 169 tests. Python: 12. Web units: 8.
+| 2.0, step 1. Menu and Home | Done, not seen on the iPhone yet | He keeps the look and wants it easier to use. Home, Spends, +, Dues, Net worth. `DuesTest`, `e2e/menu.spec.ts`, `e2e/screenshots/phase-13/`. The three approved pictures still match, `docs/02-ui-rules.md` says what is newer than them |
+
+Browser tests: 36 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 174 tests. Python: 12. Web units: 8.
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -102,6 +105,15 @@ Credit cards (asked for on 28 December):
 - An unpaid bill moves into the next one when that is made. Interest and fees are entries he adds himself
 - A payment the bank already reported, still in "Payments to check", is used instead of a second one
 - Left for later: best card today, rewards, EMI, yearly fees, 30% limit warning, reading card messages
+
+2.0 (asked for on 28 December):
+
+- The look stays. He saw three new styles and said the UI is fine, the way to use it is not
+- Old addresses keep working: `/plan` opens Dues, `/plan/bills` and the others did not move, so old notifications still open
+- Dues looks 30 days ahead. Income that is late counts only after he confirms it
+- The salary question comes only when nothing came this month and no regular income is known
+- `/api/reports` still sends the net worth, for phones that have not loaded the new version yet
+- Bank and cash icons are new, drawn in the style of the others
 
 Render (asked for on 28 December):
 

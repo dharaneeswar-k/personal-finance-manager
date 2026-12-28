@@ -102,6 +102,11 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); out
 .bar a[aria-current] { background: rgba(69,39,176,.13); font-weight: 600; }
 .bar .plus { justify-self: center; width: 60px; height: 60px; border-radius: 30px; color: #F1EEFF; background: linear-gradient(160deg, #6E48F0, #1E1266); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 20px -8px rgba(38,20,120,.7); }
 
+/* The three screens behind Spends. The same soft violet pill as the bottom bar */
+.parts { border-radius: 28px; padding: 5px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.parts a { height: 46px; border-radius: 23px; display: grid; place-items: center; font-size: 17px; font-weight: 500; }
+.parts a[aria-current] { background: rgba(69,39,176,.13); font-weight: 600; }
+
 /* Form pieces, from Add FD */
 .wide { width: 100%; height: 60px; flex: none; border-radius: 30px; color: #fff; font-size: 18px; font-weight: 600; background: linear-gradient(160deg, #6E48F0, #1E1266); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 14px 24px -10px rgba(38,20,120,.7); }
 .chips { display: flex; gap: 10px; }
@@ -210,6 +215,7 @@ select.chip option { color: var(--ink); background: #fff; }
 .last .error { margin-bottom: 12px; }
 .found { max-height: 300px; overflow-y: auto; }
 section[id] { scroll-margin-top: 20px; }
+.to-end { scroll-margin-bottom: 20px; }
 .between { gap: 12px; }
 .dark { color: var(--ink); }
 a.wide, a.chip { display: grid; place-items: center; }
@@ -245,3 +251,5 @@ a.wide, a.chip { display: grid; place-items: center; }
 .area textarea:focus { outline: none; }
 .tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--ink-soft); display: grid; place-items: center; }
 [aria-checked="true"] > .tick { background: var(--deep); border-color: var(--deep); }
+/* Three buttons and a long name on a narrow phone */
+@media (max-width: 380px) { .head .title { font-size: 19px; } .head-buttons { gap: 8px; } }

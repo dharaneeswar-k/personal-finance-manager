@@ -1,4 +1,5 @@
 import { hashKey, QueryClient, type QueryKey } from '@tanstack/react-query';
+import type { Due } from './dues';
 import type { Budget } from './plan';
 
 export class ApiError extends Error {
@@ -70,6 +71,9 @@ export type HomeData = {
   undiyal: { started: boolean; totalPaise: number; yesterdayPaise: number | null };
   toCheckCount: number;
   unread: number;
+  /** Both can be missing in the last data that an older version of the app kept on the phone. */
+  ask?: { kind: 'SALARY' | 'ARRIVED'; billId: number | null; name: string | null; amountPaise: number | null } | null;
+  payNext?: Due[];
   budgets: Budget[];
   accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };
   recent: { id: number; name: string; when: string; account: string; amountPaise: number }[];

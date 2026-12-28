@@ -47,7 +47,7 @@ All under `/api`. Session cookie for everything except the SMS address.
 | Method and path | What |
 |---|---|
 | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Login |
-| `GET /home` | Everything the Home screen needs, in one call. Same shape as `reference-data/home.json` |
+| `GET /home` | Everything the Home screen needs, in one call. Same shape as `reference-data/home.json`, plus the salary question and the next three dues |
 | `GET /transactions`, `POST`, `PATCH /{id}`, `DELETE /{id}` | List with filters and paging; delete can be undone |
 | `POST /transactions/{id}/split`, `POST /transactions/link-transfer` | Split; mark as transfer |
 | `GET /transactions/to-check` | Payments to check |
@@ -59,6 +59,8 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `POST /investments/fd`, `/stock`, `/fund`, `/gold`; sell, close and edit | Holdings |
 | `POST /investments/fd/preview` | Maturity sum while he types |
 | `GET /funds/search?q=`, `POST /prices/refresh`, `PUT /prices/manual` | Prices |
+| `GET /dues` | Bills and card bills of the next 30 days in one list, what he has, and how much would be missing |
+| `GET /net-worth` | What he owns minus what he owes, its parts, and one point a month |
 | `GET /reports/summary?from&to`, `/reports/by-category`, `/reports/net-worth` | Reports |
 | `POST /import/preview`, `POST /import/confirm` | Statement import, always shown before saving |
 | `GET /export.csv`, `GET /export.xlsx` | Export |

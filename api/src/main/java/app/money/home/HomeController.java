@@ -8,7 +8,10 @@ import app.money.auth.AppUsers;
 import app.money.budget.BudgetService;
 import app.money.budget.BudgetService.BudgetView;
 import app.money.common.IndiaTime;
+import app.money.dues.DueService;
+import app.money.dues.DueService.Due;
 import app.money.notice.NoticeService;
+import app.money.plan.BillService;
 import app.money.rules.MoneyRules;
 import app.money.rules.MoneyRules.Spend;
 import app.money.rules.MonthPeriod;
@@ -43,9 +46,12 @@ public class HomeController {
     private final BudgetService budgets;
     private final NoticeService notices;
     private final SmsInbox inbox;
+    private final DueService dues;
+    private final BillService bills;
 
     HomeController(AppUsers users, AccountService accounts, Ledger ledger, Txns txns,
-                   TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, SmsInbox inbox, BudgetService budgets, NoticeService notices) {
+                   TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, SmsInbox inbox, BudgetService budgets, NoticeService notices,
+                   DueService dues, BillService bills) {
         this.users = users;
         this.accounts = accounts;
         this.ledger = ledger;
@@ -57,6 +63,8 @@ public class HomeController {
         this.budgets = budgets;
         this.notices = notices;
         this.inbox = inbox;
+        this.dues = dues;
+        this.bills = bills;
     }
 
     public record Today(boolean limitSet, long leftPaise, long spentPaise, long limitPaise, long overPaise) {}
@@ -65,7 +73,9 @@ public class HomeController {
     public record AccountItem(long id, String name, long balancePaise) {}
     public record AccountList(long totalPaise, List<AccountItem> items) {}
     public record Recent(long id, String name, String when, String account, long amountPaise) {}
-    public record Home(String name, LocalDate date, Today today, Month month, Pot undiyal, long toCheckCount, long unread,
+    /** The one question Home asks him. ARRIVED: did this regular money come? SALARY: nothing came this month, and I do not know his pay day. */
+    public record Ask(String kind, Long billId, String name, Long amountPaise) {}
+    public record Home(String name, LocalDate date, Today today, Month month, Pot undiyal, long toCheckCount, long unread, Ask ask, List<Due> payNext,
                        List<BudgetView> budgets, AccountList accounts, List<Recent> recent) {}
 
     @GetMapping("/api/home")
@@ -92,8 +102,15 @@ public class HomeController {
                 new Month(income, spent, income - spent),
                 new Pot(pot.started(), pot.totalPaise(), pot.yesterdayPaise()),
                 txns.countByStatusAndDeletedAtIsNull(TxnStatus.NEEDS_CHECK) + inbox.countUnread(), notices.unread(),
+                ask(income), dues.next30Days().stream().limit(3).toList(),
                 budgets.view(month, spending),
                 new AccountList(items.stream().mapToLong(AccountItem::balancePaise).sum(), items), recent);
+    }
+
+    private Ask ask(long income) {
+        var late = bills.shouldHaveCome();
+        if (late.isPresent()) return new Ask("ARRIVED", late.get().id(), late.get().name(), late.get().amountPaise());
+        return income == 0 && !bills.hasRegularIncome() ? new Ask("SALARY", null, null, null) : null;
     }
 
     static String when(LocalDate date, LocalDate today) {

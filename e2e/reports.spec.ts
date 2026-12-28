@@ -86,7 +86,11 @@ test('a year with a net worth line, and a statement that needs an account', asyn
   }
   await page.goto('/reports?period=YEAR');
   await expect(page.locator('.bars > button')).toHaveCount(12);
-  await expect(page.locator('.worth-line')).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot(full('year'));
+  await page.goto('/worth');
+  await expect(page.locator('.worth-line')).toBeVisible();
+  await expect(page.locator('.card')).toContainText(/₹14,000 more than on 2\d Mar/);
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: `e2e/screenshots/phase-13/worth-line-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
 });

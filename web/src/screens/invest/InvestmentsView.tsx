@@ -19,7 +19,7 @@ export function InvestmentsView({ data: d, today }: { data: Investments; today: 
   return (
     <div className="screen">
       <header className="back-head">
-        <Link className="glass round" to="/plan" aria-label="Back"><Icon name="line-back" /></Link>
+        <Link className="glass round" to="/worth" aria-label="Back"><Icon name="line-back" /></Link>
         <h1 className="title">Investments</h1>
         <Link className="glass round" to="/investments/add" aria-label="Add an investment"><Icon name="line-add" size={24} /></Link>
       </header>
@@ -95,7 +95,7 @@ export function InvestmentsView({ data: d, today }: { data: Investments; today: 
         {d.pricesFrom && <p className="note">Prices from {longDay(d.pricesFrom)}</p>}
       </section>}
 
-      <BottomBar current="Plan" />
+      <BottomBar current="/worth" />
     </div>
   );
 }

@@ -14,6 +14,15 @@
 | `reference-data/home.json`, `investments.json` | The sample numbers in the designs |
 | `ui-reference/compare.mjs` | Checks the build against the reference |
 
+## Newer than the pictures
+
+On 28 December 2026 he asked for a clearer app with the same look. These two things win over the pictures, which stay as they are:
+
+- **The menu:** Home, Spends, +, Dues, Net worth. The pictures show Home, History, +, Plan, Reports
+- **Home:** a settings button next to the bell, one question about the salary, and "Pay next" above Budgets
+
+The reference screens (`/__reference/...`) get the menu of the pictures from `Reference.tsx`, so `compare.mjs` still checks everything else. The new menu is checked in `e2e/menu.spec.ts`. Colours, cards, icons and type did not change: he said the UI is fine, the way to use it was not.
+
 ## How to build a designed screen
 
 The steps say Home. Do the same for Investments and Add FD in their phase, at `/__reference/investments` and `/__reference/add-fd`.

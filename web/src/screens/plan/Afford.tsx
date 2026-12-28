@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Amt, BackHeader, Box, Wait } from '../../components/ui';
 import { dayMonth } from '../../lib/dates';
 import { rupees, toPaise } from '../../lib/money';
@@ -32,7 +33,7 @@ export function Afford() {
           {cost > 0 && <div><span className="label">This</span><Amt className="list-amount">{rupees(-cost)}</Amt></div>}
           <div><span className="label">{left < 0 ? 'Short' : 'Free'}</span><Amt className={`list-amount${left < 0 ? ' loss' : ''}`}>{rupees(left)}</Amt></div>
         </div>
-        {!a.salaryKnown && <p className="note">Add your salary in Plan, Bills, and I count up to the day before it comes.</p>}
+        {!a.salaryKnown && <p className="note"><Link to="/plan/bills/new?salary=1" className="link-text">Add your salary</Link>, and I count up to the day before it comes.</p>}
       </section>
     </div>
   );

@@ -11,6 +11,8 @@ export const longDay = (day: string) =>
 export const fullDay = (day: string) => show(day, { day: 'numeric', month: 'long', year: 'numeric' });
 /** 5 January */
 export const dayMonth = (day: string) => show(day, { day: 'numeric', month: 'long' });
+/** 5 Jan */
+export const dayShort = (day: string) => show(day, { day: 'numeric', month: 'short' });
 /** January 2027 */
 export const monthName = (day: string) => show(day, { month: 'long', year: 'numeric' });
 /** Jan */

@@ -28,7 +28,7 @@ function Edit({ budget: b }: { budget: Budget }) {
   const submit = () => {
     const paise = toPaise(limit);
     if (!paise || paise < 0) return setError('Type the most you want to spend in a month.');
-    return save(() => api(`/budgets/${b.categoryId}`, 'PUT', { amountPaise: paise }), 'Budget saved', { after: () => back('/plan') });
+    return save(() => api(`/budgets/${b.categoryId}`, 'PUT', { amountPaise: paise }), 'Budget saved', { after: () => back('/budgets') });
   };
   return (
     <form className="screen" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
@@ -50,7 +50,7 @@ function Edit({ budget: b }: { budget: Budget }) {
       <div className="row">
         <Link className="link row" to={`/history?category=${b.categoryId}`}>See its payments</Link>
         {b.hasLimit && <button type="button" className="link danger" disabled={busy}
-          onClick={() => save(() => api(`/budgets/${b.categoryId}`, 'DELETE'), 'Limit removed', { after: () => back('/plan'), undo: () => api(`/budgets/${b.categoryId}`, 'PUT', { amountPaise: b.limitPaise }) })}>Remove limit</button>}
+          onClick={() => save(() => api(`/budgets/${b.categoryId}`, 'DELETE'), 'Limit removed', { after: () => back('/budgets'), undo: () => api(`/budgets/${b.categoryId}`, 'PUT', { amountPaise: b.limitPaise }) })}>Remove limit</button>}
       </div>
     </form>
   );
@@ -68,7 +68,7 @@ export function NewBudget() {
     if (!name.trim()) return setError('Give it a name.');
     if (!icon) return setError('Choose a picture.');
     if (!paise || paise < 0) return setError('Type the most you want to spend in a month.');
-    return save(() => api('/budgets', 'POST', { name, icon, amountPaise: paise, countsInDailyLimit: counts }), 'Budget added', { after: () => back('/plan') });
+    return save(() => api('/budgets', 'POST', { name, icon, amountPaise: paise, countsInDailyLimit: counts }), 'Budget added', { after: () => back('/budgets') });
   };
   return (
     <form className="screen" onSubmit={(e) => { e.preventDefault(); void submit(); }}>

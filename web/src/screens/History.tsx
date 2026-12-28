@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { SpendsHead } from '../components/SpendsHead';
 import { Amt, BottomBar, DateBox, Wait } from '../components/ui';
 import { api, type HistoryPage, type Txn } from '../lib/api';
 import { useAccounts, useCategories } from '../lib/data';
@@ -53,7 +54,7 @@ export function History() {
 
   return (
     <div className="screen">
-      <h1 className="title">History</h1>
+      <SpendsHead />
       <div className="stack">
         <label className="glass box line"><span className="sr">Search</span>
           <input type="search" style={{ flex: 1, textAlign: 'left', fontWeight: 500 }} placeholder="Shop, amount or note" value={typed} onChange={(e) => setTyped(e.target.value)} />
@@ -98,7 +99,7 @@ export function History() {
         </section>
       ))}
       {list.hasNextPage && <button type="button" className="chip" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>Show older</button>}
-      <BottomBar current="History" />
+      <BottomBar current="/history" />
     </div>
   );
 }

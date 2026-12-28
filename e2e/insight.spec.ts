@@ -13,7 +13,7 @@ test('can I afford this, the forecast and the learning bar', async ({ page }) =>
   await page.getByRole('button', { name: 'Read this note' }).tap();
   await page.getByRole('button', { name: 'Save 71 entries' }).tap();
   await expect(page.getByText('71 entries saved').first()).toBeVisible();
-  await page.goto('/plan');
+  await page.goto('/budgets');
   await page.getByRole('link', { name: /Can I afford this/ }).tap();
   await expect(page.getByText('How I get this')).toBeVisible();
   await page.getByLabel('What does it cost?').fill('2000');

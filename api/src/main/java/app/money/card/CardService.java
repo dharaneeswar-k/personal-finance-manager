@@ -183,7 +183,7 @@ public class CardService implements NoticeSource {
             if (b.openPaise() > 0 && b.inDays() <= d.remindDays()) {
                 String when = b.inDays() < 0 ? "late" : b.inDays() == 0 ? "today" : "soon";
                 out.add(new Draft("card:%d:%s:%s".formatted(c.id(), b.dueDate(), when), c.name() + (b.inDays() < 0 ? " bill was due" : " bill is due " + in(b.inDays())),
-                        Money.rupees(b.openPaise()) + " to pay. Pay it in your bank app, then note it here.", link));
+                        Money.rupees(b.openPaise()) + " to pay. Pay it in your bank app, then note it here.", link + "#pay"));
             }
             FdView fd = d.fd();
             if (fd != null && fd.inDays() <= FD_DAYS) {

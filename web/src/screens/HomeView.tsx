@@ -1,7 +1,9 @@
+import { useContext } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 import { BudgetTiles } from '../components/BudgetTiles';
-import { Amt, BottomBar, useHide } from '../components/ui';
+import { DueList } from '../components/DueList';
+import { Amt, BottomBar, MenuContext, useHide } from '../components/ui';
 import type { HomeData } from '../lib/api';
 import { longDay } from '../lib/dates';
 import { listAmount, rupees, signed } from '../lib/money';
@@ -9,10 +11,11 @@ import { POT } from '../lib/pot';
 
 const size = (text: string) => (text.length <= 6 ? 'big' : text.length <= 8 ? 'big mid' : 'big long');
 
-/** The approved Home screen. Every value comes from ui-reference/home.html. */
+/** The approved Home screen. Every value comes from ui-reference/home.html. Newer than the picture: the settings button, the question and "Pay next". */
 export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: boolean }) {
   const { hidden, toggle } = useHide();
-  const { today, month, undiyal: pot, budgets, accounts, recent } = home;
+  const { settings } = useContext(MenuContext);
+  const { today, month, undiyal: pot, budgets, accounts, recent, ask, payNext = [] } = home;
   const spentToday = Math.max(0, today.spentPaise);
   const over = today.overPaise > 0;
   const headline = !today.limitSet ? spentToday : over ? today.overPaise : today.leftPaise;
@@ -30,6 +33,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
         <div className="head-buttons">
           <button type="button" className="glass round" aria-label="Hide amounts" aria-pressed={hidden} onClick={toggle}><Icon name={hidden ? 'line-eye-off' : 'line-eye'} /></button>
           <Link to="/notifications" className="glass round" aria-label={home.unread ? `Notifications, ${home.unread} new` : 'Notifications'}><Icon name="line-bell" /></Link>
+          {settings && <Link to="/settings" className="glass round" aria-label="Settings"><Icon name="line-settings" /></Link>}
         </div>
       </header>
 
@@ -60,6 +64,17 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
         <Amt className="pot-total">{rupees(pot.totalPaise)}</Amt>
       </Link>
 
+      {ask && (
+        <Link to={ask.kind === 'SALARY' ? '/plan/bills/new?salary=1' : `/plan/bills?open=${ask.billId}`} className="glass check pic-row">
+          <Icon name="income" />
+          <span className="grow">
+            <span className="block label">{ask.kind === 'SALARY' ? 'When does your salary come?' : `Did ${ask.name} come?`}</span>
+            <span className="block soft">{ask.kind === 'SALARY' ? 'Tell me once. I ask you on that day.' : <>Tap to add <Amt>{rupees(ask.amountPaise!)}</Amt></>}</span>
+          </span>
+          <Icon name="line-chevron" />
+        </Link>
+      )}
+
       {home.toCheckCount > 0 && (
         <Link to="/check" className="glass check">
           <span className="badge">{home.toCheckCount}</span>
@@ -67,6 +82,11 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
           <Icon name="line-chevron" />
         </Link>
       )}
+
+      {payNext.length > 0 && <section>
+        <h2 className="title">Pay next</h2>
+        <DueList items={payNext} />
+      </section>}
 
       <section>
         <h2 className="title">Budgets</h2>
@@ -99,7 +119,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
         ) : <div className="glass empty mt"><div className="label">Nothing here yet</div><p className="soft">Tap + to add your first expense.</p></div>}
       </section>
 
-      <BottomBar current="Home" />
+      <BottomBar current="/" />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Icon } from '../components/Icon';
+import { SpendsHead } from '../components/SpendsHead';
 import { Amt, BottomBar, Wait } from '../components/ui';
 import { dayMonth, monthName, monthShort, shortDay, weekDay } from '../lib/dates';
-import { rupees, signed } from '../lib/money';
-import { useForecast, useReport, type Bar, type NetWorth, type Period, type Report, type Slice } from '../lib/report';
+import { rupees } from '../lib/money';
+import { useForecast, useReport, type Bar, type Period, type Report, type Slice } from '../lib/report';
 
 const PERIODS: { id: Period; name: string }[] = [{ id: 'WEEK', name: 'Week' }, { id: 'MONTH', name: 'Month' }, { id: 'YEAR', name: 'Year' }];
 const LAST = { WEEK: 'last week', MONTH: 'last month', YEAR: 'last year' };
@@ -26,7 +27,7 @@ export function Reports() {
   const r = report.data;
   return (
     <div className="screen">
-      <h1 className="title">Reports</h1>
+      <SpendsHead />
       <div className="stack">
         <div role="group" aria-label="Period" className="chips even">
           {PERIODS.map((p) => <button key={p.id} type="button" className="chip" aria-pressed={p.id === period} onClick={() => go(p.id)}>{p.name}</button>)}
@@ -38,7 +39,7 @@ export function Reports() {
         </div>}
       </div>
       {r ? <Body key={r.from + r.period} r={r} /> : <Wait error={report.error} retry={() => report.refetch()} />}
-      <BottomBar current="Reports" />
+      <BottomBar current="/history" />
     </div>
   );
 }
@@ -69,7 +70,6 @@ function Body({ r }: { r: Report }) {
       </section>}
       <Slices title="Where it came from" items={r.sources} report={r} income />
     </>}
-    <Worth w={r.netWorth} />
   </>;
 }
 
@@ -141,40 +141,4 @@ function Slices({ title: heading, items, report: r, income }: { title: string; i
       </div>
     </section>
   );
-}
-
-function Worth({ w }: { w: NetWorth }) {
-  const parts = ([['In your accounts', w.accountsPaise], ['Investments', w.investmentsPaise], ['Friends owe you', w.owedToMePaise], ['You owe friends', -w.iOwePaise]] as const).filter(([, p], i) => i === 0 || p !== 0);
-  return (
-    <section>
-      <h2 className="title">What you are worth</h2>
-      <div className="glass thing mt">
-        <Amt block className="worth">{whole(w.totalPaise)}</Amt>
-        <p className="soft">What you own, minus what you owe</p>
-        {w.line.length > 1 && <Line line={w.line} />}
-        <div className="worth-parts">{parts.map(([name, paise]) => <div key={name} className="between"><span className="soft">{name}</span><Amt className="label">{paise < 0 ? signed(Math.round(paise / 100) * 100) : whole(paise)}</Amt></div>)}</div>
-      </div>
-    </section>
-  );
-}
-
-function Line({ line }: { line: NetWorth['line'] }) {
-  const [on, setOn] = useState(line.length - 1);
-  const low = Math.min(...line.map((p) => p.amountPaise)), high = Math.max(...line.map((p) => p.amountPaise));
-  const x = (i: number) => 8 + (i / (line.length - 1)) * 284;
-  const y = (paise: number) => (high === low ? 50 : 88 - ((paise - low) / (high - low)) * 76);
-  const p = line[on]!;
-  return <>
-    <svg viewBox="0 0 300 100" className="worth-line" role="img" aria-label={`From ${shortDay(line[0]!.date)} to ${shortDay(line.at(-1)!.date)}`}
-      onPointerDown={(e) => pick(e)} onPointerMove={(e) => pick(e)}>
-      <polyline points={line.map((q, i) => `${x(i)},${y(q.amountPaise)}`).join(' ')} fill="none" stroke="#6A44D6" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(on)} cy={y(p.amountPaise)} r="5" fill="#6A44D6" stroke="#fff" strokeWidth="2" />
-    </svg>
-    <div className="between soft" aria-live="polite"><span>{shortDay(p.date)}</span><Amt className="strong dark">{whole(p.amountPaise)}</Amt></div>
-  </>;
-
-  function pick(e: React.PointerEvent<SVGSVGElement>) {
-    const box = e.currentTarget.getBoundingClientRect();
-    setOn(Math.max(0, Math.min(line.length - 1, Math.round(((e.clientX - box.left) / box.width) * (line.length - 1)))));
-  }
 }
