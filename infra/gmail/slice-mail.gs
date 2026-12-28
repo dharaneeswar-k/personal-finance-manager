@@ -17,6 +17,8 @@ const FROM_SLICE = /@(?:[\w-]+\.)*slice\.bank\.in>?$/i;
 
 /** Run this one by hand, once. Running it again is safe. */
 function start() {
+  // Google lets people untick single permissions. This asks again for any that is missing.
+  if (ScriptApp.requireAllScopes) ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   const store = PropertiesService.getScriptProperties();
   if (KEY.trim()) store.setProperty('key', KEY.trim());
   key();
@@ -24,7 +26,7 @@ function start() {
   ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'sendNew').forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('sendNew').timeBased().everyMinutes(5).create();
   console.log('Started. New slice emails go to the Money app every 5 minutes.');
-  look();
+  sendNew();
 }
 
 /** Shows what it finds, without sending anything. */
@@ -74,7 +76,11 @@ function sliceEmails() {
 
 function send(email, name) {
   const started = Date.now();
-  const text = email.getPlainBody().replace(/\s+/g, ' ').split(/ Best,? Team /)[0].trim().slice(0, 1900);
+  const text = plain(email).replace(/\s+/g, ' ').split(/ Best,? Team /)[0].trim().slice(0, 1900);
+  if (!text) {
+    console.log(name + ': its text is empty, so it was not sent. Add this payment by hand.');
+    return 'done';
+  }
   let answer;
   try {
     answer = UrlFetchApp.fetch(ADDRESS, {
@@ -85,7 +91,7 @@ function send(email, name) {
       muteHttpExceptions: true,
     });
   } catch (e) {
-    console.log(name + ': the Money app did not answer in ' + seconds(started) + '. It will be tried again in 5 minutes.');
+    console.log(name + ': could not reach the Money app (' + seconds(started) + '). It will be tried again in 5 minutes. Google says: ' + String(e.message).replace(key(), '[key]'));
     return 'later';
   }
   const code = answer.getResponseCode();
@@ -96,6 +102,14 @@ function send(email, name) {
   }
   console.log(name + (code === 202 ? ': sent, the Money app says "' + answer.getContentText() + '" (' + seconds(started) + ').' : ': the Money app could not take it. Add this payment by hand.'));
   return 'done';
+}
+
+/** The text part of the email, or its HTML without the tags when there is no text part. */
+function plain(email) {
+  const text = email.getPlainBody() || '';
+  if (text.trim()) return text;
+  return email.getBody().replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ').replace(/&#8377;|&#x20b9;/gi, '₹').replace(/&amp;/gi, '&');
 }
 
 /** The pasted key, or the one "start" kept. */
