@@ -1,0 +1,17 @@
+[Unit]
+Description=Money app: first start
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/etc/money/done
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+# The newest version of these scripts, in case the last try failed because of a mistake in them.
+ExecStartPre=-/usr/bin/git -C /opt/money pull -q --ff-only
+ExecStart=/opt/money/infra/oracle/install.sh
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

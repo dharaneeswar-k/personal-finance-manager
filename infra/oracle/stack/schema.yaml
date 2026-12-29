@@ -1,0 +1,43 @@
+title: Money app
+schemaVersion: 1.1.0
+version: "20190304"
+locale: en
+variableGroups:
+  - title: Filled in by Oracle
+    visible: false
+    variables: [tenancy_ocid, compartment_ocid, region]
+  - title: Your login for the app
+    variables: [app_name, app_username, app_password]
+  - title: Your free address, from duckdns.org
+    variables: [address_name, address_token]
+  - title: Only for experts
+    variables: [ssh_public_key]
+variables:
+  app_name:
+    type: string
+    title: Your name
+    required: true
+  app_username:
+    type: string
+    title: Username
+    required: true
+  app_password:
+    type: password
+    title: A new password
+    description: 12 to 60 characters. Letters, digits and . _ @ + = - only. Change it in the app after the first login.
+    required: true
+  address_name:
+    type: string
+    title: Address name
+    description: Only the part before .duckdns.org
+    required: true
+  address_token:
+    type: password
+    title: DuckDNS token
+    description: It is at the top of the DuckDNS page, after "token".
+    required: true
+  ssh_public_key:
+    type: string
+    title: SSH public key
+    description: Leave it empty. The server then has no open SSH port.
+    required: false

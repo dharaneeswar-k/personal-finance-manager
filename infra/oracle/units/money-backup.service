@@ -1,0 +1,8 @@
+[Unit]
+Description=Money app: nightly backup on this server
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/bin/flock /run/money.lock /opt/money/infra/backup.sh

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Runs once, as root, when the server starts for the first time. The real work is in infra/oracle/install.sh.
+umask 077
+mkdir -p /etc/money
+cat > /etc/money/settings <<'SETTINGS'
+APP_NAME='${app_name}'
+APP_USERNAME='${app_username}'
+APP_PASSWORD='${app_password}'
+SITE='${address_name}.duckdns.org'
+DUCKDNS_NAME='${address_name}'
+DUCKDNS_TOKEN='${address_token}'
+SETTINGS
+umask 022
+until git clone -q https://github.com/dharaneeswar-k/personal-finance-manager.git /opt/money; do rm -rf /opt/money; sleep 20; done
+/opt/money/infra/oracle/begin.sh
