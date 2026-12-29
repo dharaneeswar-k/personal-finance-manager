@@ -6,6 +6,7 @@ source=$(cd "$(dirname "$0")/../.." && pwd)
 why() {
   echo "Failed at line $1"; docker ps -a || true; curl -sSk -m 5 https://localhost/api/health || true; echo; free -m; swapon --show || true
   for part in api web ml db; do echo "== $part"; docker logs --tail 25 "money-$part-1" 2>&1 | cut -c1-220 || true; done
+  tail -45 /var/log/money-install.log | cut -c1-220; journalctl -u money-install --no-pager -o short-iso | tail -25 | cut -c1-200
   dmesg | grep -iE "out of memory|oom" | tail -5 || true
 }
 trap 'why $LINENO' ERR
@@ -39,6 +40,7 @@ done
 [ -f /etc/money/done ] || { tail -60 /var/log/money-install.log; journalctl -u money-install --no-pager | tail -20; exit 1; }
 [ $seen = yes ] || { echo "The progress page was never seen." >&2; exit 1; }
 
+echo "Installed after $SECONDS seconds."
 healthy() { for _ in $(seq 60); do [[ $(curl -fsSk -m 5 https://localhost/api/health 2>/dev/null) != *UP* ]] || return 0; sleep 2; done; return 1; }
 healthy
 jar=$(mktemp)
