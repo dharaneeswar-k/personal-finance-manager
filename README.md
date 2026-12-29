@@ -2,7 +2,7 @@
 
 A personal money app for one person: daily limit, Undiyal (savings pot), bank SMS, budgets, bills, goals, friends, investments and reports. It installs on the iPhone and works offline. React, Spring Boot, Python, Postgres.
 
-How it is built: `docs/14-architecture.md`. Putting it on a server: `docs/13-server-guide.md`. Free on Render, from a phone: `docs/15-render.md`.
+How it is built: `docs/14-architecture.md`. Putting it on a server: `docs/13-server-guide.md`. Free on Oracle, always on, from one form: `docs/18-oracle.md`. Free on Render, from a phone: `docs/15-render.md`.
 
 ## Run it
 

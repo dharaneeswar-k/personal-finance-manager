@@ -1,5 +1,7 @@
 # 13. Putting it on a server
 
+For Oracle's free server there is an easier way, without a terminal: `18-oracle.md`. This page is for any other server.
+
 A short guide for Dharaneeswar. Nothing here has been done for you: each step that needs an account, a card or a domain is yours.
 
 ## What you need first

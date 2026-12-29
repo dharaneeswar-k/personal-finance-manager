@@ -95,11 +95,11 @@ resource "oci_core_instance" "money" {
   availability_domain = data.oci_identity_availability_domains.all.availability_domains[0].name
   display_name        = "money"
   shape               = local.shape
-  # Inside the free amount (2 processors, 12 GB). Only 4 GB on purpose: Oracle may take back a free server
-  # that uses less than 20% of its processor, network and memory, and the app always needs more than 20% of 4 GB.
+  # Inside the free amount (2 processors, 12 GB). Only 3 GB on purpose: Oracle may take back a free server that uses
+  # less than 20% of its processor, its network and its memory. infra/tests/server_check.sh measures what the app uses.
   shape_config {
     ocpus         = 2
-    memory_in_gbs = 4
+    memory_in_gbs = 3
   }
   source_details {
     source_type             = "image"

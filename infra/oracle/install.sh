@@ -36,7 +36,7 @@ step "Starting"
 python3 -m http.server 80 --directory "$page" >/dev/null 2>&1 & web=$!
 
 step "1 of 5. Preparing the server"
-if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null; echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
+if [ ! -f /swapfile ]; then fallocate -l 3G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null; echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
 swapon -a
 apt-get -qq -o DPkg::Lock::Timeout=900 update
 apt-get -qq -y -o DPkg::Lock::Timeout=900 install curl git openssl unattended-upgrades >/dev/null

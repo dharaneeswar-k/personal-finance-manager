@@ -4,6 +4,8 @@ He wants it free, with no sleeping or slow first load. Build and test locally fi
 
 ## Plan
 
+**Since 29 December 2026: one link and one form, `docs/18-oracle.md`.** It builds the server below by itself. If Oracle has no free server or refuses his card by 15 January 2027: Neon with Render, `docs/15-render.md`.
+
 One **Oracle Cloud Always Free** ARM server running everything with Docker Compose: Caddy, Spring Boot, Python, Postgres.
 
 What we found on 27 December 2026. Free offers change, so check again before he signs up:
