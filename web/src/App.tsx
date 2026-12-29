@@ -24,6 +24,13 @@ import { Login } from './screens/Login';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { Notifications } from './screens/Notifications';
+import { CheckEmi, CheckNoCost } from './screens/loans/EmiCheck';
+import { BankChange, CloseLoan, PayEarly } from './screens/loans/LoanChanges';
+import { ChangeLoan, NewLoan } from './screens/loans/LoanForm';
+import { LoanOrder } from './screens/loans/LoanOrder';
+import { LoanPage } from './screens/loans/LoanPage';
+import { Loans } from './screens/loans/Loans';
+import { LoanTable } from './screens/loans/LoanTable';
 import { Afford } from './screens/plan/Afford';
 import { BillForm, Bills } from './screens/plan/Bills';
 import { BudgetForm, NewBudget } from './screens/plan/Budgets';
@@ -96,6 +103,17 @@ function Private() {
       <Route path="/plan/cards/new" element={<CardForm />} />
       <Route path="/plan/cards/:id" element={<CardPage />} />
       <Route path="/plan/cards/:id/change" element={<ChangeCard />} />
+      <Route path="/plan/loans" element={<Loans />} />
+      <Route path="/plan/loans/new" element={<NewLoan />} />
+      <Route path="/plan/loans/check" element={<CheckEmi />} />
+      <Route path="/plan/loans/no-cost" element={<CheckNoCost />} />
+      <Route path="/plan/loans/order" element={<LoanOrder />} />
+      <Route path="/plan/loans/:id" element={<LoanPage />} />
+      <Route path="/plan/loans/:id/change" element={<ChangeLoan />} />
+      <Route path="/plan/loans/:id/early" element={<PayEarly />} />
+      <Route path="/plan/loans/:id/close" element={<CloseLoan />} />
+      <Route path="/plan/loans/:id/bank" element={<BankChange />} />
+      <Route path="/plan/loans/:id/table" element={<LoanTable />} />
       <Route path="/plan/goals" element={<Goals />} />
       <Route path="/plan/goals/:id" element={<GoalForm />} />
       <Route path="/plan/people" element={<People />} />

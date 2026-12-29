@@ -5,10 +5,10 @@ import { rupees } from '../lib/money';
 import type { Point } from '../lib/report';
 import { Amt, useHide } from './ui';
 
-/** One amount over time. Slide over it, or use the arrow keys: the date and amount above it follow. ahead: not real yet, so the line is dashed. under: a second amount for each point, such as what he put in. text: how to write an amount. end: the name of the last day, when it is not today. */
-export function WorthLine({ line, label, day, ahead, under = [], text = (paise) => rupees(whole(paise)), end = 'Today', children }: { line: Point[]; label: string; day: (date: string, at: number) => string; ahead?: boolean; under?: number[]; text?: (paise: number) => string; end?: string; children?: ReactNode | ((at: number) => ReactNode) }) {
+/** One amount over time. Slide over it, or use the arrow keys: the date and amount above it follow. ahead: not real yet, so the line is dashed. under: a second amount for each point, such as what he put in. text: how to write an amount. end: the name of the last day, when it is not today. start: the point it shows first, when it is not the last one. */
+export function WorthLine({ line, label, day, ahead, under = [], start, text = (paise) => rupees(whole(paise)), end = 'Today', children }: { line: Point[]; label: string; day: (date: string, at: number) => string; ahead?: boolean; under?: number[]; start?: number; text?: (paise: number) => string; end?: string; children?: ReactNode | ((at: number) => ReactNode) }) {
   const { hidden } = useHide();
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [chosen, setChosen] = useState<number | null>(start ?? null);
   const last = line.length - 1, on = Math.min(chosen ?? last, last), p = line[on]!;
   const all = [...line.map((q) => q.amountPaise), ...under], low = Math.min(...all), high = Math.max(...all);
   const x = (i: number) => 8 + (i / last) * 284;

@@ -52,7 +52,7 @@ export function Bills() {
             </div>
           ))}
         </div>
-      ) : <div className="glass empty"><div className="label">No bills yet</div><p className="soft">Add rent, recharge, EMI, or your salary. I will remind you, and one tap adds the payment.</p></div>}
+      ) : <div className="glass empty"><div className="label">No bills yet</div><p className="soft">Add rent, recharge, or your salary. I will remind you, and one tap adds the payment.</p></div>}
       <Link to="/plan/bills/new" className="wide row centre">Add a bill or salary</Link>
     </div>
   );
@@ -104,7 +104,7 @@ function Form({ bill, title, salary }: { bill?: Bill; title: string; salary: boo
         <button type="button" className="chip" aria-pressed={moneyIn} onClick={() => { setMoneyIn(true); setCategory(null); }}>I get this</button>
       </div>}
       <div className="stack">
-        <Box label="Name" value={name} onChange={(v) => { setName(v); setError(''); }} maxLength={40} placeholder={moneyIn ? 'Salary' : 'Rent, recharge, EMI'} />
+        <Box label="Name" value={name} onChange={(v) => { setName(v); setError(''); }} maxLength={40} placeholder={moneyIn ? 'Salary' : 'Rent, recharge, school fees'} />
         <Box label="Amount" money value={amount} onChange={(v) => { setAmount(v); setError(''); }} />
         <DateBox label={salary ? 'Next pay day' : 'Next date'} value={due} onChange={setDue} />
       </div>

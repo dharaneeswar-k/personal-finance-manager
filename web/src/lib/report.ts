@@ -5,11 +5,11 @@ export type Period = 'WEEK' | 'MONTH' | 'YEAR';
 export type Bar = { from: string; to: string; incomePaise: number; spentPaise: number };
 export type Slice = { id: number | null; name: string; icon: string; colour: string; amountPaise: number; percent: number; beforePaise: number };
 export type Point = { date: string; amountPaise: number };
-/** The two month amounts can be missing in the last data that an older version of the app kept on the phone. */
-export type NetWorth = { totalPaise: number; accountsPaise: number; investmentsPaise: number; owedToMePaise: number; iOwePaise: number; monthPaise?: number; monthGrowthPaise?: number; line: Point[] };
+/** The two month amounts and the loans can be missing in the last data that an older version of the app kept on the phone. */
+export type NetWorth = { totalPaise: number; accountsPaise: number; investmentsPaise: number; owedToMePaise: number; iOwePaise: number; loansPaise?: number; monthPaise?: number; monthGrowthPaise?: number; line: Point[] };
 type Part = { names: string[]; amountPaise: number };
 type Ready = {
-  ready: true; from: string; until: string; nowPaise: number; income: Part; bills: Part; costs: Part; spendingPaise: number; dailyLimitPaise: number; weeks: number | null;
+  ready: true; from: string; until: string; nowPaise: number; income: Part; bills: Part; loans?: Part; costs: Part; spendingPaise: number; dailyLimitPaise: number; weeks: number | null;
   oneTime: { name: string; amountPaise: number }[]; interestPaise: number; pricedPaise: number; goalsPaise: number; savedPerMonthPaise: number; thenPaise: number; line: Point[];
 };
 export type YearAhead = Ready | { ready: false; needsSalary: boolean; needsLimit: boolean };

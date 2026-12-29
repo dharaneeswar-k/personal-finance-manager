@@ -31,9 +31,10 @@ export function Worth() {
   ];
   const owe: RowItem[] = [
     ...money.filter((a) => a.balancePaise < 0).map(row),
+    ...(w.loansPaise ? [{ to: '/plan/loans', icon: 'loan', name: 'Loans', text: 'Left to pay back', paise: whole(w.loansPaise) }] : []),
     ...(w.iOwePaise ? [{ to: '/plan/people', icon: 'family', name: 'You owe friends', text: 'Lent and borrowed', paise: whole(w.iOwePaise) }] : []),
   ];
-  const minus = money.reduce((s, a) => s + Math.max(0, -a.balancePaise), 0) + w.iOwePaise;
+  const minus = money.reduce((s, a) => s + Math.max(0, -a.balancePaise), 0) + w.iOwePaise + (w.loansPaise ?? 0);
   const change = whole(w.monthPaise ?? 0), grown = whole(w.monthGrowthPaise ?? 0);
   const saved = goals.data.reduce((s, g) => s + g.savedPaise, 0), perMonth = goals.data.reduce((s, g) => s + g.perMonthPaise, 0);
   const big = rupees(whole(w.totalPaise));
@@ -53,7 +54,7 @@ export function Worth() {
       {w.line.length > 1 && <section><h2 className="title">Till now</h2><div className="glass thing mt"><WorthLine line={w.line} label="Your net worth till now" day={(d) => (d === w.line.at(-1)!.date ? 'Today' : fullDay(d))} /></div></section>}
       <OneYear />
       <section id="own"><h2 className="title">You own</h2><RowList rows={own} /></section>
-      <section id="owe"><h2 className="title">You owe</h2>{owe.length > 0 ? <RowList rows={owe} /> : <p className="soft under">Nothing. No card bill, no loan from a friend.</p>}</section>
+      <section id="owe"><h2 className="title">You owe</h2>{owe.length > 0 ? <RowList rows={owe} /> : <p className="soft under">Nothing. No card bill, no EMI, no loan from a friend.</p>}</section>
       <section>
         <h2 className="title">Saving for</h2>
         <RowList rows={[{ to: '/plan/goals', icon: 'gift', name: 'Goals', text: goals.data.length ? perMonth ? <>Save <Amt>{rupees(perMonth)}</Amt> a month</> : 'All reached' : 'A bike, a trip, an emergency fund', paise: goals.data.length ? saved : undefined },

@@ -31,6 +31,7 @@ function Sum({ y }: { y: Extract<YearAhead, { ready: true }> }) {
   const rows: [string, ReactNode, number][] = [
     ['Money in', y.income.names.join(', '), y.income.amountPaise],
     ...(y.bills.amountPaise ? [['Bills', y.bills.names.join(', '), -y.bills.amountPaise] as [string, ReactNode, number]] : []),
+    ...(y.loans?.amountPaise ? [['Loan interest', `Only the interest: ${y.loans.names.join(', ')}`, -y.loans.amountPaise] as [string, ReactNode, number]] : []),
     ...(y.costs.amountPaise ? [['Big costs', y.costs.names.join(', '), -y.costs.amountPaise] as [string, ReactNode, number]] : []),
     ['Other spending', <><Amt>{aDay}</Amt> a day, {y.weeks ? `last ${y.weeks} weeks` : 'your limit'}</>, -y.spendingPaise],
     ...(y.interestPaise ? [['Interest', 'From your fixed deposits', y.interestPaise] as [string, ReactNode, number]] : []),
