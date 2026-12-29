@@ -59,7 +59,7 @@ class CoachTest extends ApiTest {
         assertThat(c.<String>get("$.month.from")).isEqualTo("NOTHING");
         assertThat(c.<List<String>>get("$.tips[*].key")).startsWith("SALARY", "BALANCE");
         for (String page : List.of("ahead", "tips", "health", "learned", "why", "save", "week", "prices", "goals", "challenges")) assertThat(send("GET", "/api/coach/" + page, null).status()).as(page).isEqualTo(200);
-        assertThat(send("GET", "/api/coach/what-if?salary=0", null).<String>get("$.code")).isEqualTo("NO_SPENDING");
+        assertThat(send("GET", "/api/coach/what-if?salary=0", null).<Object>get("$.now")).isNull();
         for (String q : List.of("how much did i spend", "why did i spend more", "can i afford 500", "how much can i spend today", "will my money last", "next bill", "net worth", "my balance", "where can i save", "how much did i save", "how are my goals",
                 "what if i lose my job", "how am i doing", "how much came in", "which loan should i close first", "can i take a new loan", "what are my habits", "my subscriptions", "how are my investments", "what is my gold worth", "what is inflation", "which stock should i buy",
                 "how much is my card bill", "who owes me money", "how was my week", "give me a challenge", "what can i ask", "biggest expense", "how many times did i pay")) assertThat(ask(q).<String>get("$.topic")).as(q).isNotNull();
@@ -142,6 +142,17 @@ class CoachTest extends ApiTest {
         at("2027-01-25", "10:00");
         assertThat(send("GET", "/api/coach/tips", null).<List<String>>get("$[*].key")).as("15 days later").contains(key);
         assertThat(send("POST", "/api/coach/tips/answer", "{\"key\":\"drop table\",\"answer\":\"LATER\"}").status()).isEqualTo(400);
+    }
+
+    @Test
+    void aDangerHeHidesComesBackTheNextDay() throws Exception {
+        aLife(9500);
+        String key = send("GET", "/api/coach/tips", null).get("$[0].key");
+        assertThat(key).startsWith("SHORT:");
+        send("POST", "/api/coach/tips/answer", "{\"key\":\"" + key + "\",\"answer\":\"WRONG\"}");
+        assertThat(send("GET", "/api/coach/tips", null).<List<String>>get("$[*].key")).doesNotContain(key);
+        at("2027-01-11", "09:00");
+        assertThat(send("GET", "/api/coach/tips", null).<String>get("$[0].key")).isEqualTo(key);
     }
 
     @Test

@@ -37,12 +37,12 @@ class Learned {
         Habits.weekday(s.today(), spent).ifPresent(w -> {
             String day = w.day().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
             habits.add(new Habit("WEEKDAY", "calendar", "You spend the most on " + day + "s", about(w.amount()) + " on a " + day + ", " + about(w.others()) + " on other days.",
-                    List.of(Line.of("A " + day, w.amount()), Line.of("Other days", w.others()), Line.of("Weeks counted", Integer.toString(weeks))), null));
+                    List.of(Line.near("A " + day, w.amount()), Line.near("Other days", w.others()), Line.of("Weeks counted", Integer.toString(weeks))), null));
         });
         Habits.afterSalary(spent, since).ifPresent(a -> habits.add(new Habit("AFTER_SALARY", "income", "You spend more after your salary", about(a.amount()) + " a day in the first week, " + about(a.others()) + " a day later.",
-                List.of(Line.of("First 7 days", a.amount()), Line.of("Other days", a.others()), Line.of("Weeks counted", Integer.toString(weeks))), new Go("Split it on pay day", "/payday"))));
-        if (weeks >= 2) Habits.small(paid, days).ifPresent(m -> habits.add(new Habit("SMALL", "wallet", "Small payments add up", m.count() + " payments of ₹100 or less: about " + about(m.perMonth()) + " a month.",
-                List.of(Line.of(m.count() + " payments", m.total()), Line.of("In 30 days", m.perMonth())), null)));
+                List.of(Line.near("First 7 days", a.amount()), Line.near("Other days", a.others()), Line.of("Weeks counted", Integer.toString(weeks))), new Go("Split it on pay day", "/payday"))));
+        if (weeks >= 2) Habits.small(paid, days).ifPresent(m -> habits.add(new Habit("SMALL", "cash", "Small payments add up", m.count() + " payments of ₹100 or less: about " + about(m.perMonth()) + " a month.",
+                List.of(Line.of(m.count() + " payments", m.total()), Line.near("In 30 days", m.perMonth())), null)));
         if (weeks >= 2) Habits.night(paid).ifPresent(n -> habits.add(new Habit("NIGHT", "night", "You spend at night", n.percent() + "% of your daily spending is after 10 at night.",
                 List.of(Line.of(n.count() + " payments after 10", n.total())), null)));
         favourite(paid, days).ifPresent(habits::add);
@@ -75,7 +75,7 @@ class Learned {
             long total = Story.sum(e.getValue());
             int n = e.getValue().size();
             return new Habit("FAVOURITE", "shopping", "Your favourite is " + e.getKey(), n + " times, " + about(total / n) + " each: about " + about(total * 30 / Math.max(1, days)) + " a month.",
-                    List.of(Line.of(n + " payments", total), Line.of("In 30 days", total * 30 / Math.max(1, days))), new Go("See them", "/history?q=" + java.net.URLEncoder.encode(e.getKey(), java.nio.charset.StandardCharsets.UTF_8)));
+                    List.of(Line.of(n + " payments", total), Line.near("In 30 days", total * 30 / Math.max(1, days))), new Go("See them", "/history?q=" + java.net.URLEncoder.encode(e.getKey(), java.nio.charset.StandardCharsets.UTF_8)));
         });
     }
 

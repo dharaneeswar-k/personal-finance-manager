@@ -23,14 +23,14 @@ class WhatIf {
 
     /**
      * salary: his regular income in percent, 100 is as now and 0 is none. spend: his daily spending in percent. prices: how much everything gets dearer in a year, in percent.
-     * emiPaise for months: a new EMI. buyPaise: one big buy today. savePaise: put away every month.
+     * emiPaise for months: a new EMI. buyPaise: one big buy today.
      */
     record Ask(Integer salary, Integer spend, Integer prices, Long emiPaise, Integer months, Long buyPaise) {}
 
     record Step(LocalDate date, long amountPaise) {}
     /** steps: his accounts, today and after each month. lowest: the worst day of the year. emptyOn: the first day with less than nothing. safe: in how many of 100 runs it never goes below zero, null with too few weeks. */
     record Year(List<Step> steps, long endPaise, Step lowest, LocalDate emptyOn, Integer safe) {}
-    /** perDayPaise: the usual spending it counts with. weeks: from how many weeks of entries, null when it is his daily limit. */
+    /** perDayPaise: the usual spending it counts with. weeks: from how many weeks of entries, null when it is his daily limit. now and then are null when nothing is known about his spending. */
     record View(Year now, Year then, long perDayPaise, Integer weeks, long incomePaise, long billsPaise) {}
 
     private final Outlook outlook;
@@ -52,7 +52,7 @@ class WhatIf {
         LocalDate today = s.today(), end = today.plusMonths(Ahead.MONTHS);
         long have = outlook.have();
         var u = usual.of(today, undiyal.view().today().limitPaise());
-        if (u == null) throw ApiException.bad("NO_SPENDING", "Set a daily limit first. Then I can look one year ahead.");
+        if (u == null) return new View(null, null, 0, null, 0, 0); // no daily limit and too few entries: there is nothing to count with
         List<Sure> comes = outlook.comes(end), goes = outlook.goes(end);
         List<Flow> then = new ArrayList<>();
         comes.forEach(c -> then.add(new Flow(Outlook.day(today, c.date()), c.amountPaise() * salary / FULL)));

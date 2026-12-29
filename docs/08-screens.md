@@ -108,6 +108,14 @@ Three parts with a switch at the top: History, Budgets, Reports.
 - "Can I take this EMI?", "Is no-cost EMI free?" and "Which loan to close first?"
 - Never asks for a loan number or a password
 
+## Money coach
+
+- The violet card: what is left before the next salary, the range, and if there is enough for the first payment that is not safe. A tap opens the day by day line. Before there is enough to count: how many weeks it still needs
+- "Do this first": three tips, the first one open with its sum and its button. "2 more" opens all
+- The question box with example questions to tap. The answer comes under it, with its sum
+- "About you" and "Try it with numbers": two lists that open the pages. All pages are in `docs/16-money-coach.md`
+- The page of a fund has "What it did before": growth over 1, 3, 5 and 10 years, the worst, middle and best 12 months, and what his SIP could have become. It says that the past does not come back
+
 ## Add budget (opens from the dashed tile on Home)
 
 - Name, picture icon, monthly limit, and the switch "Counts in my daily limit"

@@ -38,6 +38,9 @@ Money columns are `BIGINT` paise. Times are `TIMESTAMPTZ`; each transaction also
 | `sip` | id, investment_id, amount, day_of_month, account_id, next_due |
 | `price` | symbol or scheme_code, price_date, price (`NUMERIC(18,4)`), source; unique by code, date and source |
 | `gold_fund` | scheme_code, nav_date, nav: every gold fund on every market day. His gold follows them |
+| `fund_month` | code, month, nav: his funds at the end of each month. Empty nav: not in the file of that month |
+| `coach_answer`, `coach_phrase`, `challenge` | Tips he used or hid, new ways to ask, one week challenges |
+| `outside_number` | code, day, value, source: how much prices rise in India |
 | `favourite` | name, amount, category, account |
 | `ingest_token` | token_hash, created_at, last_used_at, revoked_at |
 
@@ -75,6 +78,12 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `GET /dues` | Bills and card bills of the next 30 days in one list, what he has, and how much would be missing |
 | `GET /net-worth` | What he owns minus what he owes, its parts, the change this month, and a line with a point for each day or week |
 | `GET /net-worth/year` | One year ahead, with every part of the sum, or what is missing for it |
+| `GET /coach`, `/coach/ahead`, `/tips`, `/health`, `/learned`, `/why`, `/save`, `/week?ago=`, `/goals` | The money coach, one call for each page |
+| `GET /coach/what-if` | One year with another salary, spending, prices, EMI or buy |
+| `POST /coach/ask` | `{"text": "swiggy last month"}`. The answer with its sum, or up to three meanings |
+| `POST /coach/tips/answer`, `/tips/undo` | Used, not now, not useful |
+| `GET /coach/challenges`, `POST`, `DELETE /{id}` | One week challenges |
+| `GET /investments/{id}/past` | What a fund did: growth, every 12 months in a row, and what his SIP could have become |
 | `GET /reports/summary?from&to`, `/reports/by-category`, `/reports/net-worth` | Reports |
 | `POST /import/preview`, `POST /import/confirm` | Statement import, always shown before saving |
 | `GET /export.csv`, `GET /export.xlsx` | Export |

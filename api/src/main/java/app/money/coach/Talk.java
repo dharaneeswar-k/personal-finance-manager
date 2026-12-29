@@ -17,6 +17,11 @@ final class Talk {
             return new Line(name, paise, null);
         }
 
+        /** For an average: paise in it would look exact. */
+        static Line near(String name, long paise) {
+            return of(name, Math.round(paise / 100.0) * 100);
+        }
+
         static Line of(String name, String text) {
             return new Line(name, null, text);
         }

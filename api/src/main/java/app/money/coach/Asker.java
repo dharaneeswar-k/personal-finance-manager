@@ -389,14 +389,14 @@ class Asker {
         if (want != null) {
             if (left == null || left <= 0) return say(Topic.GOAL, "I cannot say when yet", left == null ? "I need one whole month of entries with your salary, to see what is left over." : "In your last months nothing was left over.", List.of(), new Go("Where can I save?", "/coach/save"));
             long months = Math.ceilDiv(want, left);
-            return say(Topic.GOAL, "In about " + (months == 1 ? "1 month" : months + " months"), "If all that is left over goes into it.", List.of(Line.of("It costs", want), Line.of("Left over in a month", left)), new Go("Add this goal", "/plan/goals/new"));
+            return say(Topic.GOAL, "In about " + (months == 1 ? "1 month" : months + " months"), "If all that is left over goes into it.", List.of(Line.of("It costs", want), Line.near("Left over in a month", left)), new Go("Add this goal", "/plan/goals/new"));
         }
         var open = goals.goals().stream().filter(g -> g.savedPaise() < g.targetPaise()).toList();
         if (open.isEmpty()) return say(Topic.GOAL, "You have no open goal", "Add one with an amount and a day. Then I tell you if you are on time.", List.of(), new Go("Add a goal", "/plan/goals/new"));
         var g = open.stream().filter(x -> a.q().rest().contains(x.name().toLowerCase(Locale.ENGLISH))).findFirst().orElse(open.getFirst());
         var pace = Paces.of(g, a.today());
         return say(Topic.GOAL, pace.on() == null ? g.name() + " does not move" : g.name() + ": " + Talk.day(pace.on(), a.today()), pace.on() == null ? "Nothing went in for a while." : "At your speed. You wanted it on " + Talk.day(g.targetDate(), a.today()) + ".",
-                List.of(Line.of("Still missing", g.targetPaise() - g.savedPaise()), Line.of("You put in, in a month", pace.perMonthPaise()), Line.of("It needs, in a month", g.perMonthPaise())), new Go("See all goals", "/coach/goals"));
+                List.of(Line.of("Still missing", g.targetPaise() - g.savedPaise()), Line.near("You put in, in a month", pace.perMonthPaise()), Line.near("It needs, in a month", g.perMonthPaise())), new Go("See all goals", "/coach/goals"));
     }
 
     private Answer noSalary(Asked a) {
@@ -405,7 +405,7 @@ class Asker {
         List<Line> sum = new ArrayList<>(List.of(Line.of("In your accounts", r.accounts())));
         if (r.deposits() > 0) sum.add(Line.of("Fixed deposits", r.deposits()));
         if (r.cards() > 0) sum.add(Line.of("Owed on cards", -r.cards()));
-        sum.add(Line.of("You need in a month", r.needs()));
+        sum.add(Line.near("You need in a month", r.needs()));
         return say(Topic.NOSALARY, "Your money lasts " + Talk.tenths(r.tenths()) + " months", "With your bills, EMIs and usual spending, and no salary. Funds and shares are not counted, because their price can fall.", sum, new Go("See it on a line", "/coach/what-if?salary=0"));
     }
 
@@ -431,7 +431,7 @@ class Asker {
         long saves = o.now().interestPaise() - o.rate().interestPaise();
         String name = o.rate().ends().getFirst().name();
         return say(Topic.LOAN, o.loans() == 1 ? rupees(extra) + " more a month saves " + about(saves) : "The highest interest first saves the most", (o.loans() == 1 ? "" : "With " + rupees(extra) + " more a month, " + name + " is over first. ") + "Now you are free on " + Talk.day(o.now().freeOn(), a.today()) + ", then on " + Talk.day(o.rate().freeOn(), a.today()) + ".",
-                List.of(Line.of("Interest as it is now", o.now().interestPaise()), Line.of("With " + rupees(extra) + " more", o.rate().interestPaise()), Line.of("You save", saves)), new Go("See both ways", "/plan/loans/order?extra=" + extra));
+                List.of(Line.near("Interest as it is now", o.now().interestPaise()), Line.near("With " + rupees(extra) + " more", o.rate().interestPaise()), Line.near("You save", saves)), new Go("See both ways", "/plan/loans/order?extra=" + extra));
     }
 
     private Answer emi(Asked a) {

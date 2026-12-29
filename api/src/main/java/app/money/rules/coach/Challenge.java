@@ -10,19 +10,18 @@ public final class Challenge {
 
     /**
      * A limit for a week that he can reach: between his usual week and his best weeks. wins: how many of the last three he won.
-     * Easy: only a little below usual. Hard: like the best quarter of his weeks. In steps of ₹10.
+     * Easy: only a little below usual. Hard: like the best quarter of his weeks. In steps of ₹10. 0 when there is no goal below his usual week.
      */
     public static long target(long[] weeks, int wins) {
-        long[] sorted = Arrays.stream(weeks).filter(w -> w > 0).sorted().toArray();
-        if (sorted.length == 0) return 0;
-        long usual = sorted[sorted.length / 2], best = sorted[sorted.length / 4];
+        if (weeks.length == 0) return 0;
+        long usual = Better.usual(weeks), best = Arrays.stream(weeks).sorted().toArray()[weeks.length / 4];
         long step = switch (Math.clamp(wins, 0, 3)) {
             case 0 -> 90;
             case 1 -> 85;
             case 2 -> 80;
             default -> 75;
         };
-        return Math.max(10_00, Math.max(Math.min(best, usual * 95 / 100), usual * step / 100) / 1000 * 1000);
+        return Math.max(Math.min(best, usual * 95 / 100), usual * step / 100) / 1000 * 1000;
     }
 
     /** over: the week has ended. A limit is lost as soon as it is passed. */

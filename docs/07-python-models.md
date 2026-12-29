@@ -46,6 +46,10 @@ For each category, compare the amount with its usual level using the median and 
 - Load only model files made by this project. Keep the last 3 versions, and make going back easy.
 - His data is never uploaded to any outside service.
 
+## Why the money coach is not here
+
+Its looking ahead, habits and question box are in the Java part, `rules/coach`. They need his ledger, they are small, and the free Render server has too little memory for a second model. See `docs/16-money-coach.md`.
+
 ## Until he has data
 
 Write the code and test it with made-up data in `ml/tests/fixtures`, clearly named as made up. Do not report scores from made-up data as if they were real. Leave the model switched off and tell him how many more checked transactions it needs.

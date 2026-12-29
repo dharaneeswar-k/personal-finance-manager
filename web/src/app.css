@@ -194,6 +194,31 @@ select.chip option { color: var(--ink); background: #fff; }
 .thing-bar > span { display: block; height: 8px; border-radius: 4px; }
 .under { margin-top: 8px; }
 
+/* Money coach */
+a.card { display: block; }
+.card-lines { display: grid; gap: 6px; font-size: 15px; line-height: 1.4; color: var(--on-card); }
+.card-lines .amt, .card-lines b { flex: none; color: #fff; font-weight: 600; }
+.near { margin-right: 10px; font-size: 20px; font-weight: 500; letter-spacing: 0; color: var(--on-card); }
+.sum { display: grid; gap: 6px; padding: 4px 0; }
+.thing > .sum { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.centre-end { text-align: right; }
+.turn { transform: rotate(90deg); }
+.turn.up { transform: rotate(-90deg); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.acts .link { padding: 0 4px; }
+.acts .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ask { display: flex; gap: 10px; align-items: center; }
+.ask > .box { flex: 1; min-width: 0; }
+.ask > .chip { height: 60px; border-radius: 30px; }
+.mark { flex: none; font-size: 15px; font-weight: 600; }
+.mark.good { color: var(--in); }
+.mark.look { color: var(--loss); }
+.mark.unknown { color: var(--ink-soft); font-weight: 500; }
+.live { scroll-margin: 90px 0 120px; }
+.live:empty { margin-top: -12px; }
+.k-before { background: #A99BD9; margin-left: 10px; }
+.range-text { min-height: 20px; }
+
 /* Investments, from ui-reference/investments.html and add-fd.html */
 .between { display: flex; justify-content: space-between; }
 .own-line { margin-top: 14px; }

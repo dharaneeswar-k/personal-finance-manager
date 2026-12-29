@@ -103,6 +103,8 @@ class CoachRulesTest {
         assertThat(w).isEqualTo(new Better.Weeks(800_00, 600_00, 866_00, 4));
         assertThat(Better.of(new long[] {500_00, 500_00, 500_00, 500_00})).as("nothing to gain").isEmpty();
         assertThat(Better.of(new long[] {500_00, 100_00, 500_00})).as("too few weeks").isEmpty();
+        assertThat(Better.of(new long[] {990_00, 0, 250_00, 0, 990_00, 0, 250_00, 0})).as("bought now and then: no usual week").isEmpty();
+        assertThat(Better.of(new long[] {600_00, 500_00, 9000_00, 400_00, 600_00}).orElseThrow().usual()).as("one expensive week changes nothing").isEqualTo(600_00);
     }
 
     @Test
@@ -118,7 +120,9 @@ class CoachRulesTest {
     @Test
     void aChallengeHeCanWin() {
         long[] weeks = {800_00, 1200_00, 700_00, 900_00, 1000_00, 1100_00};
-        assertThat(Challenge.target(weeks, 0)).as("middle week 1000, 90% of it").isEqualTo(900_00);
+        assertThat(Challenge.target(new long[] {990_00, 0, 250_00, 0, 990_00, 0, 250_00, 0}, 0)).as("never more than his usual week").isLessThan(125_00);
+        assertThat(Challenge.target(new long[] {0, 0, 0, 500_00}, 0)).as("no goal").isZero();
+        assertThat(Challenge.target(weeks, 0)).as("the middle of 700 to 1200 is 950, 90% of it is 855").isEqualTo(850_00);
         assertThat(Challenge.target(weeks, 3)).as("harder after three wins, but not below his good weeks").isEqualTo(800_00);
         assertThat(Challenge.spendLess(900_00, 901_00, false)).isEqualTo(State.LOST);
         assertThat(Challenge.spendLess(900_00, 900_00, true)).isEqualTo(State.WON);

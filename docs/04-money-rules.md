@@ -158,6 +158,10 @@ One salary is split on the day it comes, and lasts until the day before the next
 - In today's money: `amount / (1 + price rise) ^ years`
 - The return is what he types. The page says it is a guess, that he can lose money, and that tax and charges are not counted. It never names a fund. Code and tests: `web/src/lib/sip.ts`
 
+## Money coach
+
+All its rules are in `docs/16-money-coach.md`. It uses the same words as here: daily spending is what counts in the daily limit, so bills, EMIs, investments and money lent are never in "what you spend".
+
 ## Can I afford this?
 
 `free money` = total in bank and cash, minus bills, EMIs, card bills and SIPs due before the next salary, minus goal savings planned this month (while a pay month runs: only its parts that are not ticked yet), minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

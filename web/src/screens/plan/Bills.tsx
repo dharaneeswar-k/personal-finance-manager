@@ -69,22 +69,32 @@ export function BillForm() {
   if (!bills.data || !accounts.data || !categories.data) return <div className="screen"><BackHeader title={title} /><Wait error={bills.error ?? accounts.error ?? categories.error} retry={() => { bills.refetch(); accounts.refetch(); categories.refetch(); }} /></div>;
   const bill = bills.data.find((b) => b.id === Number(id));
   if (id !== 'new' && !bill) return <div className="screen"><BackHeader title={title} /><div className="glass empty"><div className="label">This bill is gone</div></div></div>;
-  return <Form key={id} bill={bill} title={title} salary={salary} />;
+  return <Form key={id} bill={bill} title={title} salary={salary} found={id === 'new' ? fromLink(params) : {}} />;
 }
 
-function Form({ bill, title, salary }: { bill?: Bill; title: string; salary: boolean }) {
+/** What the money coach found already, such as a payment that comes back every month. He still looks at it and saves it. */
+type Found = { name?: string; amount?: number; due?: string; repeats?: Repeat; category?: number };
+function fromLink(params: URLSearchParams): Found {
+  const amount = Number(params.get('amount')), due = params.get('due') ?? '';
+  return {
+    name: params.get('name')?.slice(0, 40), amount: Number.isSafeInteger(amount) && amount > 0 ? amount : undefined, due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : undefined,
+    repeats: REPEATS.find((r) => r.id === params.get('repeats'))?.id, category: Number(params.get('category')) || undefined,
+  };
+}
+
+function Form({ bill, title, salary, found }: { bill?: Bill; title: string; salary: boolean; found: Found }) {
   const back = useBack();
   const accounts = useAccounts();
   const categories = useCategories();
   const { busy, error, setError, save } = useSave();
   const [moneyIn, setMoneyIn] = useState(bill?.moneyIn ?? salary);
-  const [name, setName] = useState(bill?.name ?? (salary ? 'Salary' : ''));
-  const [amount, setAmount] = useState(bill ? toInput(bill.amountPaise) : '');
-  const [category, setCategory] = useState(bill?.categoryId ?? (salary ? usable(categories.data).find((c) => c.kind === 'INCOME' && c.name === 'Salary')?.id : null) ?? null);
+  const [name, setName] = useState(bill?.name ?? found.name ?? (salary ? 'Salary' : ''));
+  const [amount, setAmount] = useState(bill || found.amount ? toInput(bill?.amountPaise ?? found.amount!) : '');
+  const [category, setCategory] = useState(bill?.categoryId ?? found.category ?? (salary ? usable(categories.data).find((c) => c.kind === 'INCOME' && c.name === 'Salary')?.id : null) ?? null);
   const accountList = usable(accounts.data, bill?.accountId).filter((a) => a.type !== 'INVESTMENT');
   const [account, setAccount] = useState(bill?.accountId ?? accountList[0]?.id ?? null);
-  const [repeats, setRepeats] = useState<Repeat>(bill?.repeats ?? 'MONTHLY');
-  const [due, setDue] = useState(bill?.nextDue ?? indiaToday());
+  const [repeats, setRepeats] = useState<Repeat>(bill?.repeats ?? found.repeats ?? 'MONTHLY');
+  const [due, setDue] = useState(bill?.nextDue ?? found.due ?? indiaToday());
   const [remind, setRemind] = useState(bill?.remindDays ?? (salary ? 0 : 3));
   const items = usable(categories.data, category).filter((c) => c.kind === (moneyIn ? 'INCOME' : 'EXPENSE'));
   const submit = () => {

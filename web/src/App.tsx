@@ -9,7 +9,17 @@ import { forget, useOffline } from './lib/offline';
 import { Add } from './screens/Add';
 import { BankSms } from './screens/BankSms';
 import { Check } from './screens/Check';
-import { Coach } from './screens/Coach';
+import { AheadPage } from './screens/coach/AheadPage';
+import { ChallengePage } from './screens/coach/ChallengePage';
+import { Coach } from './screens/coach/Coach';
+import { GoalsPage } from './screens/coach/GoalsPage';
+import { HealthPage } from './screens/coach/HealthPage';
+import { LearnedPage } from './screens/coach/LearnedPage';
+import { SavePage } from './screens/coach/SavePage';
+import { TipsPage } from './screens/coach/TipsPage';
+import { WeekPage } from './screens/coach/WeekPage';
+import { WhatIfPage } from './screens/coach/WhatIfPage';
+import { WhyPage } from './screens/coach/WhyPage';
 import { Entry } from './screens/Entry';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
@@ -103,6 +113,16 @@ function Private() {
       <Route path="/payday/past" element={<PastMonths />} />
       <Route path="/plan" element={<Plan />} />
       <Route path="/coach" element={<Coach />} />
+      <Route path="/coach/ahead" element={<AheadPage />} />
+      <Route path="/coach/tips" element={<TipsPage />} />
+      <Route path="/coach/health" element={<HealthPage />} />
+      <Route path="/coach/week" element={<WeekPage />} />
+      <Route path="/coach/learned" element={<LearnedPage />} />
+      <Route path="/coach/why" element={<WhyPage />} />
+      <Route path="/coach/save" element={<SavePage />} />
+      <Route path="/coach/what-if" element={<WhatIfPage />} />
+      <Route path="/coach/challenge" element={<ChallengePage />} />
+      <Route path="/coach/goals" element={<GoalsPage />} />
       <Route path="/worth" element={<Worth />} />
       <Route path="/dues" element={<Navigate to="/plan" replace />} />
       <Route path="/budget/new" element={<NewBudget />} />

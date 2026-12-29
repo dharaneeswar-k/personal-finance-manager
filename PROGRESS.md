@@ -2,7 +2,7 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 2.0. Done: 1 menu and Home, 2 Net worth, 3 loans and EMIs, 4a the menu with seven places and Pay day. Now: 4b the Money coach. Then: 5 easier Settings and first setup
+**Current phase:** 2.0. Done: 1 menu and Home, 2 Net worth, 3 loans and EMIs, 4a the menu with seven places and Pay day. 4b the Money coach. Next: 5 easier Settings and first setup
 **Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
@@ -28,6 +28,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, his extra wish. Gold price | Done on sample data. The first real change shows after the next market day | He types the shop price once, then it moves with the gold funds in AMFI's file. Change since the last market day, in a week, in a month, a line, the sum, and a notification from 2%. Fund names no longer end in ";;": AMFI added two columns. `GoldMarketTest`, `AmfiPricesTest`, `InvestmentTest`, `e2e/gold.spec.ts`, `e2e/screenshots/phase-16/` |
 | 2.0, step 3. Loans and EMIs | Done on sample data, not seen on the iPhone yet | Track, pay, pay early, close, new rate, all EMIs as a sheet. "Can I take this EMI?", no-cost EMI, which loan first. EMIs are in Dues, Home, Net worth, the year ahead, the month forecast and "Can I afford this?". `LoanPlanTest`, `LoanChoicesTest`, `LoanTest`, `e2e/loan.spec.ts`, `e2e/screenshots/phase-17/`. The new tables were put on a copy of the version 9 database |
 | 2.0, step 4a. Seven places in the menu, Plan, Pay day | Done on sample data, not seen on the iPhone yet | The salary is split when it comes: must pay, save, invest, and an amount for each day. `SalarySplitTest`, `PayDayTest`, `web/src/lib/payday.test.ts`, `e2e/payday.spec.ts`, `e2e/screenshots/phase-18/`. Dues is now the page Plan, with goals and budgets |
+| 2.0, step 4b. Money coach | Done on sample data, not seen on the iPhone yet | Looks ahead with chances and checks itself on his old weeks, tips with one button each, health check, habits, why more or less, where to save, what if, one week challenges, a question box, and what his funds did before. All in the app, no AI service. `docs/16-money-coach.md`, `rules/coach` tests, `CoachTest`, `OutsideNumbersTest`, `OldPricesTest`, `e2e/coach.spec.ts`, `e2e/screenshots/phase-19/` |
 
 Browser tests: 51 pass in Chromium, 29 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
 Backend: 240 tests. Python: 12. Web units: 16.
@@ -130,6 +131,12 @@ Credit cards (asked for on 28 December):
 - SIP calculator starts with ₹5,000, 10 years, 12% and prices up 6%. Only a start, he changes them
 - The browser tests now fail when any text runs out of its card, not only when the page moves sideways
 - After a split or bonus, the old prices of that stock change with it, so the line does not jump
+- The coach counts with plain Java in the app, not with an AI service and not in Python: free, private, and small enough for Render
+- With less than 4 weeks of entries the coach counts with his daily limit and shows no chances
+- "Good" and "Look here" in the health check use common rules of thumb: 3 months of money, 20% saved, EMIs under 40%, cards under 30%
+- "Not now" hides a tip for 2 weeks, "Not useful" for a year. A payment that is not safe always comes back the next day
+- The question box understands English only. It shows up to three meanings when it is not sure
+- The app downloads old fund prices for all funds, 6 months every 6 hours, so AMFI does not learn which funds he has
 
 Render (asked for on 28 December):
 
@@ -139,6 +146,10 @@ Render (asked for on 28 December):
 
 ## Known problems
 
+- `compare.mjs investments` sometimes says 0.436%. The app's picture is the same each time; the reference page sometimes draws one card edge half a pixel lower. Run it again
+- The World Bank and AMFI history addresses were never read from this workspace, its network blocks them. The readers are tested on made-up answers in the published layout. The log on Render shows if they work
+- The coach was only tried on made-up weeks. How well it looks ahead for him is shown on its own page, after about 6 weeks of entries
+- Pongal and Deepavali are written in the app up to January 2028
 - The live AMFI price file was never read here: this workspace's network blocks `portal.amfiindia.com`. The reader is tested on made-up rows in the published layout. The first evening online will show if it works
 - Bank statement layouts are guessed from column names. Not checked with a real file from any of the three banks
 - A real push from Apple was not tried. The encryption matches the example in the standard, and sending was tested against a stand-in

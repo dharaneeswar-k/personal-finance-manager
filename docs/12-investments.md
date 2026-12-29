@@ -85,6 +85,8 @@ Checked on 27 December 2026. Check again when you build it.
 - Reject strange jumps, more than 40% in a day, and ask him. It may be a split.
 - Send only what is needed: download the full file, and do not send his holdings to anyone.
 
+- Old month-end prices of his funds come from AMFI's history file, for "What it did before". The whole file is downloaded and only his funds are kept.
+
 ## Investments screen
 
 - Worth today = total of today's values. Profit = worth today minus put in. If it is a loss, say "Loss" and show a minus sign.

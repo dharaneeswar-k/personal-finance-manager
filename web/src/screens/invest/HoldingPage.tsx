@@ -9,6 +9,7 @@ import { whole, type HoldingDetail } from '../../lib/invest';
 import { rupees, signed, toInput, toPaise } from '../../lib/money';
 import { inDays } from '../../lib/plan';
 import { toCount } from './AddHolding';
+import { FundPast } from './FundPast';
 import { GoldPrice } from './GoldPrice';
 import { SipDone } from './SipDone';
 
@@ -51,6 +52,7 @@ function Open({ id, d }: { id: number; d: HoldingDetail }) {
       </div>
       {d.priceOld && <p className="soft">There is no new price since {longDay(d.priceDate!)}. You can type one.</p>}
       {d.gold && <GoldPrice gold={d.gold} gramPaise={Math.round((d.price ?? 0) * 100)} />}
+      {h.type === 'FUND' && <FundPast id={id} />}
       {sip && sip.inDays <= 0 && <SipDone key={sip.nextDue} id={id} sip={sip} />}
       <Chips<Action | ''> label="What do you want to do?" small items={actions} value={action ?? ''} onChange={(a) => { setAction(a === action ? null : a as Action); setError(''); }} />
       {action && <ActionForm key={action} action={action} id={id} d={d} busy={busy} save={save} setError={setError} done={() => setAction(null)} />}

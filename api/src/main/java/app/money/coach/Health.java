@@ -50,14 +50,14 @@ class Health {
     }
 
     private static Check badDays(Facts.Reach r) {
-        String name = "Money for bad days", goal = MONTHS + " months";
+        String name = "Money for bad days", goal = MONTHS + " months or more";
         if (r.tenths() == null) return new Check("BAD_DAYS", name, State.UNKNOWN, "Not known yet", goal, List.of(Line.of("Missing", "Your daily limit, or 4 weeks of entries")), new Go("Set a daily limit", "/undiyal"));
         List<Line> sum = new ArrayList<>(List.of(Line.of("In your accounts", r.accounts())));
         if (r.deposits() > 0) sum.add(Line.of("Fixed deposits", r.deposits()));
         if (r.cards() > 0) sum.add(Line.of("Owed on cards", -r.cards()));
         if (r.bills() > 0) sum.add(Line.of("Bills in a month", r.bills()));
         if (r.emis() > 0) sum.add(Line.of("EMIs in a month", r.emis()));
-        sum.add(Line.of("Usual spending in a month", r.spending()));
+        sum.add(Line.near("Usual spending in a month", r.spending()));
         sum.add(Line.of("It lasts", "%s ÷ %s = %s months".formatted(about(Math.max(0, r.total())), about(r.needs()), Talk.tenths(r.tenths()))));
         boolean good = r.tenths() >= MONTHS * 10L;
         return new Check("BAD_DAYS", name, good ? State.GOOD : State.LOOK, Talk.tenths(r.tenths()) + " months", goal, sum,
@@ -65,7 +65,7 @@ class Health {
     }
 
     private static Check saved(List<Facts.Month> months) {
-        String name = "What you save", goal = SAVE + "% of your money";
+        String name = "What you save", goal = SAVE + "% of your money or more";
         if (months.isEmpty()) return new Check("SAVED", name, State.UNKNOWN, "Not known yet", goal, List.of(Line.of("Missing", "One whole month of entries, with your salary")), new Go("Add your salary", "/plan/bills/new?salary"));
         long in = months.stream().mapToLong(Facts.Month::in).sum(), left = months.stream().mapToLong(Facts.Month::saved).sum(), percent = Math.floorDiv(left * 100, in);
         String of = months.size() == 1 ? "last month" : "in " + months.size() + " months";
@@ -94,7 +94,7 @@ class Health {
     }
 
     private Check limit(LocalDate today) {
-        String name = "Days in your limit", goal = "8 of 10 days";
+        String name = "Days in your limit", goal = "8 of 10 days or more";
         var view = undiyal.view();
         var days = view.days().stream().filter(d -> !d.date().isBefore(today.minusDays(DAYS)) && d.limitPaise() > 0).toList();
         if (days.size() < FEW_DAYS) {
@@ -112,9 +112,9 @@ class Health {
         long need = open.stream().mapToLong(GoalService.GoalView::perMonthPaise).sum();
         Long can = Facts.saved(look.months());
         String name = "Your goals", goal = "enough left over for them";
-        if (can == null) all.add(new Check("GOALS", name, State.UNKNOWN, "Not known yet", goal, List.of(Line.of("They need in a month", need), Line.of("Missing", "One whole month of entries, with your salary")), new Go("See your goals", "/plan/goals")));
+        if (can == null) all.add(new Check("GOALS", name, State.UNKNOWN, "Not known yet", goal, List.of(Line.near("They need in a month", need), Line.of("Missing", "One whole month of entries, with your salary")), new Go("See your goals", "/plan/goals")));
         else all.add(new Check("GOALS", name, can >= need ? State.GOOD : State.LOOK, can >= need ? "On time" : rupees(need - Math.max(0, can)) + " short", goal,
-                List.of(Line.of("They need in a month", need), Line.of("You have left over in a month", can)), new Go("See your goals", "/coach/goals")));
+                List.of(Line.near("They need in a month", need), Line.near("You have left over in a month", can)), new Go("See your goals", "/coach/goals")));
     }
 
     private Check growing(Story s) {

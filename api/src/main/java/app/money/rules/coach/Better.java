@@ -16,12 +16,20 @@ public final class Better {
 
     /** weeks: what he spent in each whole week, the last one first. Weeks before his first entry are not in it. */
     public static Optional<Weeks> of(long[] weeks) {
-        if (weeks.length < LEAST || Arrays.stream(weeks).filter(w -> w > 0).count() < LEAST) return Optional.empty();
+        // Something he buys only now and then, such as shoes, has no usual week.
+        if (weeks.length < LEAST || Arrays.stream(weeks).filter(w -> w > 0).count() * 4 < weeks.length * 3L) return Optional.empty();
         long[] sorted = weeks.clone();
         Arrays.sort(sorted);
         int half = sorted.length / 2;
-        long usual = Arrays.stream(sorted).sum() / sorted.length, better = Arrays.stream(sorted, 0, half).sum() / half;
+        long usual = usual(weeks), better = Arrays.stream(sorted, 0, half).sum() / half;
         long month = (usual - better) * 52 / 12 / 100 * 100;
         return month >= WORTH_IT ? Optional.of(new Weeks(usual, better, month, sorted.length)) : Optional.empty();
+    }
+
+    /** The week in the middle. One very expensive week does not move it. */
+    static long usual(long[] weeks) {
+        long[] sorted = weeks.clone();
+        Arrays.sort(sorted);
+        return (sorted[(sorted.length - 1) / 2] + sorted[sorted.length / 2]) / 2;
     }
 }

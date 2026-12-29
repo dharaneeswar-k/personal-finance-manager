@@ -13,6 +13,8 @@ flowchart LR
   db --> backup["Encrypted backup<br/>every night, second place"]
 ```
 
+Not in the picture: once a day the app downloads fund prices from AMFI, and once a month India's price rise from the World Bank. Nothing about him is sent.
+
 Dotted means the app works on when that part is down.
 
 ## The backend
@@ -25,6 +27,7 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 | `account`, `category`, `transaction` | The ledger. Every number in the app comes from its entries; no total is typed or saved by hand |
 | `loan` | Loans. `LoanBook` is its only door for the other parts: Dues, Net worth, the forecast and "Can I afford this?" ask it and never read its tables |
 | `payday` | One salary: the split, the month and its daily amount. It tells `undiyal` the limit, and asks `plan`, `dues` and `loan` what there is to pay |
+| `coach` | The money coach. It asks the other parts and never writes in their tables. Its maths is in `rules/coach`, see `docs/16-money-coach.md` |
 | `undiyal`, `budget`, `plan`, `people`, `invest`, `report`, `home` | One feature each, on top of the ledger |
 | `sms`, `exchange` | Ways in: bank messages, statements, sheets. Both use the same check for doubles |
 | `insight` | The only part that talks to Python |

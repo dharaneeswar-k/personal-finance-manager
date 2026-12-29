@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { Amt, BackHeader, Box, Problem, Wait } from '../../components/ui';
 import { monthName } from '../../lib/dates';
@@ -8,7 +9,7 @@ import { commas, rupees, toPaise } from '../../lib/money';
 
 /** Some money extra each month: which loan gets it first? Both ways next to each other, he chooses. */
 export function LoanOrder() {
-  const [extra, setExtra] = useState('1,000');
+  const [extra, setExtra] = useState(commas(String(Math.round(Number(useSearchParams()[0].get('extra')) / 100) || 1000)));
   const [way, setWay] = useState<'rate' | 'smallest'>('rate');
   const paise = toPaise(extra || '0') ?? 0;
   const { data: o, error } = useAskFor<Order>(`/loans/order?extraPaise=${paise}`);

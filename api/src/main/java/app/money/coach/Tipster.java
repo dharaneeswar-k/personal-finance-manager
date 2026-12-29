@@ -67,12 +67,12 @@ class Tipster {
 
     private record Answer(String key, String kind, Said said, LocalDate day) {}
 
-    /** The best ones first. What he hid stays away for some time, but never a danger that is new. */
+    /** The best ones first. What he hid stays away for some time, a danger only until the next day. */
     List<Tip> tips(Look look, int most) {
         LocalDate today = look.story().today();
         List<Answer> said = db.sql("select tip_key, kind, answer, day from coach_answer where day > ? order by day").param(today.minusYears(1))
                 .query((rs, n) -> new Answer(rs.getString(1), rs.getString(2), Said.valueOf(rs.getString(3)), rs.getObject(4, LocalDate.class))).list();
-        Set<String> hidden = new HashSet<>();
+        Set<String> hidden = new HashSet<>(), justNow = new HashSet<>();
         Map<String, Answers> taste = new HashMap<>();
         for (Answer a : said) {
             int days = switch (a.said()) {
@@ -81,9 +81,10 @@ class Tipster {
                 case WRONG -> WRONG_DAYS;
             };
             if (a.day().plusDays(days).isAfter(today)) hidden.add(a.key());
+            if (a.day().equals(today)) justNow.add(a.key());
             taste.merge(a.kind(), new Answers(a.said() == Said.USED ? 1 : 0, a.said() == Said.USED ? 0 : a.said() == Said.WRONG ? 2 : 1), (x, y) -> new Answers(x.used() + y.used(), x.hidden() + y.hidden()));
         }
-        return Tips.first(all(look).stream().filter(t -> !hidden.contains(t.key())).toList(), Tip::rank, taste, most);
+        return Tips.first(all(look).stream().filter(t -> !(t.danger() ? justNow : hidden).contains(t.key())).toList(), Tip::rank, taste, most);
     }
 
     @Transactional
@@ -190,7 +191,7 @@ class Tipster {
             long target = Challenge.target(look.story().weeks(p -> Long.valueOf(c.categoryId()).equals(p.category()) && !p.bill(), app.money.rules.coach.Better.WEEKS), 0);
             String shop = c.shop() == null ? "" : " Most of it is " + c.shop() + ".";
             out.add(tip("CUT", c.categoryId(), c.icon(), c.name() + ": you can keep " + about(c.weeks().perMonth()) + " a month", "If every week was like your own cheaper weeks." + shop,
-                    List.of(Line.of("Your usual week", c.weeks().usual()), Line.of("Your cheaper weeks", c.weeks().better()), Line.of("In a month", c.weeks().perMonth()), Line.of("Weeks counted", Integer.toString(c.weeks().of()))),
+                    List.of(Line.near("Your usual week", c.weeks().usual()), Line.near("Your cheaper weeks", c.weeks().better()), Line.of("In a month", c.weeks().perMonth()), Line.of("Weeks counted", Integer.toString(c.weeks().of()))),
                     target > 0 ? new Act(Do.CHALLENGE, "Try " + rupees(target) + " this week", null, target, c.categoryId()) : open("See more", "/coach/save"), c.weeks().perMonth(), 70, false));
         }
     }
@@ -231,7 +232,7 @@ class Tipster {
         int sooner = order.now().months() - order.rate().months();
         if (saves < 5 * ROUND || sooner <= 0) return;
         out.add(tip("LOAN", null, "loan", rupees(extra) + " more on your loan saves " + about(saves), "Every month " + rupees(extra) + " extra, and you are free " + (sooner == 1 ? "1 month" : sooner + " months") + " earlier. Ask your bank first if it takes a charge.",
-                List.of(Line.of("Left over in a month", left), Line.of("Interest as it is now", order.now().interestPaise()), Line.of("Interest with " + rupees(extra) + " more", order.rate().interestPaise())),
+                List.of(Line.near("Left over in a month", left), Line.near("Interest as it is now", order.now().interestPaise()), Line.near("Interest with " + rupees(extra) + " more", order.rate().interestPaise())),
                 open("See the order", "/plan/loans/order?extra=" + extra), saves / order.now().months(), 80, false));
     }
 
@@ -240,7 +241,7 @@ class Tipster {
         if (r.tenths() == null || r.tenths() >= MONTHS * 10L || look.month().havePaise() <= 0 || goals.goals().stream().anyMatch(GoalService.GoalView::emergency)) return;
         long want = Math.ceilDiv(r.needs() * MONTHS, ROUND) * ROUND;
         out.add(tip("EMERGENCY", null, "safe", "Keep some money for bad days", "Without a salary your money lasts " + Talk.tenths(r.tenths()) + " months. A fund of " + rupees(want) + " is " + MONTHS + " months.",
-                List.of(Line.of("What you need in a month", r.needs()), Line.of("Your money now", r.total())), open("Start a fund", "/plan/goals/new?emergency=" + want), want / 12, 60, false));
+                List.of(Line.near("What you need in a month", r.needs()), Line.of("Your money now", r.total())), open("Start a fund", "/plan/goals/new?emergency=" + want), want / 12, 60, false));
     }
 
     /** Only what the money loses. Where to put it is his choice, and this app never says it. */
@@ -252,7 +253,7 @@ class Tipster {
         if (free < IDLE) return;
         long lost = rise.lost(free);
         out.add(tip("IDLE", null, "bank", about(free) + " is lying in your accounts", "That is more than " + MONTHS + " months of money. If prices rise " + rise.text() + " like in " + rise.year() + ", it can buy " + about(lost) + " less after one year.",
-                List.of(Line.of("In your accounts", r.accounts() - r.cards()), Line.of(MONTHS + " months of money", r.needs() * MONTHS), Line.of("Lying there", free), Line.of("Price rise in " + rise.year() + ", World Bank", rise.text())), open("See my net worth", "/worth"), lost / 12, 60, false));
+                List.of(Line.of("In your accounts", r.accounts() - r.cards()), Line.near(MONTHS + " months of money", r.needs() * MONTHS), Line.near("Lying there", free), Line.of("Price rise in " + rise.year() + ", World Bank", rise.text())), open("See my net worth", "/worth"), lost / 12, 60, false));
     }
 
     private void goals(List<Tip> out, Look look) {
@@ -264,7 +265,7 @@ class Tipster {
             if (pace.days() < 30 && g.targetDate().isAfter(today)) continue; // too early to say
             String text = g.targetDate().isBefore(today) ? "The day is over and " + rupees(g.targetPaise() - g.savedPaise()) + " is missing." : pace.perMonthPaise() <= 0 ? "Nothing went in for a while. It needs " + rupees(g.perMonthPaise()) + " a month."
                     : "At your speed you have it on " + Talk.day(pace.on(), today) + ". You wanted it on " + Talk.day(g.targetDate(), today) + ".";
-            out.add(tip("GOAL", g.id(), "trip", g.name() + " comes later than you want", text, List.of(Line.of("Still missing", g.targetPaise() - g.savedPaise()), Line.of("You put in, in a month", pace.perMonthPaise()), Line.of("It needs, in a month", g.perMonthPaise())),
+            out.add(tip("GOAL", g.id(), "trip", g.name() + " comes later than you want", text, List.of(Line.of("Still missing", g.targetPaise() - g.savedPaise()), Line.near("You put in, in a month", pace.perMonthPaise()), Line.near("It needs, in a month", g.perMonthPaise())),
                     open("Open the goal", "/plan/goals/" + g.id()), Math.max(0, g.perMonthPaise() - pace.perMonthPaise()), 70, false));
         }
     }
