@@ -34,8 +34,9 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, ready for real use | Done, not tried on his Google account or on Neon | Backup and put back inside the app, nightly copy into Google Drive, move to another database, new password in the app, a way out when a screen breaks, five years of entries timed. `SafeTest`, `BackupTest`, `LedgerTest`, `web/src/lib/money-backup.test.ts`, `infra/tests`, `docs/14-architecture.md` "How fast it is" |
 
 Browser tests, 29 December: 69 in Chromium, all pass. In Safari's engine (WebKit) 66 pass, 3 are skipped there because they need Chromium. In both, one or two tests were corrected after the full run and then passed alone. GitHub runs both engines on every push
-Backend: 316 tests. Python: 23, with the start script and the backup opener. Web units: 27. The three approved pictures match: 0.007%, 0.025%, 0.000%
+Backend: 319 tests. Python: 23, with the start script and the backup opener. Web units: 27. The three approved pictures match: 0.007%, 0.025%, 0.000%
 `compare.mjs investments` sometimes prints FAIL with 0.436%. The approved page itself draws one pixel lower in about one of three runs; the app's own picture is the same file each time. Run it again, do not change the limit
+30 December 2026, on his Windows PC with his own Chrome: 68 of 70 browser tests pass. The other two fail there without the reset change too: `real-home` differs 0.077% or 0.280% from run to run (limit 0.1%), and the backup test waits for a download while real Chrome opens the share window
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -158,6 +159,14 @@ Render (asked for on 28 December):
 - One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (25, 5 need development-only screens). Start at a tenth of a processor: about 55 s
 - The database is Render's free one, deleted after 30 days, so it is a demo. For real data: Neon, see `docs/15-render.md`
 - Live on Render since 28 December: https://money-demo-7u9n.onrender.com, started in 39 s there. The first deploys failed because `APP_PASSWORD` was too short. The page itself was not opened from this workspace, its network blocks the address
+
+Reset my data (Settings, asked for on 30 December 2026):
+
+- Asks for the password, then empties everything he typed and puts the first-day accounts, categories, shops and Tea back. No undo, the page leads to Backup first
+- The login, passkeys, notifications, SMS key, nightly backup with its log and public prices stay, so nothing has to be set up again
+- It also clears unsent entries on the phone that is used. Another phone with unsent entries can still send them later
+- A trained category model is a file, not in the database, so it stays
+- A new table must be added to `api/src/main/resources/db/reset.sql` or to the kept list in `ResetTest`, else that test fails
 
 ## Known problems
 

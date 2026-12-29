@@ -37,6 +37,13 @@ export function forget(clientKey: string) {
   changed();
 }
 
+/** After a reset: old entries must not come back, and old numbers must not show. */
+export function clearPhone() {
+  for (const key of [DATA, QUEUE, 'last-account', 'coin-seen']) localStorage.removeItem(key);
+  queries.removeQueries({ predicate: (q) => !['me', 'health'].includes(String(q.queryKey[0])), type: 'inactive' });
+  changed();
+}
+
 let sending = false;
 export async function sendWaiting() {
   if (sending || !read<Entry[]>(QUEUE, []).some((e) => !e.why)) return;

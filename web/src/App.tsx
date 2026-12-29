@@ -64,6 +64,7 @@ import { Import } from './screens/settings/Import';
 import { Move } from './screens/settings/Move';
 import { Nightly } from './screens/settings/Nightly';
 import { NotifyPage } from './screens/settings/Notify';
+import { Reset } from './screens/settings/Reset';
 import { Safety } from './screens/settings/Safety';
 import { Settings } from './screens/settings/Settings';
 import { Shops } from './screens/settings/Shops';
@@ -117,6 +118,7 @@ function Private() {
       <Route path="/check" element={<Check />} />
       <Route path="/settings/bank-sms" element={<BankSms />} />
       <Route path="/settings/import" element={<Import />} />
+      <Route path="/settings/reset" element={<Reset />} />
       <Route path="/settings/safety" element={<Safety />} />
       <Route path="/settings/limit" element={<DailyLimit />} />
       <Route path="/settings/accounts" element={<Accounts />} />

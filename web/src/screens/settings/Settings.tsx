@@ -73,6 +73,7 @@ export function Settings() {
         <div className="glass list">
           <Go to="/settings/safety" name="Password and logins" />
           <Go to="/settings/backup" name="Backup" now={backup.data && (backup.data.last ? dayName(dayOf(backup.data.last.at), indiaToday()) : 'None yet')} />
+          <Go to="/settings/reset" name="Reset my data" />
         </div>
       </Part>
       <div className="glass list">

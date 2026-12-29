@@ -135,11 +135,13 @@ The page of his gold also has "Gold price": since the last market day, in a week
 
 ## Settings
 
-One short page. Each row says what is set now and opens its own page: daily limit (with month start and the Undiyal switch), accounts, categories, favourites, shops I know, bank SMS, import, notifications, password and logins, backup. "Smaller text and cards" is a switch on the page itself, because he could not find it before. While setup steps are open, the first card leads to them.
+One short page. Each row says what is set now and opens its own page: daily limit (with month start and the Undiyal switch), accounts, categories, favourites, shops I know, bank SMS, import, notifications, password and logins, backup, reset my data. "Smaller text and cards" is a switch on the page itself, because he could not find it before. While setup steps are open, the first card leads to them.
 
 **Set up your app** (`/setup`): eight steps with ticks. Balances, salary, rent and bills, daily limit, Face ID, reminders, bank SMS, backup. One page each, any order, any step can be skipped. The daily limit shows the sum of Pay day and fills in its answer. Home asks "Set up your app" while two or more of the first four are open.
 
 **Backup:** the last one, the day the free database ends, make one now, every night into Google Drive, put one back, Excel and CSV. Putting one back always shows first what is in the file and what it replaces.
+
+**Reset my data** (`/settings/reset`): says what goes and what stays, asks for the password, then the app is like on the first day. No undo.
 
 **A screen that breaks** says so, with "Open it again" and "Go to Home". The server's log gets the kind of error, the page and the place in the code, never what was on the screen.
 
