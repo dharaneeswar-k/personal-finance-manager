@@ -71,7 +71,7 @@ test('a card backed by an FD: shop, see the bill, pay it, and a warning on the F
 
 test('a card added in Settings asks for its dates, then can be changed and reminds', async ({ page }) => {
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings/accounts');
   await page.getByRole('button', { name: 'Add an account' }).tap();
   await page.getByLabel('Account name').fill('Shop card');
   await page.getByRole('group', { name: 'Kind of account' }).getByRole('button', { name: 'Credit card' }).tap();

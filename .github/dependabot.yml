@@ -1,0 +1,7 @@
+# Once a month: one pull request for each part with all new versions together. The tests run on it. Nothing is merged by itself.
+version: 2
+updates:
+  - { package-ecosystem: npm, directory: /, schedule: { interval: monthly }, groups: { all: { patterns: ["*"] } } }
+  - { package-ecosystem: maven, directory: /api, schedule: { interval: monthly }, groups: { all: { patterns: ["*"] } } }
+  - { package-ecosystem: pip, directory: /ml, schedule: { interval: monthly }, groups: { all: { patterns: ["*"] } } }
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly }, groups: { all: { patterns: ["*"] } } }

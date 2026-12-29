@@ -30,6 +30,8 @@ test('the real Home is the approved picture', async ({ page, browser }, info) =>
   const add = (type: string, amount: number, category: string, account: string, note: string, date?: string) =>
     send('POST', '/transactions', { type, amountPaise: amount * 100, categoryId: id(categories, category), accountId: id(accounts, account), note, date });
 
+  // The picture is of an app that is set up. Until then Home has one more row, which settings.spec.ts checks.
+  for (const step of ['SALARY', 'BILLS']) await send('POST', `/setup/${step}/skip`);
   await send('PUT', '/daily-limit', { amountPaise: 60000 });
   await add('INCOME', 31960, 'Salary', 'ICICI', 'Salary', '2026-12-01');
   const before = { Food: 4385, Travel: 1715, Shopping: 3400, Bills: 2650, Fun: 1050, Health: 600, Gym: 1000, Family: 2000 };

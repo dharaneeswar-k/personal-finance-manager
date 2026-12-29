@@ -21,19 +21,31 @@ export const passkeyApi = <T>(path: string, body?: unknown): Promise<T> => call<
 /** A form with a file in it. */
 export const send = <T = void>(path: string, form: FormData): Promise<T> => call<T>(`/api${path}`, 'POST', form);
 
-async function call<T>(path: string, method: string, body?: unknown): Promise<T> {
+/** The answer is a file. Its name comes from the server. */
+export async function sendForFile(path: string, body: unknown): Promise<File> {
+  const res = await ask(`/api${path}`, 'POST', body);
+  if (!res.ok) await read(res, path);
+  const name = /filename="?([^";]+)/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'money.moneybackup';
+  return new File([await res.blob()], name, { type: 'application/octet-stream' });
+}
+
+const call = async <T>(path: string, method: string, body?: unknown): Promise<T> => read<T>(await ask(path, method, body), path);
+
+async function ask(path: string, method: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = { 'ngrok-skip-browser-warning': '1' }; // else a free ngrok link can answer with its own page
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers['content-type'] = 'application/json';
   const token = cookie('XSRF-TOKEN');
   if (token && method !== 'GET') headers['x-xsrf-token'] = decodeURIComponent(token);
-  let res: Response;
   try {
-    res = await fetch(path, { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) });
+    return await fetch(path, { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     reach.tell(false);
     throw new ApiError(0, 'OFFLINE', 'You are offline. Check your connection, then try again.');
   }
+}
+
+async function read<T>(res: Response, path: string): Promise<T> {
   const text = await res.text();
   // A page instead of data comes from something in between (a tunnel, a Wi-Fi login), not from our server.
   const wrongPage = res.ok && !!res.headers.get('content-type')?.includes('text/html');
@@ -72,7 +84,7 @@ export type HomeData = {
   toCheckCount: number;
   unread: number;
   /** Both can be missing in the last data that an older version of the app kept on the phone. */
-  ask?: { kind: 'SALARY' | 'ARRIVED' | 'SPLIT'; billId: number | null; name: string | null; amountPaise: number | null } | null;
+  ask?: { kind: 'SETUP' | 'SALARY' | 'ARRIVED' | 'SPLIT'; billId: number | null; name: string | null; amountPaise: number | null } | null;
   payNext?: Due[];
   budgets: Budget[];
   accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };

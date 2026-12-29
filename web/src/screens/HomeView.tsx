@@ -44,7 +44,7 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
         {today.limitSet ? <>
           <div className="card-bar" role="img" aria-label={hidden ? 'Spending today, amounts hidden' : `${rupees(spentToday)} of today's ${rupees(today.limitPaise)} spent`}><div style={{ width: `${percent}%` }} /></div>
           <div className="card-line"><span><Amt>{rupees(spentToday)}</Amt> spent</span><span>Daily limit <Amt>{rupees(today.limitPaise)}</Amt></span></div>
-        </> : <Link to="/settings" className="card-link">Set your daily limit</Link>}
+        </> : <Link to="/settings/limit" className="card-link">Set your daily limit</Link>}
         <h2 className="card-label card-part">This month</h2>
         <div className={`card-three${longMonth ? ' tight' : ''}`}>
           {monthParts.map(([label, paise]) => <div key={label}><div className="card-small">{label}</div><Amt block className="card-value">{rupees(paise)}</Amt></div>)}
@@ -65,11 +65,11 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
       </Link>
 
       {ask && (
-        <Link to={ask.kind === 'SALARY' ? '/plan/bills/new?salary=1' : ask.kind === 'SPLIT' ? '/payday' : `/plan/bills?open=${ask.billId}`} className="glass check pic-row">
-          <Icon name="income" />
+        <Link to={ask.kind === 'SETUP' ? '/setup' : ask.kind === 'SALARY' ? '/plan/bills/new?salary=1' : ask.kind === 'SPLIT' ? '/payday' : `/plan/bills?open=${ask.billId}`} className="glass check pic-row">
+          <Icon name={ask.kind === 'SETUP' ? 'house' : 'income'} />
           <span className="grow">
-            <span className="block label">{ask.kind === 'SALARY' ? 'When does your salary come?' : ask.kind === 'SPLIT' ? 'Your salary came. Split it?' : `Did ${ask.name} come?`}</span>
-            <span className="block soft">{ask.kind === 'SALARY' ? 'Tell me once. I ask you on that day.' : ask.kind === 'SPLIT' ? <><Amt>{rupees(ask.amountPaise!)}</Amt>, before it gets spent</> : <>Tap to add <Amt>{rupees(ask.amountPaise!)}</Amt></>}</span>
+            <span className="block label">{ask.kind === 'SETUP' ? 'Set up your app' : ask.kind === 'SALARY' ? 'When does your salary come?' : ask.kind === 'SPLIT' ? 'Your salary came. Split it?' : `Did ${ask.name} come?`}</span>
+            <span className="block soft">{ask.kind === 'SETUP' ? 'Balances, salary, bills and limit' : ask.kind === 'SALARY' ? 'Tell me once. I ask you on that day.' : ask.kind === 'SPLIT' ? <><Amt>{rupees(ask.amountPaise!)}</Amt>, before it gets spent</> : <>Tap to add <Amt>{rupees(ask.amountPaise!)}</Amt></>}</span>
           </span>
           <Icon name="line-chevron" />
         </Link>

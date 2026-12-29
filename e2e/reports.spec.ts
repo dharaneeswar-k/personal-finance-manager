@@ -55,7 +55,7 @@ test('import a sheet, see the report, take it back', async ({ page }) => {
   await page.goto('/settings/import');
   await page.setInputFiles('input[type=file]', { name: 'my-sheet.csv', mimeType: 'text/csv', buffer: Buffer.from(SHEET) });
   await expect(page.getByRole('button', { name: 'Nothing new to save' })).toBeDisabled();
-  await page.goto('/settings');
+  await page.goto('/settings/backup');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Export to Excel' }).tap()]);
   const file = await readFile(await download.path());
   await page.goto('/settings/import');

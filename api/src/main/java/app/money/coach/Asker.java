@@ -364,7 +364,7 @@ class Asker {
 
     private Answer balance() {
         var all = accounts.list().stream().filter(x -> x.active() && x.type() != Account.Type.INVESTMENT && x.type() != Account.Type.CARD).toList();
-        return say(Topic.BALANCE, rupees(all.stream().mapToLong(AccountService.AccountView::balancePaise).sum()), "In your banks, wallets and cash.", all.stream().map(x -> Line.of(x.name(), x.balancePaise())).toList(), new Go("Correct a balance", "/settings"));
+        return say(Topic.BALANCE, rupees(all.stream().mapToLong(AccountService.AccountView::balancePaise).sum()), "In your banks, wallets and cash.", all.stream().map(x -> Line.of(x.name(), x.balancePaise())).toList(), new Go("Correct a balance", "/settings/accounts"));
     }
 
     private Answer save(Asked a) {

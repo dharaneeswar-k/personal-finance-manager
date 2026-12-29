@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import jakarta.servlet.http.Cookie;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +47,15 @@ class BackupTest extends ApiTest {
     void putCleanBack() throws Exception {
         assertThat(upload("/api/backup/put-back", clean, PASSWORD).status()).isEqualTo(200);
         clock.set(now().plusSeconds(3600)); // wrong passwords are forgotten
+    }
+
+    /** Made by this app on 10 January 2027 with made-up entries. Later versions must still be able to put it back. */
+    @Test
+    void aFileFromAnEarlierVersionStillComesBack() throws Exception {
+        byte[] old = Files.readAllBytes(Path.of("../infra/tests/sample.moneybackup"));
+        assertThat(upload("/api/backup/put-back", old, "sample-password-1").num("$.entries")).isEqualTo(2);
+        assertThat(db.sql("select note from txn order by amount").query(String.class).list()).containsExactly("தேநீர்", "Lunch, with\nfriends");
+        assertThat(db.sql("select amount from bill where name = 'Rent'").query(Long.class).single()).isEqualTo(800000);
     }
 
     @Test

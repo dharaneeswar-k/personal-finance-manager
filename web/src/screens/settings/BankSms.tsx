@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
-import { BackHeader, message, useToast, Wait } from '../components/ui';
-import { api, type SmsSetup } from '../lib/api';
-import { dayName, dayOf, indiaToday, timeIn } from '../lib/dates';
+import { useState } from 'react';
+import { BackHeader, message, useToast, Wait } from '../../components/ui';
+import { api, type SmsSetup } from '../../lib/api';
+import { dayName, dayOf, indiaToday, timeIn } from '../../lib/dates';
+import { Steps } from './pieces';
 
 const RESULTS: Record<string, string> = {
   saved: 'Saved as a payment', duplicate: 'I already had this one', ignored: 'Not a payment, so nothing was saved', 'to-check': 'Waiting in Payments to check',
@@ -90,6 +91,3 @@ function Copy({ label, text, onCopy }: { label: string; text: string; onCopy: ()
     </div>
   );
 }
-
-const Steps = ({ items }: { items: ReactNode[] }) =>
-  <ol className="glass list">{items.map((s, i) => <li key={i} style={{ justifyContent: 'flex-start' }}><span className="label">{i + 1}</span><span>{s}</span></li>)}</ol>;

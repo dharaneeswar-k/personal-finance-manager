@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Tick } from '../components/Tick';
-import { Amt, BackHeader, Chips, message, Problem, useSave, Wait } from '../components/ui';
-import { api, send } from '../lib/api';
-import { usable, useAccounts } from '../lib/data';
-import { dayName, indiaToday } from '../lib/dates';
-import { rupees, signed } from '../lib/money';
+import { Tick } from '../../components/Tick';
+import { Amt, BackHeader, Chips, message, Problem, useSave, Wait } from '../../components/ui';
+import { api, send } from '../../lib/api';
+import { usable, useAccounts } from '../../lib/data';
+import { dayName, indiaToday } from '../../lib/dates';
+import { rupees, signed } from '../../lib/money';
 
 type Line = { row: number; date: string | null; name: string; amountPaise: number; account: string | null; category: string | null; state: 'NEW' | 'SAME' | 'MAYBE' | 'PROBLEM'; why: string | null };
 type Preview = { kind: 'SHEET' | 'NOTE'; needsAccount: boolean; lines: Line[]; newInPaise: number; newOutPaise: number };

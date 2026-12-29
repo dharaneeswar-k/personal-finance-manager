@@ -151,12 +151,12 @@ test('crossing midnight in India: the pot grows and the day starts fresh', async
   await expect(page.locator('.card .big')).toHaveText('₹350');
 });
 
-test('Settings: opening balance, large amounts, category switch, hidden amounts', async ({ page }) => {
+test('Settings: a balance, large amounts, category switch, hidden amounts', async ({ page }) => {
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings/accounts');
   await page.getByRole('button', { name: /^ICICI/ }).tap();
   await shot(page, 4, 'settings');
-  await page.getByLabel('Balance before your first entry here').fill('12,34,567');
+  await page.getByLabel('What is in it now').fill('12,34,567');
   await page.getByRole('button', { name: 'Save balance' }).tap();
   await expect(page.getByText('Balance saved')).toBeVisible();
   await page.goto('/');
@@ -164,5 +164,7 @@ test('Settings: opening balance, large amounts, category switch, hidden amounts'
   await noSidewaysScroll(page);
   await page.getByRole('button', { name: 'Hide amounts' }).tap();
   await page.goto('/settings');
+  await expect(page.getByText('₹')).toHaveCount(0);
+  await page.goto('/settings/limit');
   await expect(page.getByLabel('What you can spend in a day')).toHaveValue('');
 });

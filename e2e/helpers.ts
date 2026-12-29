@@ -35,8 +35,19 @@ export async function login(page: Page) {
   await expect(page.getByText('Hi, Ravi')).toBeVisible();
 }
 
+/** Asks the server as this login, for what a test needs but does not check on the screen. */
+export async function sender(page: Page) {
+  const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')!.value);
+  return async (method: string, path: string, data?: unknown) => {
+    const res = await page.request.fetch(`/api${path}`, { method, data, headers: { 'x-xsrf-token': token } });
+    expect(res.ok(), `${path}: ${await res.text()}`).toBe(true);
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  };
+}
+
 export async function setLimit(page: Page, rupees: string) {
-  await page.goto('/settings');
+  await page.goto('/settings/limit');
   await page.getByLabel('What you can spend in a day').fill(rupees);
   await page.getByRole('button', { name: 'Save limit' }).tap();
   await expect(page.getByText('Daily limit saved')).toBeVisible();

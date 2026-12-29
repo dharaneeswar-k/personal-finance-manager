@@ -1,13 +1,13 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { Broken } from './components/Broken';
 import { Amt, HideProvider, ToastProvider, useToast, Wait } from './components/ui';
 import { api, ApiError, queries, refreshAll } from './lib/api';
 import { untilIndiaMidnight } from './lib/dates';
 import { rupees } from './lib/money';
 import { forget, useOffline } from './lib/offline';
 import { Add } from './screens/Add';
-import { BankSms } from './screens/BankSms';
 import { Check } from './screens/Check';
 import { AheadPage } from './screens/coach/AheadPage';
 import { ChallengePage } from './screens/coach/ChallengePage';
@@ -32,7 +32,6 @@ import { SipCalculator } from './screens/invest/SipCalculator';
 import { Sips } from './screens/invest/Sips';
 import { Login } from './screens/Login';
 import { Reports } from './screens/Reports';
-import { Settings } from './screens/Settings';
 import { Notifications } from './screens/Notifications';
 import { CheckEmi, CheckNoCost } from './screens/loans/EmiCheck';
 import { BankChange, CloseLoan, PayEarly } from './screens/loans/LoanChanges';
@@ -49,14 +48,26 @@ import { CardForm, CardPage, Cards, ChangeCard } from './screens/plan/Cards';
 import { GoalForm, Goals } from './screens/plan/Goals';
 import { People, PersonPage } from './screens/plan/People';
 import { YearPlan } from './screens/plan/Year';
-import { Import } from './screens/Import';
 import { Plan } from './screens/Plan';
 import { MySplit } from './screens/payday/MySplit';
 import { PastMonths } from './screens/payday/PastMonths';
 import { PayDay } from './screens/payday/PayDay';
 import { StartNow } from './screens/payday/StartNow';
 import { NotFound } from './screens/NotFound';
-import { Safety } from './screens/Safety';
+import { Accounts } from './screens/settings/Accounts';
+import { Backup } from './screens/settings/Backup';
+import { BankSms } from './screens/settings/BankSms';
+import { Categories } from './screens/settings/Categories';
+import { DailyLimit } from './screens/settings/DailyLimit';
+import { Favourites } from './screens/settings/Favourites';
+import { Import } from './screens/settings/Import';
+import { Move } from './screens/settings/Move';
+import { Nightly } from './screens/settings/Nightly';
+import { NotifyPage } from './screens/settings/Notify';
+import { Safety } from './screens/settings/Safety';
+import { Settings } from './screens/settings/Settings';
+import { Shops } from './screens/settings/Shops';
+import { Setup, SetupPage } from './screens/setup/Setup';
 import { Undiyal } from './screens/Undiyal';
 import { Worth } from './screens/Worth';
 
@@ -73,7 +84,7 @@ export function App() {
             <OfflineLine />
             <Routes>
               {Reference && ['home', 'investments', 'add-fd'].map((s) => <Route key={s} path={`/__reference/${s}`} element={<Suspense><Reference screen={s} /></Suspense>} />)}
-              <Route path="*" element={<Private />} />
+              <Route path="*" element={<Whole />} />
             </Routes>
           </BrowserRouter>
         </ToastProvider>
@@ -81,6 +92,8 @@ export function App() {
     </QueryClientProvider>
   );
 }
+
+const Whole = () => <Broken at={useLocation().pathname}><Private /></Broken>;
 
 function Private() {
   const me = useQuery({
@@ -105,7 +118,18 @@ function Private() {
       <Route path="/settings/bank-sms" element={<BankSms />} />
       <Route path="/settings/import" element={<Import />} />
       <Route path="/settings/safety" element={<Safety />} />
+      <Route path="/settings/limit" element={<DailyLimit />} />
+      <Route path="/settings/accounts" element={<Accounts />} />
+      <Route path="/settings/categories" element={<Categories />} />
+      <Route path="/settings/favourites" element={<Favourites />} />
+      <Route path="/settings/shops" element={<Shops />} />
+      <Route path="/settings/notifications" element={<NotifyPage />} />
+      <Route path="/settings/backup" element={<Backup />} />
+      <Route path="/settings/backup/nightly" element={<Nightly />} />
+      <Route path="/settings/backup/move" element={<Move />} />
       <Route path="/settings" element={<Settings />} />
+      <Route path="/setup" element={<Setup />} />
+      <Route path="/setup/:step" element={<SetupPage />} />
       <Route path="/budgets" element={<BudgetsPage />} />
       <Route path="/payday" element={<PayDay />} />
       <Route path="/payday/split" element={<MySplit />} />

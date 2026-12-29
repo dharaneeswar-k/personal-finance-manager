@@ -110,7 +110,7 @@ test('installed app: opens without a network with the last numbers, and forgets 
 test('notifications: he is told to install the app first', async ({ page }) => {
   test.skip(!!STACK, 'with the service worker the switch is shown');
   await login(page);
-  await page.goto('/settings');
+  await page.goto('/settings/notifications');
   await expect(page.getByText('Put the app on your Home Screen first')).toBeVisible(); // no service worker while developing
 });
 
@@ -121,8 +121,7 @@ test('a passkey logs in, and logins can be ended', async ({ page, context, brows
   await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   await login(page);
   await page.goto('/settings');
-  await page.getByRole('link', { name: 'Passkey, logins and backup' }).tap();
-  await expect(page.getByText('No backup yet')).toBeVisible();
+  await page.getByRole('link', { name: 'Password and logins' }).tap();
   await page.getByRole('button', { name: 'Add a passkey for this device' }).tap();
   await expect(page.getByText('Passkey added')).toBeVisible();
   await expect(page.getByRole('button', { name: /Remove passkey/ })).toHaveCount(1);

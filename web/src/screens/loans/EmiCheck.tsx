@@ -70,7 +70,7 @@ export function Fits({ emi, amount }: { emi: number; amount: number }) {
       <h2 className="title">Does it fit your month?</h2>
       <RowList rows={[
         ...(c.needsSalary ? [{ to: '/plan/bills/new?salary=1', icon: 'income', name: 'Add your salary', text: 'How much, and which day' }] : []),
-        ...(c.needsLimit ? [{ to: '/settings', icon: 'undiyal', name: 'Set your daily limit', text: 'What you can spend in a day' }] : []),
+        ...(c.needsLimit ? [{ to: '/settings/limit', icon: 'undiyal', name: 'Set your daily limit', text: 'What you can spend in a day' }] : []),
       ]} />
       <p className="note">Then I count your bills, EMIs, SIPs and spending with it.</p>
     </section>

@@ -133,7 +133,7 @@ class Tipster {
     private void missing(List<Tip> out, Look look) {
         if (!bills.hasRegularIncome()) out.add(tip("SALARY", null, "income", "When does your salary come?", "With your pay day I can look ahead until the next one.", List.of(), open("Add your salary", "/plan/bills/new?salary"), 50_000_00, 100, false));
         if (look.month().havePaise() <= 0) out.add(tip("BALANCE", null, "bank", "Your balances are not real yet", "All your accounts together have " + rupees(look.month().havePaise()) + ". Set what is really there, then my sums are right.",
-                List.of(Line.of("All your accounts", look.month().havePaise())), open("Set my balances", "/settings"), 50_000_00, 95, false));
+                List.of(Line.of("All your accounts", look.month().havePaise())), open("Set my balances", "/settings/accounts"), 50_000_00, 95, false));
     }
 
     private void late(List<Tip> out, Look look) {

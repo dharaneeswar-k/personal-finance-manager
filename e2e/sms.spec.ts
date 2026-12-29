@@ -9,7 +9,7 @@ const UNION_IN = 'A/c *1234 Credited for Rs:500.00 on 10-01-2027 09:30:29 by Mob
 /** Makes the key on the setup page, then sends like the iPhone does: without the login. */
 async function phone(page: Page) {
   await page.goto('/settings');
-  await page.getByRole('link', { name: 'Set up bank SMS' }).tap();
+  await page.getByRole('link', { name: /^Bank SMS/ }).tap();
   await expect(page.getByText('Not set up yet')).toBeVisible();
   await shot(page, 5, 'setup'); // before the key exists, so no key is ever in a picture
   await page.getByRole('button', { name: 'Make my key' }).tap();
@@ -45,8 +45,8 @@ test('a bank SMS shows on Home, and "always" sorts the next one by itself', asyn
   await page.getByRole('button', { name: 'Save' }).tap();
   await expect(page.getByText('All clear')).toBeVisible();
   await send(TEA.replace('333344445555', '333344447777'), 'saved');
-  await page.goto('/settings');
-  await expect(page.getByText('Shops I know')).toBeVisible();
+  await page.goto('/settings/shops');
+  await expect(page.getByRole('heading', { name: 'Shops I know' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Forget ANNA TEA STALL' })).toBeVisible();
 });
 
@@ -88,7 +88,7 @@ test("Settings offers the bank's own balance", async ({ page }) => {
   await login(page);
   const send = await phone(page);
   await send(UNION_IN, 'to-check');
-  await page.goto('/settings');
+  await page.goto('/settings/accounts');
   await page.getByRole('button', { name: /Union Bank/ }).tap();
   await expect(page.getByText("Your bank's last SMS shows ₹14,000.25 more than this app counted.")).toBeVisible();
   await shot(page, 5, 'settings-balance');

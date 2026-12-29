@@ -16,7 +16,7 @@ export function OneYear() {
       {!year.data ? <div className="mt"><Wait error={year.error} retry={() => year.refetch()} /></div> : year.data.ready ? <Sum y={year.data} /> : <>
         <RowList rows={[
           ...(year.data.needsSalary ? [{ to: '/plan/bills/new?salary=1', icon: 'income', name: 'Add your salary', text: 'How much, and which day' }] : []),
-          ...(year.data.needsLimit ? [{ to: '/settings', icon: 'undiyal', name: 'Set your daily limit', text: 'What you can spend in a day' }] : []),
+          ...(year.data.needsLimit ? [{ to: '/settings/limit', icon: 'undiyal', name: 'Set your daily limit', text: 'What you can spend in a day' }] : []),
         ]} />
         <p className="note">Then I can show what you will have one year from now.{year.data.needsLimit && ' After 4 weeks of entries I use your real spending.'}</p>
       </>}

@@ -30,7 +30,7 @@ export function Undiyal() {
         </div>
       </section>
       <p className="soft">This is a count. The money is still in your bank.</p>
-      {!started ? <Link to="/settings" className="wide row centre">Set your daily limit</Link> : <>
+      {!started ? <Link to="/settings/limit" className="wide row centre">Set your daily limit</Link> : <>
         {totalPaise > 0 && (moving ? <Move max={totalPaise} done={() => setMoving(false)} /> : <button type="button" className="wide" onClick={() => setMoving(true)}>I moved this to savings</button>)}
         <section>
           <h2 className="title">Day by day</h2>

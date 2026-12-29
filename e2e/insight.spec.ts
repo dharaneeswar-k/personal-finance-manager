@@ -23,7 +23,7 @@ test('can I afford this, the forecast and the learning bar', async ({ page }) =>
   await page.goto('/reports');
   await expect(page.getByText('My guess of what you will spend this month')).toBeVisible();
   await page.screenshot(full('forecast'));
-  await page.goto('/settings');
+  await page.goto('/settings/shops');
   await expect(page.getByText('It needs 230 more payments that you sorted.')).toBeVisible();
   await page.getByText('Learning your shops').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `e2e/screenshots/phase-9/learning-${test.info().project.name}.png`, scale: 'css' });

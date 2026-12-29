@@ -7,7 +7,7 @@ import { api, ApiError, notReached, queries, reach, refreshAll } from './api';
  * Each entry has its own key, and the server saves a key only once, so sending twice is safe.
  */
 const DATA = 'last-data', QUEUE = 'to-send', KEEP_DAYS = 30;
-const SKIP = ['health', 'safety', 'notices'];
+const SKIP = ['health', 'safety', 'notices', 'backup'];
 
 type Entry = { clientKey: string; amountPaise: number; why?: string; [field: string]: unknown };
 type State = { offline: boolean; waiting: number; refused: { clientKey: string; amountPaise: number; why: string }[] };

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { login, noSidewaysScroll, setClock, setLimit, test } from './helpers';
+import { login, noSidewaysScroll, sender, setClock, setLimit, test } from './helpers';
 
 const full = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/phase-13/${name}-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
@@ -59,6 +59,11 @@ test('the menu opens every part of the app, and settings has its own button', as
 test('the salary is told once, then Home asks on pay day', async ({ page }) => {
   await login(page);
   await full(page, 'home-first');
+  // Two or more open money steps are one question. When only the salary is open, Home asks for that.
+  await expect(page.getByRole('link', { name: /Set up your app/ })).toBeVisible();
+  const send = await sender(page);
+  for (const step of ['BALANCES', 'BILLS', 'LIMIT']) await send('POST', `/setup/${step}/skip`);
+  await page.goto('/');
   await page.getByRole('link', { name: /When does your salary come/ }).tap();
   await expect(page.getByLabel('Name')).toHaveValue('Salary');
   await page.getByLabel('Amount').fill('32000');

@@ -17,11 +17,14 @@ def database(url: str) -> dict[str, str]:
     # Java spells this one differently.
     names = {"channel_binding": "channelBinding"}
     query = {names.get(k, k): v for k, v in parse_qsl(u.query)}
+    # Neon also gives an address with a pool in front. The backend has its own pool, and updating the tables needs the plain address.
+    first, dot, rest = u.hostname.partition(".")
+    host = first.removesuffix("-pooler") + dot + rest
     # A name without a dot is a database in Render's own private network. Anything else crosses the internet.
-    if "." in u.hostname:
+    if dot:
         query.setdefault("sslmode", "require")
     return {
-        "DB_URL": f"jdbc:postgresql://{u.hostname}:{u.port or 5432}{u.path}" + (f"?{urlencode(query)}" if query else ""),
+        "DB_URL": f"jdbc:postgresql://{host}:{u.port or 5432}{u.path}" + (f"?{urlencode(query)}" if query else ""),
         "DB_USER": unquote(u.username),
         "DB_PASSWORD": unquote(u.password),
     }

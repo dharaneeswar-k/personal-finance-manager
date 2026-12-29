@@ -69,7 +69,7 @@ test('rent that is not safe comes first, and one tap sets a limit that makes it 
   await page.getByRole('button', { name: 'Use ₹68 a day' }).tap();
   await expect(page.getByText('Daily limit saved')).toBeVisible();
   await expect(page.getByText('Room rent is not safe yet')).toHaveCount(0);
-  await page.goto('/settings');
+  await page.goto('/settings/limit');
   await expect(page.getByLabel('What you can spend in a day')).toHaveValue('68');
 });
 
