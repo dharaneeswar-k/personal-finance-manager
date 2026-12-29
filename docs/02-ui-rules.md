@@ -23,6 +23,7 @@ On 28 and 29 December 2026 he asked for a clearer app with the same look. These 
 - **Add FD:** a dashed "Add another bank" under the three banks
 - **Investments:** "Every month" under the four tiles, with his SIPs and the SIP calculator. Above it "Gold price", only when he has gold
 - **Money coach:** there is no picture. Its pages use the pieces below, and three new picture icons, `calendar`, `night` and `safe`, in the style of the others. On the Coach page the violet card is a link to "Until your salary"
+- **Settings, Set up your app, Backup:** there is no picture. Only the pieces below, no new icon
 - **Loans and EMIs:** there is no picture. All its pages use the pieces below, and two new picture icons, `loan` and `house`, in the style of the others
 
 The reference screens (`/__reference/...`) get the menu of the pictures from `Reference.tsx`, so `compare.mjs` still checks everything else. The new menu is checked in `e2e/menu.spec.ts`. Colours, cards, icons and type did not change: he said the UI is fine, the way to use it was not.

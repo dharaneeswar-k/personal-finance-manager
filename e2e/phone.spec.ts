@@ -160,7 +160,7 @@ test('a passkey logs in, and logins can be ended', async ({ page, context, brows
   errors.length = 0;
 });
 
-test('a smaller size fits more, stays after opening again, and can go back', async ({ page }) => {
+test('a smaller size fits more, stays after opening again, and can go back', async ({ page, browserName }) => {
   await login(page);
   const width = () => page.evaluate(() => document.documentElement.clientWidth);
   expect(await width()).toBe(390);
@@ -178,6 +178,12 @@ test('a smaller size fits more, stays after opening again, and can go back', asy
   }
   await page.goto('/settings');
   await expect(size).toBeChecked();
-  await size.tap();
+  if (browserName === 'webkit') {
+    // Playwright forgets the zoom in Safari's engine and would touch the row below. This is the finger's place on the glass.
+    await size.scrollIntoViewIfNeeded();
+    const [x, y] = await size.evaluate((e) => { const r = e.getBoundingClientRect(), zoom = window.visualViewport!.scale; return [(r.x + r.width / 2) * zoom, (r.y + r.height / 2) * zoom]; });
+    await page.touchscreen.tap(x!, y!);
+  } else await size.tap();
+  await expect(size).not.toBeChecked();
   expect(await width()).toBe(390);
 });

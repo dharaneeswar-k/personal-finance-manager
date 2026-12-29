@@ -35,6 +35,8 @@ If the browser cannot start here, try to fix it. If it still cannot, say so, mar
 7. Go over a budget: warning at 80%, then at 100%
 8. Add an FD of ₹50,000 at 7% for 12 months: it shows ₹53,593, appears in Investments, and the daily limit and Undiyal do not move
 9. Offline: add an expense, come back online, one entry exists
+10. A new app: the setup from balances to the daily limit, which is the sum of Pay day
+11. Make a backup, change everything, put it back: all is as before
 
 ## Rules
 
@@ -42,3 +44,4 @@ If the browser cannot start here, try to fix it. If it still cannot, say so, mar
 - Test data is made up. Never use his real balances or messages in screenshots.
 - Never skip, weaken or delete a test to get a pass. Never raise the comparison limit.
 - When you fix a bug, first write a test that shows it.
+- `infra/tests/sample.moneybackup` was made by the app on 10 January 2027 (test clock) with made-up entries. It must always open, in Java and in Python. Never make it again because a test fails: then his old backups would fail too.

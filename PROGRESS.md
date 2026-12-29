@@ -2,8 +2,8 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 2.0. Done: 1 menu and Home, 2 Net worth, 3 loans and EMIs, 4a the menu with seven places and Pay day. 4b the Money coach. Next: 5 easier Settings and first setup
-**Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
+**Current phase:** 2.0 is complete, all five steps. Next: his feedback from the iPhone
+**Before 27 January 2027:** move the data out of Render's free database. The steps are in the app: Settings, Backup, "Your free database ends on 27 January"
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
 | Phase | Status | Proof (test run, screenshot, commit) |
@@ -29,9 +29,11 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, step 3. Loans and EMIs | Done on sample data, not seen on the iPhone yet | Track, pay, pay early, close, new rate, all EMIs as a sheet. "Can I take this EMI?", no-cost EMI, which loan first. EMIs are in Dues, Home, Net worth, the year ahead, the month forecast and "Can I afford this?". `LoanPlanTest`, `LoanChoicesTest`, `LoanTest`, `e2e/loan.spec.ts`, `e2e/screenshots/phase-17/`. The new tables were put on a copy of the version 9 database |
 | 2.0, step 4a. Seven places in the menu, Plan, Pay day | Done on sample data, not seen on the iPhone yet | The salary is split when it comes: must pay, save, invest, and an amount for each day. `SalarySplitTest`, `PayDayTest`, `web/src/lib/payday.test.ts`, `e2e/payday.spec.ts`, `e2e/screenshots/phase-18/`. Dues is now the page Plan, with goals and budgets |
 | 2.0, step 4b. Money coach | Done on sample data, not seen on the iPhone yet | Looks ahead with chances and checks itself on his old weeks, tips with one button each, health check, habits, why more or less, where to save, what if, one week challenges, a question box, and what his funds did before. All in the app, no AI service. `docs/16-money-coach.md`, `rules/coach` tests, `CoachTest`, `OutsideNumbersTest`, `OldPricesTest`, `e2e/coach.spec.ts`, `e2e/screenshots/phase-19/` |
+| 2.0, step 5. Settings and first setup | Done, not seen on the iPhone yet | Settings is one short page with a page for each topic. "Set up your app" in eight steps. `SetupTest`, `web/src/lib/setup.test.ts`, `e2e/settings.spec.ts`, `e2e/screenshots/phase-20/` |
+| 2.0, ready for real use | Done, not tried on his Google account or on Neon | Backup and put back inside the app, nightly copy into Google Drive, move to another database, new password in the app, a way out when a screen breaks, five years of entries timed. `SafeTest`, `BackupTest`, `LedgerTest`, `web/src/lib/money-backup.test.ts`, `infra/tests`, `docs/14-architecture.md` "How fast it is" |
 
-Browser tests: 51 pass in Chromium, 29 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 240 tests. Python: 12. Web units: 16.
+Browser tests, 29 December: 69 in Chromium, all pass. In Safari's engine (WebKit) 66 pass, 3 are skipped there because they need Chromium. In both, one or two tests were corrected after the full run and then passed alone. GitHub runs both engines on every push
+Backend: 316 tests. Python: 23, with the start script and the backup opener. Web units: 27. The three approved pictures match: 0.007%, 0.025%, 0.000%
 `compare.mjs investments` sometimes prints FAIL with 0.436%. The approved page itself draws one pixel lower in about one of three runs; the app's own picture is the same file each time. Run it again, do not change the limit
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
@@ -138,6 +140,18 @@ Credit cards (asked for on 28 December):
 - The question box understands English only. It shows up to three meanings when it is not sure
 - The app downloads old fund prices for all funds, 6 months every 6 hours, so AMFI does not learn which funds he has
 
+Settings, setup and backup (step 5, 29 December):
+
+- Home asks "Set up your app" while two or more of balances, salary, bills and limit are open. With only the salary open it asks the old question
+- Accounts ask "What is in it now", not the balance before the first entry. He knows the first one
+- The limit in the setup is the sum of Pay day, so both pages say the same number. He can type another
+- A backup is one file, locked with his password of that day (PBKDF2 with 600,000 rounds, AES-256). It leaves out logins, the password and the list of all funds
+- The nightly copy is fetched by a script in his own Google account, so this server never gets a key to his Drive. The script's key can only fetch a locked file
+- "Also keep the app awake" is off at first: the 750 free hours a month are shared by all his Render apps
+- Restore replaces everything or nothing. The password of now stays
+- The web app stays one file of 190 KB. Split into parts, a phone that is offline or has the old version could miss one
+- GitHub makes update requests for libraries once a month, in one bundle for each part. Nothing is merged by itself
+
 Render (asked for on 28 December):
 
 - One container with everything, `infra/render/`, and `render.yaml`. Browser tests pass on it with 512 MB (25, 5 need development-only screens). Start at a tenth of a processor: about 55 s
@@ -146,6 +160,9 @@ Render (asked for on 28 December):
 
 ## Known problems
 
+- The nightly script was tested with stand-ins for Google's services, not in a real Google account
+- The move of the database was tested with the real container and an encrypted Postgres 18, not on Neon
+- The share sheet for a backup file, and the day list and date box, were not tried on a real iPhone
 - `compare.mjs investments` sometimes says 0.436%. The app's picture is the same each time; the reference page sometimes draws one card edge half a pixel lower. Run it again
 - AMFI's file with old fund prices was never read yet: this workspace's network blocks it, and Render reads it only when he has a fund with an AMFI number. The reader is tested on made-up rows in the published layout. The log line "Old fund prices of …" shows if it works. The World Bank address works, seen in the log on 29 December 2026: 12 years read
 - The coach was only tried on made-up weeks. How well it looks ahead for him is shown on its own page, after about 6 weeks of entries

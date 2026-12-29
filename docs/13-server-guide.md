@@ -59,7 +59,7 @@ Add this line with `crontab -e`, with your own folder. It runs at 2:40 at night 
 10 21 * * * /home/ubuntu/money/infra/backup.sh >> /home/ubuntu/money/infra/backup.log 2>&1
 ```
 
-It keeps 7 daily and 4 weekly copies, encrypted. Settings, "Passkey, logins and backup" shows the last one.
+It keeps 7 daily and 4 weekly copies, encrypted. Settings, Backup shows the last one. The backup inside the app (Settings, Backup) also works on a server, and can go to his Google Drive every night.
 
 ## Restore
 

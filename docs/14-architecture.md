@@ -31,6 +31,8 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 | `undiyal`, `budget`, `plan`, `people`, `invest`, `report`, `home` | One feature each, on top of the ledger |
 | `sms`, `exchange` | Ways in: bank messages, statements, sheets. Both use the same check for doubles |
 | `insight` | The only part that talks to Python |
+| `backup` | One locked file with every table, and back. A new table is in it by itself; `BackupTest` puts a row in every table and checks that each one comes back |
+| `setup`, `problem` | What is left to set up; a screen that broke |
 | `notice`, `push` | Each feature gives its own notices; `push` sends them |
 | `auth`, `settings`, `common` | Login, passkeys, settings, shared small things |
 
@@ -47,7 +49,11 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 
 ## The web app
 
-`lib/` holds the server calls, money and date helpers, and the offline queue. `components/` holds the few approved pieces. `screens/` holds one file per screen. The three designed screens are split in two: a view that only draws, compared with the approved picture, and a small part that fetches the data.
+`lib/` holds the server calls, money and date helpers, and the offline queue. `components/` holds the few approved pieces. `screens/` holds one file per screen; Settings and the setup have their own folders. `components/Broken.tsx` stands around every screen. The three designed screens are split in two: a view that only draws, compared with the approved picture, and a small part that fetches the data.
+
+## How fast it is
+
+Measured on 29 December 2026 with the real container, 512 MB, and 11,084 made-up entries in five years. With one processor every page's data came in under 0.45 seconds. With a tenth of a processor, like Render's free one: Home 0.4, Pay day 0.5, Coach 1.4 to 1.8 seconds. The database adds up the plain payments of each day, so old years cost little (`Ledger.dailySpending`). The web app is one file of 190 KB, kept on the phone after the first time.
 
 ## Tests
 

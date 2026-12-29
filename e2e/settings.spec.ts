@@ -127,9 +127,9 @@ async function addExpense2(page: Page) {
   await addExpense(page, '99', 'Fun');
 }
 
-test('the nightly copy: his own script with a key that only fetches a backup', async ({ page, context }) => {
+test('the nightly copy: his own script with a key that only fetches a backup', async ({ page, context, browserName }) => {
   await login(page);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/settings/backup');
   await row(page, /Into my Google Drive/).tap();
   await full(page, 'nightly');
@@ -138,6 +138,8 @@ test('the nightly copy: his own script with a key that only fetches a backup', a
   await expect(page.getByText('Your script is ready')).toBeVisible();
   await noSidewaysScroll(page);
   await full(page, 'nightly-ready');
+  // Safari's engine never lets a test read the clipboard, so there the test only listens.
+  if (browserName !== 'chromium') await page.evaluate(() => { let copied = ''; Object.assign(navigator.clipboard, { writeText: async (t: string) => { copied = t; }, readText: async () => copied }); });
   await page.getByRole('button', { name: 'Copy the script' }).tap();
   await expect(page.getByText('Script copied')).toBeVisible();
   const script = await page.evaluate(() => navigator.clipboard.readText());

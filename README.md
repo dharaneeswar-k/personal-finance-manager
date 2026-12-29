@@ -14,7 +14,9 @@ You need only Docker.
 
 Then open http://localhost:8080. The first run makes a `.env` file with your username and password. Open that file to see them. Your data stays in a Docker volume when you stop or update.
 
-First time in: tap your name on Home to open Settings, then set your daily limit and what each account has now.
+First time in: tap "Set up your app" on Home. It goes through balances, salary, bills and the daily limit, one page each.
+
+How to use it, day by day: `docs/17-user-guide.md`.
 
 To stop:
 
@@ -22,7 +24,9 @@ To stop:
 docker compose --env-file .env -f infra/docker-compose.yml down
 ```
 
-To make an encrypted backup in `backups/`. Keep `BACKUP_KEY` from `.env` in your password manager, without it a backup cannot be opened:
+Backups inside the app: Settings, Backup. One locked file with everything, which any copy of this app can put back. Without the app, `infra/open_backup.py` opens it.
+
+Or a backup of the whole database in `backups/`, for a server. Keep `BACKUP_KEY` from `.env` in your password manager, without it a backup cannot be opened:
 
 ```bash
 infra/backup.sh
@@ -42,7 +46,8 @@ You need Docker, Java 25, Maven and Node 22. This runs everything with live relo
 | Web units | `npm test` |
 | Browser (starts its own empty app) | `npm run e2e` |
 | Home against the design (with `./dev.sh` running) | `npm run compare` |
-| Python | `pip install -r ml/requirements-dev.txt && python -m pytest ml` |
+| Python, start script, backup opener | `pip install -r ml/requirements-dev.txt && python -m pytest ml infra` |
+| Browser, with Safari's engine | `npx playwright install --with-deps webkit && WEBKIT=1 npm run e2e` |
 
 | Folder | What |
 |---|---|
