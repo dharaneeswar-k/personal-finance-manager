@@ -26,7 +26,8 @@ os.replace(page + ".new", page)
 PY
 }
 step() { echo "== $1"; APP_PASSWORD=$APP_PASSWORD DUCKDNS_TOKEN=${DUCKDNS_TOKEN:-} show "$1"; }
-stop_page() { [ -z "${web:-}" ] || kill "$web" 2>/dev/null || true; web=; }
+# Waits until the page is really gone, so that the app can have its port.
+stop_page() { [ -z "${web:-}" ] || { kill "$web" 2>/dev/null || true; wait "$web" 2>/dev/null || true; }; web=; }
 trap 'APP_PASSWORD=$APP_PASSWORD DUCKDNS_TOKEN=${DUCKDNS_TOKEN:-} show "Stopped at line $LINENO. I try again in a minute."; sleep 45; stop_page' ERR
 trap stop_page EXIT
 
