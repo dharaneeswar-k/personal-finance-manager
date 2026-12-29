@@ -44,7 +44,11 @@ class FundMonths {
     void more() {
         if (!on) return;
         Set<String> his = new HashSet<>(db.sql("select distinct code from investment where type = 'FUND' and active and code ~ '^[0-9]+$'").query(String.class).list());
-        for (int i = 0; i < EACH_TIME && !his.isEmpty(); i++) {
+        if (his.isEmpty()) {
+            log.info("Old fund prices: no fund with an AMFI number yet");
+            return;
+        }
+        for (int i = 0; i < EACH_TIME; i++) {
             YearMonth month = missing(his);
             if (month == null || !fetch(month, his)) return;
         }

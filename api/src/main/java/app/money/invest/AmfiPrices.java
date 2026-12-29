@@ -1,15 +1,11 @@
 package app.money.invest;
 
+import app.money.common.Download;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.StringReader;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -34,18 +30,7 @@ class AmfiPrices implements PriceSource {
 
     @Override
     public List<Quote> fetch() throws IOException {
-        try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NORMAL).build()) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60)).header("User-Agent", "money-app").build();
-            HttpResponse<java.io.InputStream> answer = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = answer.body()) {
-                if (answer.statusCode() != 200) throw new IOException("AMFI answered " + answer.statusCode());
-                byte[] bytes = body.readNBytes(MAX_BYTES);
-                return read(new StringReader(new String(bytes, StandardCharsets.UTF_8)));
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Stopped while fetching", e);
-        }
+        return Download.read(URI.create(url), Duration.ofMinutes(2), MAX_BYTES, AmfiPrices::read);
     }
 
     /**

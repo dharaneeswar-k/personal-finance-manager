@@ -147,7 +147,7 @@ Render (asked for on 28 December):
 ## Known problems
 
 - `compare.mjs investments` sometimes says 0.436%. The app's picture is the same each time; the reference page sometimes draws one card edge half a pixel lower. Run it again
-- The World Bank and AMFI history addresses were never read from this workspace, its network blocks them. The readers are tested on made-up answers in the published layout. The log on Render shows if they work
+- AMFI's file with old fund prices was never read yet: this workspace's network blocks it, and Render reads it only when he has a fund with an AMFI number. The reader is tested on made-up rows in the published layout. The log line "Old fund prices of …" shows if it works. The World Bank address works, seen in the log on 29 December 2026: 12 years read
 - The coach was only tried on made-up weeks. How well it looks ahead for him is shown on its own page, after about 6 weeks of entries
 - Pongal and Deepavali are written in the app up to January 2028
 - The live AMFI price file was never read here: this workspace's network blocks `portal.amfiindia.com`. The reader is tested on made-up rows in the published layout. The first evening online will show if it works

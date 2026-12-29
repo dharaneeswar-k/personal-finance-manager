@@ -1,15 +1,10 @@
 package app.money.invest;
 
+import app.money.common.Download;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -27,6 +22,7 @@ import org.springframework.stereotype.Component;
 @Component
 class OldPrices {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd-MMM-uuuu", Locale.ENGLISH);
+    private static final long MAX_BYTES = 200_000_000;
     private final String url;
 
     OldPrices(@Value("${app.prices.history-url}") String url) {
@@ -40,17 +36,7 @@ class OldPrices {
     /** The last price of some funds between two days. */
     Found last(LocalDate from, LocalDate to, Set<String> codes) throws IOException {
         URI address = URI.create(url.replace("{from}", from.format(DATE)).replace("{to}", to.format(DATE)));
-        try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NORMAL).build()) {
-            HttpRequest request = HttpRequest.newBuilder(address).timeout(Duration.ofSeconds(90)).header("User-Agent", "money-app").build();
-            HttpResponse<InputStream> answer = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = answer.body()) {
-                if (answer.statusCode() != 200) throw new IOException("AMFI answered " + answer.statusCode());
-                return read(new InputStreamReader(body, StandardCharsets.UTF_8), codes);
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Stopped while fetching", e);
-        }
+        return Download.read(address, Duration.ofMinutes(3), MAX_BYTES, text -> read(text, codes));
     }
 
     /** Line by line, and only his funds are kept: the file is large. The first line says where the price is. A fund name can hold a semicolon, so the columns are counted from the end. */

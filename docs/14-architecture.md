@@ -13,7 +13,7 @@ flowchart LR
   db --> backup["Encrypted backup<br/>every night, second place"]
 ```
 
-Not in the picture: once a day the app downloads fund prices from AMFI, and once a month India's price rise from the World Bank. Nothing about him is sent.
+Not in the picture: once a day the app downloads fund prices from AMFI, and once a month India's price rise from the World Bank. Nothing about him is sent. All three files are read through `common/Download`, which has a time limit until the last letter, so a server that stops in the middle cannot hold up the other daily jobs.
 
 Dotted means the app works on when that part is down.
 

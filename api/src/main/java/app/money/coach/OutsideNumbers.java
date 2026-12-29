@@ -1,13 +1,12 @@
 package app.money.coach;
 
+import app.money.common.Download;
 import app.money.common.IndiaTime;
 import java.io.IOException;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -88,17 +87,7 @@ class OutsideNumbers {
     }
 
     private String fetch() throws IOException {
-        try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NORMAL).build()) {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(30)).header("User-Agent", "money-app").build();
-            HttpResponse<java.io.InputStream> answer = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = answer.body()) {
-                if (answer.statusCode() != 200) throw new IOException("World Bank answered " + answer.statusCode());
-                return new String(body.readNBytes(MAX_BYTES), java.nio.charset.StandardCharsets.UTF_8);
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Stopped while fetching", e);
-        }
+        return Download.read(URI.create(url), Duration.ofSeconds(45), MAX_BYTES, Reader::readAllAsString);
     }
 
     /** [ about the pages, [ {"date": "2024", "value": 4.95}, … ] ]. A year without a value is not counted yet. Strange values are left out. */
