@@ -72,7 +72,7 @@ export type HomeData = {
   toCheckCount: number;
   unread: number;
   /** Both can be missing in the last data that an older version of the app kept on the phone. */
-  ask?: { kind: 'SALARY' | 'ARRIVED'; billId: number | null; name: string | null; amountPaise: number | null } | null;
+  ask?: { kind: 'SALARY' | 'ARRIVED' | 'SPLIT'; billId: number | null; name: string | null; amountPaise: number | null } | null;
   payNext?: Due[];
   budgets: Budget[];
   accounts: { totalPaise: number; items: { id: number; name: string; balancePaise: number }[] };

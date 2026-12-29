@@ -69,6 +69,8 @@ class DuesTest extends ApiTest {
         assertThat(h.num("$.ask.billId")).isEqualTo(pay);
         assertThat(h.num("$.ask.amountPaise")).isEqualTo(3200000);
         send("POST", "/api/bills/" + pay + "/paid", "{\"due\":\"2027-02-01\"}");
+        assertThat(home().<String>get("$.ask.kind")).as("it came, so the next question is how to split it").isEqualTo("SPLIT");
+        send("POST", "/api/payday/start", "{\"source\":\"ENTRY\",\"txnId\":%d,\"amountPaise\":3200000,\"nextDays\":false}".formatted(send("GET", "/api/payday", null).num("$.came.txnId")));
         assertThat(home().<Object>get("$.ask")).isNull();
         assertThat(home().num("$.month.incomePaise")).isEqualTo(3200000);
     }
@@ -76,7 +78,7 @@ class DuesTest extends ApiTest {
     @Test
     void moneyThatCameWithoutARegularSalaryIsEnough() throws Exception {
         add("INCOME", 32000, "ICICI", "Salary", "");
-        assertThat(home().<Object>get("$.ask")).isNull();
+        assertThat(home().<String>get("$.ask.kind")).as("never asks for a salary that came").isEqualTo("SPLIT");
     }
 
     @Test

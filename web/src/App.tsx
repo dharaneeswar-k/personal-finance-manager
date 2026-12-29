@@ -9,7 +9,7 @@ import { forget, useOffline } from './lib/offline';
 import { Add } from './screens/Add';
 import { BankSms } from './screens/BankSms';
 import { Check } from './screens/Check';
-import { Dues } from './screens/Dues';
+import { Coach } from './screens/Coach';
 import { Entry } from './screens/Entry';
 import { History } from './screens/History';
 import { Home } from './screens/Home';
@@ -40,6 +40,11 @@ import { GoalForm, Goals } from './screens/plan/Goals';
 import { People, PersonPage } from './screens/plan/People';
 import { YearPlan } from './screens/plan/Year';
 import { Import } from './screens/Import';
+import { Plan } from './screens/Plan';
+import { MySplit } from './screens/payday/MySplit';
+import { PastMonths } from './screens/payday/PastMonths';
+import { PayDay } from './screens/payday/PayDay';
+import { StartNow } from './screens/payday/StartNow';
 import { NotFound } from './screens/NotFound';
 import { Safety } from './screens/Safety';
 import { Undiyal } from './screens/Undiyal';
@@ -92,9 +97,14 @@ function Private() {
       <Route path="/settings/safety" element={<Safety />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/budgets" element={<BudgetsPage />} />
-      <Route path="/dues" element={<Dues />} />
+      <Route path="/payday" element={<PayDay />} />
+      <Route path="/payday/split" element={<MySplit />} />
+      <Route path="/payday/now" element={<StartNow />} />
+      <Route path="/payday/past" element={<PastMonths />} />
+      <Route path="/plan" element={<Plan />} />
+      <Route path="/coach" element={<Coach />} />
       <Route path="/worth" element={<Worth />} />
-      <Route path="/plan" element={<Navigate to="/dues" replace />} />
+      <Route path="/dues" element={<Navigate to="/plan" replace />} />
       <Route path="/budget/new" element={<NewBudget />} />
       <Route path="/budget/:id" element={<BudgetForm />} />
       <Route path="/plan/bills" element={<Bills />} />

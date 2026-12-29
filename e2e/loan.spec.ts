@@ -39,7 +39,7 @@ test('he adds a running loan from the empty page, and a bill for it goes away', 
   await login(page);
   const { bill } = await aLife(page);
   await bill('Laptop EMI', 5387, 'Bills', '2027-01-12');
-  await page.goto('/dues');
+  await page.goto('/plan');
   await page.getByRole('link', { name: /Loans and EMIs/ }).tap();
   await expect(page.getByText('No loans yet')).toBeVisible();
   await full(page, 'empty');
@@ -163,7 +163,7 @@ test('all loans in one place, in Net worth, and in the order to close them', asy
   await expect(section(page, 'In one year').locator('.worth')).toBeVisible();
   await section(page, 'In one year').getByRole('button', { name: 'How I get this' }).tap();
   await expect(section(page, 'In one year')).toContainText('Loan interest');
-  await page.goto('/dues');
+  await page.goto('/plan');
   await expect(section(page, 'Pay next')).toContainText('EMI, 12 Jan, in 2 days');
   await full(page, 'dues');
   await page.goto('/plan/afford');

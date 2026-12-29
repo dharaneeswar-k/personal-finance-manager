@@ -67,6 +67,9 @@ test('the real Home is the approved picture', async ({ page, browser }, info) =>
   await real.locator('.head .title').evaluate((e) => { e.textContent = 'Hi, Dharaneeswar'; });
   await real.getByRole('link', { name: 'Settings', exact: true }).evaluate((e) => e.remove());
   await real.evaluate(() => document.fonts.ready);
+  // His new menu is a little wider. The covered one in the picture gets the same box, so both covers hide the same place and nothing else.
+  const wider = await real.getByRole('navigation', { name: 'Main' }).evaluate((e) => getComputedStyle(e).marginLeft);
+  await design.getByRole('navigation', { name: 'Main' }).evaluate((e, m) => { Object.assign((e as HTMLElement).style, { marginLeft: m, marginRight: m }); }, wider);
   const folder = 'e2e/screenshots/phase-6';
   const a = PNG.sync.read(await design.screenshot({ fullPage: true, mask: [design.getByRole('navigation', { name: 'Main' })] }));
   const shot = await real.screenshot({ fullPage: true, mask: [real.getByRole('navigation', { name: 'Main' })] });

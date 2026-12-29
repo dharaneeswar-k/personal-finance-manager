@@ -13,7 +13,7 @@ const COLOURS: Record<string, string> = {
 };
 
 /* The pictures were made before he changed the menu. Here the screens get the menu of the pictures, so everything else is still compared with them. */
-const FIRST_MENU: { tabs: [Tab, Tab, Tab, Tab]; settings: boolean } = {
+const FIRST_MENU: { tabs: Tab[]; settings: boolean } = {
   tabs: [{ to: '/', name: 'Home', icon: 'line-home' }, { to: '/history', name: 'History', icon: 'line-history' }, { to: '/worth', name: 'Plan', icon: 'line-plan' }, { to: '/reports', name: 'Reports', icon: 'line-reports' }],
   settings: false,
 };

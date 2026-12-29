@@ -27,6 +27,9 @@ Money columns are `BIGINT` paise. Times are `TIMESTAMPTZ`; each transaction also
 | `loan_payment` | loan_id, number (unique for a loan), paid_on, amount, txn_id |
 | `loan_change` | loan_id, changed_on, kind (paid early, new rate, new EMI, amount from the bank, closed), its numbers, txn_id |
 | `goal`, `goal_entry` | target, target date, saved amounts |
+| `split_part` | His rule for a goal, a big cost, or a part of his own: kind, amount or percent. No row: the app works it out |
+| `pay_month`, `pay_month_part` | One salary: its days, the money for daily spending, and each thing it is for, with the day it was done |
+| `daily_pool` | Days that share one amount, so unused money stays for the next days |
 | `person_balance`, `person_entry` | who, lent or borrowed, amounts |
 | `investment` | id, type (FD, STOCK, FUND, GOLD), name, symbol or scheme_code, account_id, active |
 | `investment_lot` | id, investment_id, bought_on, quantity or units or grams (`NUMERIC(18,4)`), cost, charges |
@@ -59,6 +62,10 @@ All under `/api`. Session cookie for everything except the SMS address.
 | `GET /undiyal`, `POST /undiyal/moves` | Total, days, move out |
 | `PUT /daily-limit` | New limit from a date |
 | `GET /budgets`, `/bills`, `/cards`, `/goals`, `/people` and changes | Plan |
+| `GET /payday` | Before the salary, on its day, or the month that runs, with its sum |
+| `GET /payday/split`, `PUT` | His split. `GET /payday/now?amountPaise=` shows it for the money he has now |
+| `POST /payday/start`, `/undo`, `/again`, `/stop`, `POST` and `DELETE /payday/parts/{id}/done` | Start, take back on the same day, plan the days left again, stop, tick |
+| `GET /payday/past` | How each month went |
 | `GET /investments` | The Investments screen in one call. Same shape as `reference-data/investments.json` |
 | `POST /investments/fd`, `/stock`, `/fund`, `/gold`; sell, close and edit | Holdings |
 | `POST /investments/fd` with `newBank` | Adds a bank he types, with the money in it, and its deposit. The deposit takes no money from it. A hidden bank comes back the same way |

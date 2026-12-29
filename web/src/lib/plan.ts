@@ -18,7 +18,7 @@ export type Goal = {
   id: number; name: string; emergency: boolean; targetPaise: number; targetDate: string; savedPaise: number; perMonthPaise: number; barPercent: number;
   entries: { id: number; amountPaise: number; date: string }[];
 };
-export type Year = { totalPaise: number; perMonthPaise: number; costs: { id: number; name: string; amountPaise: number; dueOn: string; perMonthPaise: number; done: boolean }[] };
+export type Year = { totalPaise: number; perMonthPaise: number; costs: { id: number; name: string; amountPaise: number; dueOn: string; setAsidePaise?: number; perMonthPaise: number; done: boolean }[] };
 export type Person = { id: number; name: string; openingPaise: number; balancePaise: number; entries: Txn[] };
 export type People = { owedToMePaise: number; iOwePaise: number; people: Person[] };
 export type Notice = { id: number; title: string; body: string; link: string; at: string; unread: boolean };

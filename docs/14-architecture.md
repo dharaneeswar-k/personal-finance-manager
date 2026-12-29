@@ -24,6 +24,7 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 | `rules` | How money is counted. Plain Java, no Spring, no database, so every rule is tested in milliseconds |
 | `account`, `category`, `transaction` | The ledger. Every number in the app comes from its entries; no total is typed or saved by hand |
 | `loan` | Loans. `LoanBook` is its only door for the other parts: Dues, Net worth, the forecast and "Can I afford this?" ask it and never read its tables |
+| `payday` | One salary: the split, the month and its daily amount. It tells `undiyal` the limit, and asks `plan`, `dues` and `loan` what there is to pay |
 | `undiyal`, `budget`, `plan`, `people`, `invest`, `report`, `home` | One feature each, on top of the ledger |
 | `sms`, `exchange` | Ways in: bank messages, statements, sheets. Both use the same check for doubles |
 | `insight` | The only part that talks to Python |

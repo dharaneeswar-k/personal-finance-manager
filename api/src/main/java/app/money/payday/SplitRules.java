@@ -37,7 +37,7 @@ class SplitRules {
             if (!r.kind().isHis() || (r.amount() == null) == (r.percent() == null)) throw ApiException.bad("PART", "Type rupees or a percent for each part.");
             if (r.ref() == null && (r.name() == null || r.name().isBlank())) throw ApiException.bad("NAME", "Give each part a name.");
             if (r.id() != null && r.ref() == null) {
-                db.sql("update split_part set name = ?, amount = ?, percent = ? where id = ?").params(r.name().strip(), r.amount(), r.percent(), r.id()).update();
+                db.sql("update split_part set kind = ?, name = ?, amount = ?, percent = ? where id = ?").params(r.kind().name(), r.name().strip(), r.amount(), r.percent(), r.id()).update();
                 continue;
             }
             db.sql("insert into split_part (kind, goal_id, cost_id, name, amount, percent) values (?, ?, ?, ?, ?, ?)")

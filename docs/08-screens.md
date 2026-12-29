@@ -2,11 +2,11 @@
 
 Home, Investments and Add FD are designed: copy them from `ui-reference/`. Build the rest from the pieces in `02-ui-rules.md`, then show him a screenshot. He may ask for changes.
 
-Bottom bar on every main screen: Home, Spends, +, Dues, Net worth. The current one has the soft violet pill. Settings opens from the button at the top of Home, and from the greeting.
+Bottom bar on every main screen: Home, Spends, Pay day, +, Plan, Worth, Coach. The current one has the soft violet pill. Settings opens from the button at the top of Home, and from the greeting.
 
 ## Home, newer than its picture
 
-- One question at a time, and only when it helps: "When does your salary come?" when nothing came this month and no regular income is known, or "Did Salary come?" from its day on
+- One question at a time, and only when it helps: "Your salary came. Split it?", "When does your salary come?" when nothing came this month and no regular income is known, or "Did Salary come?" from its day on
 - "Pay next": the first three bills or card bills of the next 30 days. A tap opens the place where "I paid it" is one more tap
 - Both are gone when there is nothing to say
 
@@ -50,12 +50,22 @@ Three parts with a switch at the top: History, Budgets, Reports.
 
 - What is left in all budgets, the same tiles as Home, and "Can I afford this?"
 
-## Dues
+## Pay day
+
+- No salary known: add it, or start with the money he has now
+- Before it: the salary, the bar with Must, Save, Invest and Spend, and the list that adds up to it. "My salary came" asks for the amount
+- On the day: the same with the real amount, the switch for unused money, "Start this month", and Undo
+- In the month: what he can spend each day, what is left, "Put aside first" with ticks, this salary with what is paid, "How I get this", and the last 5 days
+- **My split:** each part as "What it needs", ₹ or % of salary. The daily amount changes while he types. "Make it fit", and an idea for an emergency fund when he has none
+- **How my months went:** planned and real, for each salary
+
+## Plan
+
 
 - To pay in the next 30 days, what he has, and if he would be short on any day. His regular income counts from the day it comes, but not when it is late and he has not confirmed it
 - "Pay next": bills and card bills in one list by date, late ones first in red. A weekly bill is there each time. A card bill that is not made yet says "So far"
 - SIPs are in the same list, and a tap opens the fund
-- Then: Credit cards, Bills and salary, Monthly SIPs, Lent and borrowed, Big costs this year
+- Then three groups. What you pay: loans, cards, bills and salary, SIPs, lent and borrowed. What you save for: goals, big costs this year. Before you spend: "Can I afford this?", "Can I take this EMI?", budgets
 
 ## Net worth
 

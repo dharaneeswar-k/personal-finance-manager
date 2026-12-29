@@ -78,9 +78,9 @@ test('a new SIP: add it, see it everywhere, and confirm it on the day', async ({
 
   await expect(page.locator('.card')).toContainText('Next in 2 days, 12 Jan');
   await expect(page.locator('.card .big')).toHaveText('₹2,500');
-  await page.goto('/dues');
+  await page.goto('/plan');
   await expect(section(page, 'Pay next').getByRole('link')).toHaveText(/Sample Index FundSIP, 12 Jan, in 2 days₹2,500/);
-  await expect(section(page, 'All dues')).toContainText('₹2,500 a month, in 2 days');
+  await expect(section(page, 'What you pay')).toContainText('₹2,500 a month, in 2 days');
   await page.goto('/worth');
   await expect(section(page, 'Saving for')).toContainText('₹2,500 a month');
   await page.goto('/plan/afford');
@@ -138,7 +138,7 @@ test('a SIP that is already running, a bank with too little money, and hidden am
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Hide amounts' }).tap();
-  for (const path of ['/investments/sips', '/investments/sip-calculator', '/dues']) {
+  for (const path of ['/investments/sips', '/investments/sip-calculator', '/plan']) {
     await page.goto(path);
     await expect(page.locator('.screen .title').first()).toBeVisible();
     // Hidden amounts are blurred by their class, so an amount outside it would stay readable

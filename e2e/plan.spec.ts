@@ -85,7 +85,7 @@ test('a goal, a friend and a big cost', async ({ page }) => {
   await page.getByRole('button', { name: 'Save cost' }).tap();
   await expect(page.locator('.card .big')).toHaveText('₹4,000');
   await shot(page, 6, 'year');
-  await page.goto('/dues');
+  await page.goto('/plan');
   await expect(page.getByText('They owe you')).toBeVisible();
   await expect(page.getByRole('link', { name: /Big costs this year/ })).toContainText('₹12,000');
   await noSidewaysScroll(page);

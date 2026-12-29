@@ -127,6 +127,22 @@ An EMI does not count in the daily limit. Code: `rules/LoanPlan`, `rules/PayOff`
 - **Net worth:** what is left of the loan is money owed. The loan coming in and the part that pays back do not change it, only the interest does. A year ahead counts only that interest
 - Marking an EMI as paid makes one entry in the bank he chose. When the bank message made the entry already, that entry is used, so it never counts twice
 
+## Pay day
+
+One salary is split on the day it comes, and lasts until the day before the next one. Code: `rules/SalarySplit`, `payday/`.
+
+- `for daily spending = salary − already gone − must pay − monthly SIPs − his parts`. `a day = for daily spending / days`, in whole rupees, down. The last day gets the rupees that are over
+- **Must pay:** bills, EMIs and card bills that are due before the next salary. A weekly bill counts once for each week. The whole card bill counts
+- **His parts:** every goal and big cost gets what it needs a month by itself. He can type an amount or a percent of the salary in its place, and add his own parts, to save or to invest. A part never takes more than its goal still needs
+- **Already gone:** what left his accounts between the salary and the moment he starts, if he starts later
+- **Too much:** when the parts are more than the salary, he cannot start. "Make it fit" makes his own parts smaller, all by the same share, until a day has what he usually spends
+- **What he does not spend in a day** goes into the Undiyal, as always, or it stays for the next days: his choice, for each month. When it stays, `a day = money left / days left` is counted again each morning, also after a day with too much spending
+- The daily limit is set by this for the days of the month. After it, his old limit comes back. "Stop this plan" does the same at once
+- **Too much spent:** the page says how much a day is still safe, and one tap makes it the limit. It never changes by itself in Undiyal mode
+- A bill that he adds later is shown as "New to pay", and one tap plans the days left again
+- Ticking a goal adds the money to that goal, and taking the tick away takes it back. The app cannot move money, it says so
+- Without a salary he can start with the money he has now: banks and cash, without the Undiyal and the goal money
+
 ## Budgets
 
 - Limit per category per month. Left = limit minus spent. Warn at 80% and 100%.
@@ -144,4 +160,4 @@ An EMI does not count in the daily limit. Code: `rules/LoanPlan`, `rules/PayOff`
 
 ## Can I afford this?
 
-`free money` = total in bank and cash, minus bills, EMIs, card bills and SIPs due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.
+`free money` = total in bank and cash, minus bills, EMIs, card bills and SIPs due before the next salary, minus goal savings planned this month (while a pay month runs: only its parts that are not ticked yet), minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

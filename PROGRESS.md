@@ -2,7 +2,7 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 2.0, steps 1, 2 and 3 of 5 are done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
+**Current phase:** 2.0. Done: 1 menu and Home, 2 Net worth, 3 loans and EMIs, 4a the menu with seven places and Pay day. Now: 4b the Money coach. Then: 5 easier Settings and first setup
 **Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
@@ -27,6 +27,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, his extra wish. Any bank, SIPs, calculator | Done, not seen on the iPhone yet | "Add another bank" in Add FD, "Add a SIP", one page with all SIPs, SIP calculator. SIPs are also in Dues, Net worth and "Can I afford this?". `SipTest`, `web/src/lib/sip.test.ts`, `e2e/sip.spec.ts`, `e2e/screenshots/phase-15/` |
 | 2.0, his extra wish. Gold price | Done on sample data. The first real change shows after the next market day | He types the shop price once, then it moves with the gold funds in AMFI's file. Change since the last market day, in a week, in a month, a line, the sum, and a notification from 2%. Fund names no longer end in ";;": AMFI added two columns. `GoldMarketTest`, `AmfiPricesTest`, `InvestmentTest`, `e2e/gold.spec.ts`, `e2e/screenshots/phase-16/` |
 | 2.0, step 3. Loans and EMIs | Done on sample data, not seen on the iPhone yet | Track, pay, pay early, close, new rate, all EMIs as a sheet. "Can I take this EMI?", no-cost EMI, which loan first. EMIs are in Dues, Home, Net worth, the year ahead, the month forecast and "Can I afford this?". `LoanPlanTest`, `LoanChoicesTest`, `LoanTest`, `e2e/loan.spec.ts`, `e2e/screenshots/phase-17/`. The new tables were put on a copy of the version 9 database |
+| 2.0, step 4a. Seven places in the menu, Plan, Pay day | Done on sample data, not seen on the iPhone yet | The salary is split when it comes: must pay, save, invest, and an amount for each day. `SalarySplitTest`, `PayDayTest`, `web/src/lib/payday.test.ts`, `e2e/payday.spec.ts`, `e2e/screenshots/phase-18/`. Dues is now the page Plan, with goals and budgets |
 
 Browser tests: 51 pass in Chromium, 29 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
 Backend: 240 tests. Python: 12. Web units: 16.

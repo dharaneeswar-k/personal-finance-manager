@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { Tick } from '../components/Tick';
 import { Amt, BackHeader, Chips, message, Problem, useSave, Wait } from '../components/ui';
 import { api, send } from '../lib/api';
 import { usable, useAccounts } from '../lib/data';
@@ -127,7 +128,7 @@ function Lines({ title, text, lines, on, flip }: { title: string; text: string; 
       <div className="glass list mt">
         {(all ? lines : lines.slice(0, SHOWN)).map((l) => {
           const body = <>
-            {on && <span className="tick" aria-hidden="true">{on(l) && <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7.5 5.5 11 12 3.5" /></svg>}</span>}
+            {on && <Tick on={on(l)} />}
             <span className="grow"><span className="block label cut">{l.name}</span><span className="block soft">{l.date ? dayName(l.date, today) : `Row ${l.row}`}{l.account && `, ${l.account}`}{l.category && `, ${l.category}`}</span>{l.why && l.state !== 'MAYBE' && <span className="block soft">{l.why}</span>}</span>
             {l.amountPaise !== 0 && <Amt className={`list-amount${l.amountPaise > 0 ? ' in' : ''}`}>{signed(l.amountPaise)}</Amt>}
           </>;

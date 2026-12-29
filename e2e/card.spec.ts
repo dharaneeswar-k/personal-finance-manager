@@ -32,7 +32,7 @@ test('a card backed by an FD: shop, see the bill, pay it, and a warning on the F
 
   await page.goto('/');
   await addExpense(page, '500', 'Food', 'FD card');
-  await page.goto('/dues');
+  await page.goto('/plan');
   await expect(page.getByText('Bill ₹2,000, due in 3 days')).toBeVisible();
   await page.screenshot({ path: `e2e/screenshots/phase-13/dues-card-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
   await page.getByRole('link', { name: /Credit cards/ }).tap();

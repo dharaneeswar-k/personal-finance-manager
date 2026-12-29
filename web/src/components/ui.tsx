@@ -107,9 +107,10 @@ export function BackHeader({ title, children }: { title: string; children?: Reac
 }
 
 export type Tab = { to: string; name: string; icon: string };
-/** The menu he asked for on 28 December 2026. settings: the button at the top of Home, from the same day. */
-export const MenuContext = createContext<{ tabs: [Tab, Tab, Tab, Tab]; settings: boolean }>({
-  tabs: [{ to: '/', name: 'Home', icon: 'line-home' }, { to: '/history', name: 'Spends', icon: 'line-history' }, { to: '/dues', name: 'Dues', icon: 'line-dues' }, { to: '/worth', name: 'Net worth', icon: 'line-worth' }],
+/** The menu he asked for on 29 December 2026: half of the tabs on each side of the +. settings: the button at the top of Home, from the day before. */
+export const MenuContext = createContext<{ tabs: Tab[]; settings: boolean }>({
+  tabs: [{ to: '/', name: 'Home', icon: 'line-home' }, { to: '/history', name: 'Spends', icon: 'line-history' }, { to: '/payday', name: 'Pay day', icon: 'line-dues' },
+    { to: '/plan', name: 'Plan', icon: 'line-plan' }, { to: '/worth', name: 'Worth', icon: 'line-worth' }, { to: '/coach', name: 'Coach', icon: 'line-reports' }],
   settings: true,
 });
 
@@ -117,12 +118,13 @@ export const MenuContext = createContext<{ tabs: [Tab, Tab, Tab, Tab]; settings:
 export function BottomBar({ current }: { current: string }) {
   const over = useSomethingBelow();
   const { tabs } = useContext(MenuContext);
+  const half = tabs.length / 2;
   const show = (t: Tab) => <Link key={t.to} to={t.to} aria-current={t.to === current ? 'page' : undefined}><Icon name={t.icon} />{t.name}</Link>;
   return (
-    <nav aria-label="Main" className={`glass bar${over ? ' over' : ''}`}>
-      {tabs.slice(0, 2).map(show)}
+    <nav aria-label="Main" className={`glass bar${half > 2 ? ' seven' : ''}${over ? ' over' : ''}`}>
+      {tabs.slice(0, half).map(show)}
       <Link to="/add" className="plus" aria-label="Add a transaction"><Icon name="line-plus" /></Link>
-      {tabs.slice(2).map(show)}
+      {tabs.slice(half).map(show)}
     </nav>
   );
 }

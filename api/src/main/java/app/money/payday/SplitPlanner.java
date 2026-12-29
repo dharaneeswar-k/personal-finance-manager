@@ -30,10 +30,10 @@ class SplitPlanner {
     }
 
     /**
-     * A part he decides. rule is null when the app works the amount out. neededPaise: what the goal or cost still needs.
+     * A part he decides. rule is null when the app works the amount out: that is autoPaise. neededPaise: what the goal or cost still needs.
      * savedPaise and targetPaise: how far it is, without this salary. fitPaise: an amount that leaves his usual daily money.
      */
-    record Part(Kind kind, Long ref, String name, String icon, long amountPaise, Rule rule, Long neededPaise, Long savedPaise, Long targetPaise, LocalDate by, long fitPaise) {}
+    record Part(Kind kind, Long ref, String name, String icon, long amountPaise, Rule rule, Long autoPaise, Long neededPaise, Long savedPaise, Long targetPaise, LocalDate by, long fitPaise) {}
 
     /** gonePaise: already paid from this salary. usualADayPaise: what he usually spends in a day, null when nobody knows yet. */
     record Plan(long salaryPaise, long gonePaise, LocalDate from, LocalDate until, List<Line> must, long mustPaise, List<Line> sips, long sipsPaise, List<Part> parts, long partsPaise,
@@ -75,15 +75,15 @@ class SplitPlanner {
             long needed = g.targetPaise() - g.savedPaise();
             if (needed <= 0) continue;
             Rule rule = find(all, Kind.GOAL, g.id());
-            out.add(new Part(Kind.GOAL, g.id(), g.name(), g.emergency() ? "fixed-deposit" : "gift", Math.min(needed, rule == null ? g.perMonthPaise() : rule.of(salary)), rule, needed, g.savedPaise(), g.targetPaise(), g.targetDate(), 0));
+            out.add(new Part(Kind.GOAL, g.id(), g.name(), g.emergency() ? "fixed-deposit" : "gift", Math.min(needed, rule == null ? g.perMonthPaise() : rule.of(salary)), rule, Math.min(needed, g.perMonthPaise()), needed, g.savedPaise(), g.targetPaise(), g.targetDate(), 0));
         }
         for (var c : goals.year().costs()) {
             long needed = c.amountPaise() - c.setAsidePaise();
             if (c.done() || needed <= 0) continue;
             Rule rule = find(all, Kind.COST, c.id());
-            out.add(new Part(Kind.COST, c.id(), c.name(), "trip", Math.min(needed, rule == null ? c.perMonthPaise() : rule.of(salary)), rule, needed, c.setAsidePaise(), c.amountPaise(), c.dueOn(), 0));
+            out.add(new Part(Kind.COST, c.id(), c.name(), "trip", Math.min(needed, rule == null ? c.perMonthPaise() : rule.of(salary)), rule, Math.min(needed, c.perMonthPaise()), needed, c.setAsidePaise(), c.amountPaise(), c.dueOn(), 0));
         }
-        for (Rule r : all) if (r.ref() == null) out.add(new Part(r.kind(), null, r.name(), r.kind() == Kind.INVEST ? "stocks" : "bank", r.of(salary), r, null, null, null, null, 0));
+        for (Rule r : all) if (r.ref() == null) out.add(new Part(r.kind(), null, r.name(), r.kind() == Kind.INVEST ? "stocks" : "bank", r.of(salary), r, null, null, null, null, null, 0));
         return out;
     }
 
@@ -92,7 +92,7 @@ class SplitPlanner {
     }
 
     private static Part withFit(Part p, long fit) {
-        return new Part(p.kind(), p.ref(), p.name(), p.icon(), p.amountPaise(), p.rule(), p.neededPaise(), p.savedPaise(), p.targetPaise(), p.by(), fit);
+        return new Part(p.kind(), p.ref(), p.name(), p.icon(), p.amountPaise(), p.rule(), p.autoPaise(), p.neededPaise(), p.savedPaise(), p.targetPaise(), p.by(), fit);
     }
 
     static long sum(List<Line> lines) {

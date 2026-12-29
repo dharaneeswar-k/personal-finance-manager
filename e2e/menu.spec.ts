@@ -16,12 +16,12 @@ async function addBill(page: Page, name: string, amount: string, date: string) {
 
 test('the menu opens every part of the app, and settings has its own button', async ({ page }) => {
   await login(page);
-  await expect(menu(page).getByRole('link')).toHaveText(['Home', 'Spends', '', 'Dues', 'Net worth']);
-  for (const [tab, title] of [['Spends', 'Spends'], ['Dues', 'Dues'], ['Net worth', 'Net worth']] as const) {
+  await expect(menu(page).getByRole('link')).toHaveText(['Home', 'Spends', 'Pay day', '', 'Plan', 'Worth', 'Coach']);
+  for (const [tab, title] of [['Spends', 'Spends'], ['Pay day', 'Pay day'], ['Plan', 'Plan'], ['Worth', 'Net worth'], ['Coach', 'Money coach']] as const) {
     await menu(page).getByRole('link', { name: tab }).tap();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(menu(page).locator('[aria-current]')).toHaveText(tab);
-    await expect(page.getByText({ Spends: 'Nothing here yet', Dues: 'Nothing to pay in the next 30 days', 'Net worth': 'Goals' }[tab], { exact: true })).toBeVisible();
+    await expect(page.getByText({ Spends: 'Nothing here yet', 'Pay day': 'Tell me your salary first', Plan: 'Nothing to pay in the next 30 days', Worth: 'Goals', Coach: 'Can I afford this?' }[tab], { exact: true })).toBeVisible();
     await full(page, `first-${tab.toLowerCase().replace(' ', '-')}`);
     await noSidewaysScroll(page);
   }
@@ -32,9 +32,18 @@ test('the menu opens every part of the app, and settings has its own button', as
   await parts.getByRole('link', { name: 'Reports' }).tap();
   await expect(page.getByRole('button', { name: 'Week' })).toBeVisible();
   await expect(menu(page).locator('[aria-current]')).toHaveText('Spends');
-  await page.goto('/plan');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dues');
+  await page.goto('/dues');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan');
 
+  await page.goto('/payday');
+  for (const width of [360, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const place of await menu(page).getByRole('link').all()) {
+      const size = await place.evaluate((e) => { const box = e.getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(e); return { box: box.width, words: words.getBoundingClientRect().width }; });
+      expect(size.box, `wide enough for a finger at ${width}`).toBeGreaterThanOrEqual(44);
+      expect(size.words, `the name fits at ${width}`).toBeLessThanOrEqual(size.box);
+    }
+  }
   await page.goto('/');
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -84,7 +93,7 @@ test('a card bill and a bill are paid from Home with two taps', async ({ page })
   await expect(next).toHaveText([/Room rent1 day late₹8,000/, /FD cardDue in 3 days₹2,000/, /RechargeDue in 8 days₹299/]);
   await full(page, 'home-pay-next');
   await noSidewaysScroll(page);
-  await menu(page).getByRole('link', { name: 'Dues' }).tap();
+  await menu(page).getByRole('link', { name: 'Plan' }).tap();
   await expect(page.locator('.card')).toContainText('short');
   await full(page, 'dues');
   await noSidewaysScroll(page);

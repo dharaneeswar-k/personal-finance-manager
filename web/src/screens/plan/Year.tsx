@@ -32,7 +32,7 @@ export function YearPlan() {
       {costs.length ? <div className="glass list">
         {costs.map((c) => (
           <div key={c.id} className="fold">
-            <div className="row"><div className="cut"><div className="label cut">{c.name}</div><div className="soft">{c.done ? 'Paid' : <>{shortDay(c.dueOn)}, <Amt>{rupees(c.perMonthPaise)}</Amt> a month</>}</div></div><Amt className="list-amount">{rupees(c.amountPaise)}</Amt></div>
+            <div className="row"><div className="cut"><div className="label cut">{c.name}</div><div className="soft">{c.done ? 'Paid' : <>{shortDay(c.dueOn)}, <Amt>{rupees(c.perMonthPaise)}</Amt> a month{!!c.setAsidePaise && <>, <Amt>{rupees(c.setAsidePaise)}</Amt> ready</>}</>}</div></div><Amt className="list-amount">{rupees(c.amountPaise)}</Amt></div>
             <div className="links">
               <button type="button" className="link" disabled={busy} onClick={() => save(() => api(`/year/${c.id}`, 'PUT', { ...c, done: !c.done }), 'Saved')}>{c.done ? 'Not paid yet' : 'Paid'}</button>
               <button type="button" className="link danger" aria-label={`Remove ${c.name}`} disabled={busy} onClick={() => save(() => api(`/year/${c.id}`, 'DELETE'), 'Removed', { undo: () => api('/year', 'POST', c) })}>Remove</button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { Amt, BackHeader, Box, DateBox, Problem, Switch, useBack, useSave, Wait } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -38,7 +38,9 @@ export function Goals() {
 
 export function GoalForm() {
   const { id } = useParams();
+  const [idea] = useSearchParams();
   const goals = useGoals();
+  if (id === 'new' && idea.has('emergency')) return <div className="screen"><BackHeader title="Add an emergency fund" /><Fields emergencyPaise={Number(idea.get('emergency')) || 0} /></div>;
   if (id === 'new') return <div className="screen"><BackHeader title="Add a goal" /><Fields /></div>;
   if (!goals.data) return <div className="screen"><BackHeader title="Goal" /><Wait error={goals.error} retry={() => goals.refetch()} /></div>;
   const goal = goals.data.find((g) => g.id === Number(id));
@@ -83,13 +85,14 @@ function Open({ goal: g }: { goal: Goal }) {
   );
 }
 
-function Fields({ goal }: { goal?: Goal }) {
+/** emergencyPaise: an emergency fund with this amount, already filled in for him to change. */
+function Fields({ goal, emergencyPaise }: { goal?: Goal; emergencyPaise?: number }) {
   const back = useBack();
   const { busy, error, setError, save } = useSave();
-  const [name, setName] = useState(goal?.name ?? '');
-  const [target, setTarget] = useState(goal ? toInput(goal.targetPaise) : '');
-  const [by, setBy] = useState(goal?.targetDate ?? addDays(indiaToday(), 365));
-  const [emergency, setEmergency] = useState(goal?.emergency ?? false);
+  const [name, setName] = useState(goal?.name ?? (emergencyPaise === undefined ? '' : 'Emergency fund'));
+  const [target, setTarget] = useState(goal ? toInput(goal.targetPaise) : emergencyPaise ? toInput(emergencyPaise) : '');
+  const [by, setBy] = useState(goal?.targetDate ?? addDays(indiaToday(), emergencyPaise === undefined ? 365 : 730));
+  const [emergency, setEmergency] = useState(goal?.emergency ?? emergencyPaise !== undefined);
   const submit = () => {
     const paise = toPaise(target);
     if (!name.trim()) return setError('Give it a name.');

@@ -16,9 +16,9 @@
 
 ## Newer than the pictures
 
-On 28 December 2026 he asked for a clearer app with the same look. These things win over the pictures, which stay as they are:
+On 28 and 29 December 2026 he asked for a clearer app with the same look. These things win over the pictures, which stay as they are:
 
-- **The menu:** Home, Spends, +, Dues, Net worth. The pictures show Home, History, +, Plan, Reports
+- **The menu:** Home, Spends, Pay day, +, Plan, Worth, Coach. He chose these seven places. The names are short so that each one fits at 13 px on a 360 px phone; the pages keep their full names, Net worth and Money coach. The bar is 10 px wider on each side and its + is 54 px, not 66. The pictures show Home, History, +, Plan, Reports
 - **Home:** a settings button next to the bell, one question about the salary, and "Pay next" above Budgets
 - **Add FD:** a dashed "Add another bank" under the three banks
 - **Investments:** "Every month" under the four tiles, with his SIPs and the SIP calculator. Above it "Gold price", only when he has gold

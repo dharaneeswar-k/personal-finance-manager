@@ -65,11 +65,11 @@ export function HomeView({ home, freshCoin }: { home: HomeData; freshCoin?: bool
       </Link>
 
       {ask && (
-        <Link to={ask.kind === 'SALARY' ? '/plan/bills/new?salary=1' : `/plan/bills?open=${ask.billId}`} className="glass check pic-row">
+        <Link to={ask.kind === 'SALARY' ? '/plan/bills/new?salary=1' : ask.kind === 'SPLIT' ? '/payday' : `/plan/bills?open=${ask.billId}`} className="glass check pic-row">
           <Icon name="income" />
           <span className="grow">
-            <span className="block label">{ask.kind === 'SALARY' ? 'When does your salary come?' : `Did ${ask.name} come?`}</span>
-            <span className="block soft">{ask.kind === 'SALARY' ? 'Tell me once. I ask you on that day.' : <>Tap to add <Amt>{rupees(ask.amountPaise!)}</Amt></>}</span>
+            <span className="block label">{ask.kind === 'SALARY' ? 'When does your salary come?' : ask.kind === 'SPLIT' ? 'Your salary came. Split it?' : `Did ${ask.name} come?`}</span>
+            <span className="block soft">{ask.kind === 'SALARY' ? 'Tell me once. I ask you on that day.' : ask.kind === 'SPLIT' ? <><Amt>{rupees(ask.amountPaise!)}</Amt>, before it gets spent</> : <>Tap to add <Amt>{rupees(ask.amountPaise!)}</Amt></>}</span>
           </span>
           <Icon name="line-chevron" />
         </Link>
