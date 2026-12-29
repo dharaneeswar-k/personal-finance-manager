@@ -1,0 +1,36 @@
+SPENT|how much did food cost me last month
+SPENT|tell me how much i spent since salary
+SPENT|spending on travel in november
+OFTEN|how many times did i use swiggy this week
+BIGGEST|what cost me the most this month
+WHY|why is food more than last month
+AFFORD|can i get a watch for 2500
+AFFORD|is it ok if i buy a 12000 cycle
+TODAY|how much more can i spend today
+LAST|will my money be enough till next salary
+LAST|when does my money run out
+BILLS|do i have anything to pay this week
+WORTH|tell me my net worth
+BALANCE|money in my bank now
+SAVE|how do i spend less
+SAVED|did i save money last month
+GOAL|will i reach my bike goal in time
+NOSALARY|what if i dont have a job
+HEALTH|is my money healthy
+EARNED|how much came into my account this month
+LOAN|how much is left on my loan
+LOAN|what if i pay 2000 more on my loan
+EMI|is a emi of 3000 ok for me
+HABITS|what do you know about my spending
+REPEATS|what subscriptions am i paying for
+SIP|if i put 5000 every month what will i get
+GOLD|what is the price of gold
+PICK|which mutual fund should i choose
+PICK|which company shares will go up
+CARD|what is my credit card bill
+LENT|who owes me
+WEEK|how was my last week
+CHALLENGE|i want a new challenge
+HELP|what questions can i ask
+NONE|book a cab to the airport
+NONE|who is the prime minister

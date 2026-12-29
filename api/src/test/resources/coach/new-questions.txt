@@ -1,0 +1,98 @@
+SPENT|how much money did i spend last month
+SPENT|hw much spent on food this week
+SPENT|food spending in december
+SPENT|total i spent yesterday
+SPENT|spnt on swiggy last 30 days
+SPENT|how much i have spend for travel
+SPENT|what's my total expense this month
+SPENT|swiggy la evlo selavu panninen
+OFTEN|how many times i ordered from swiggy
+OFTEN|how many swiggy orders last month
+OFTEN|how often i eat from swiggy
+BIGGEST|what is the biggest thing i paid for this month
+BIGGEST|wher is all my mony going
+BIGGEST|show my top expenses
+BIGGEST|which was my highest payment
+WHY|why my spending is so high this month
+WHY|why did i spend so much on food
+WHY|compare this month with last month
+WHY|am i spending more than last month
+AFFORD|can i buy headphones for 5000
+AFFORD|can i afrd 20k phone
+AFFORD|is 3000 for shoes okay
+AFFORD|can i spend 1500 on a dinner
+AFFORD|i want to buy a laptop for 60000
+TODAY|how much i can spend today
+TODAY|how much can i spnd per day
+TODAY|whats my limit for today
+TODAY|how much is safe to spend today
+LAST|will i have money till my salary
+LAST|when will i run out of money
+LAST|is my money enough for this month
+LAST|how much will i have left before salary comes
+BILLS|what are the bills coming this week
+BILLS|which payment is due next
+BILLS|when is my next emi
+BILLS|when do i have to pay rent
+WORTH|whats my networth
+WORTH|how much are all my things worth
+WORTH|show my net worth
+BALANCE|how much money i have now
+BALANCE|bank balance
+BALANCE|how much cash i have in hand
+BALANCE|whats my balnce
+SAVE|how can i save more money
+SAVE|where can i cut my spending
+SAVE|tips to save money
+SAVE|where do i waste money
+SAVED|how much money did i save this month
+SAVED|how much i saved last month
+GOAL|when can i reach my goal
+GOAL|how much to save every month for 50000
+GOAL|how is my goal going
+NOSALARY|what happens if i lose my job
+NOSALARY|how many months can i live without salary
+NOSALARY|if my salary is stopped how long will my money last
+HEALTH|how am i doing with money
+HEALTH|am i doing good
+HEALTH|what's my money health
+HEALTH|review my finances
+EARNED|how much money came in this month
+EARNED|when is my salary coming
+EARNED|how much did i earn last month
+LOAN|which loan do i close first
+LOAN|how much loan do i have left
+LOAN|should i pay my loan early
+EMI|can i take a emi of 2500
+EMI|can i take a loan for 1 lakh
+HABITS|on which day do i spend most
+HABITS|what have you learned about me
+HABITS|do i spend a lot on weekends
+REPEATS|which apps do i pay every month
+REPEATS|list my subscriptions
+REPEATS|did the price of anything go up
+SIP|what will 2000 a month become in 10 years
+SIP|how are my investments doing
+SIP|how is my mutual fund doing
+GOLD|how much is my gold worth now
+GOLD|is gold price going up
+PRICES|what is the inflation now
+PRICES|is my money losing its value
+PICK|which stock to buy now
+PICK|what is the best fund to invest
+PICK|suggest me some good shares
+PICK|where to invest my money
+CARD|how much is my card bill
+CARD|when should i pay my credit card
+LENT|who has to give me money
+LENT|how much did i lend to friends
+WEEK|show my weekly report
+WEEK|how did my week go
+CHALLENGE|start a new challenge for me
+CHALLENGE|give me some challenge
+HELP|what all can you do
+HELP|what can i ask you
+NONE|who won the match yesterday
+NONE|write me a poem about the sea
+NONE|what is the weather in chennai
+NONE|play some music

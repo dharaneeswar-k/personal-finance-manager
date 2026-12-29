@@ -1,0 +1,291 @@
+# What he can ask, with examples. "amount" stands for any amount, "thing" for a category or shop. Days are taken out before.
+# A line that starts with > is a topic. Add examples freely: the test QuestionTest measures how many new questions are understood.
+> SPENT
+total expense
+what is my total spending
+what did i pay for thing
+how much did i spend
+how much did i spend on thing
+how much i spent on thing
+how much money i spent
+my spending
+show my spending on thing
+what did i spend
+total spent on thing
+thing spending
+thing expenses
+expenses
+how much went to thing
+how much have i used for thing
+evlo selavu
+evlo selavu panninen
+thing ku evlo selavu
+> OFTEN
+how many times did i pay thing
+how many times did i order thing
+how many times thing
+how often do i buy thing
+how often do i go to thing
+count of thing payments
+number of payments to thing
+ethana thadava thing
+> BIGGEST
+top expenses
+my biggest expenses
+biggest thing i paid for
+where is all my money going
+what was my biggest payment
+biggest expense
+largest payment
+highest spending
+top payments
+where did most of my money go
+where is my money going
+what did i spend the most on
+which category is highest
+most expensive thing i bought
+> WHY
+why did i spend more
+why is my spending high
+why did i spend so much
+why is thing so high
+what changed in my spending
+reason for more spending
+why am i spending more than before
+compare with last month
+compare my spending
+did i spend more than before
+is my spending more or less than usual
+yen selavu adhigam
+> AFFORD
+is amount for shoes okay
+is amount okay for a dinner
+can i afford amount
+can i buy a phone for amount
+can i buy this for amount
+can i spend amount
+is it okay to buy something for amount
+is amount too much for me
+should i buy a bike for amount
+i want to buy headphones for amount
+do i have enough to buy
+can i go on a trip for amount
+amount ku vaangalama
+> TODAY
+how much can i spend
+how much can i spend now
+what is my limit
+what is my daily limit
+how much is left
+safe to spend
+can i spend more
+how much per day can i spend
+what should i spend each day
+evlo selavu pannalam
+> LAST
+will my money last
+will my money last until salary
+when will my money finish
+when will my money run out
+will i run out of money
+is my money enough till salary
+will i reach the end of the month
+how much will be left at the end
+how much money will i have before salary
+forecast
+kaasu eppo mudiyum
+> BILLS
+what do i have to pay
+what do i have to pay next
+which bills are coming
+next bill
+when is my next bill
+when is rent due
+upcoming payments
+what is due
+do i have any bills
+when is my emi
+emi date
+> WORTH
+what is my net worth
+how much am i worth
+what do i own
+total of everything i have
+how rich am i
+how much did my net worth grow
+> BALANCE
+how much money i have
+how much money is left in my bank
+how much money do i have
+what is my balance
+balance in my bank
+how much is in my bank
+how much cash do i have
+total balance
+account balance
+kaasu evlo iruku
+bank la evlo iruku
+> SAVE
+where can i save
+where can i save money
+how can i save more
+how to save money
+how to reduce my spending
+what should i cut
+where am i wasting money
+give me tips
+help me save
+help me spend less
+how to control my spending
+kaasu eppadi save pannuradhu
+> SAVED
+how much did i save
+how much have i saved
+did i save anything
+my savings
+what is my saving rate
+how much is left over from my salary
+> GOAL
+how is my goal
+how is my goal going
+when will i reach my goal
+how are my goals
+how long to save amount
+how much should i save each month for amount
+when can i buy a bike for amount
+goal progress
+will i reach my goal in time
+how long will it take to save amount
+> NOSALARY
+if my salary stops how long will my money last
+my salary stopped
+what if my salary stops
+what if i lose my job
+how long can i live without salary
+how many months can i survive
+if my salary does not come
+if i have no job
+do i have enough for an emergency
+emergency fund
+how long will my savings last without a job
+vela poiduchuna enna aagum
+> HEALTH
+how am i doing
+am i doing okay
+how is my money health
+am i good with money
+is my money okay
+review my money
+give me a review
+what is my score
+how healthy are my finances
+am i on the right track
+> EARNED
+how much did i earn
+how much money came in
+how much did i get
+my income
+what is my income
+how much salary did i get
+when does my salary come
+when is my next salary
+who sent me money
+sambalam eppo varum
+> LOAN
+which loan should i close first
+should i close my loan early
+how to finish my loan faster
+how much loan is left
+how much do i owe
+what if i pay amount extra on my loan
+how much interest do i pay
+when will my loan end
+prepay my loan
+> EMI
+can i take a loan of amount
+can i take an emi of amount
+is an emi of amount okay
+can i take a new loan
+how much emi can i take
+no cost emi
+should i buy it on emi
+> HABITS
+what are my habits
+what do you know about me
+what did you learn about me
+which day do i spend the most
+when do i spend the most
+do i spend more on weekends
+what is my pattern
+tell me about my spending habits
+> REPEATS
+what do i pay every month
+which subscriptions do i have
+my subscriptions
+monthly payments
+apps i pay for
+did any price go up
+what is taken every month
+> SIP
+what will my sip become
+what will amount a month become
+how much will i get if i invest amount every month
+sip calculator
+how is my sip doing
+how are my investments
+how much did my investments grow
+how much profit do i have
+how is my fund doing
+> GOLD
+what is my gold worth
+gold price
+did gold go up
+how much is my gold
+is gold going up or down
+> PRICES
+how much do prices rise
+what is inflation
+is my money losing value
+does my fd beat inflation
+will prices go up
+> PICK
+which stock should i buy
+which fund is best
+best mutual fund
+where should i invest
+should i buy gold
+should i sell my shares
+which share will go up
+suggest a good stock
+give me a stock tip
+is it a good time to invest
+endha stock vaanganum
+> CARD
+how much is my credit card bill
+when is my card bill due
+how much did i use on my card
+how much limit is left on my card
+should i pay the full card bill
+> LENT
+who owes me money
+who has to pay me back
+how much did i lend
+do i owe anyone
+who do i owe
+> WEEK
+how was my week
+weekly report
+summary of my week
+how did i do
+> CHALLENGE
+give me a challenge
+start a challenge
+how is my challenge going
+no spend day
+i want to spend less on thing
+> HELP
+what can i ask
+what can you do
+help
+who are you
+how do you work
