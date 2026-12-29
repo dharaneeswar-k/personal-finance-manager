@@ -61,6 +61,8 @@ infra/oracle/build.sh
 
 step "5 of 5. Starting the app"
 stop_page
+# A front door made while its port was still taken stays closed for ever, even when it starts later. So always a new one.
+compose rm -sf web
 compose up -d --wait
 infra/oracle/address.sh
 systemctl enable --now money-tick.timer money-backup.timer
