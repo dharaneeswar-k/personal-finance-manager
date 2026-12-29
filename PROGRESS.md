@@ -3,9 +3,9 @@
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
 **Current phase:** 2.0 is complete, all five steps. Next: his feedback from the iPhone
-**Before 27 January 2027:** move the data out of Render's free database. The steps are in the app: Settings, Backup, "Your free database ends on 27 January"
+**Next home of the app: a free Oracle server that never sleeps** (he asked for this on 29 December 2026: free for good, no sleeping). One link and one form, `docs/18-oracle.md`. He has to make the Oracle account and the DuckDNS name himself. If that does not work by 15 January 2027: Neon with Render, because Render deletes its free database on 27 January. Those steps are in the app: Settings, Backup
 **The data on Render is only for testing** (he said so on 29 December 2026): losing it is no problem, so the move to Neon can start empty, without a backup. Still ask before deleting anything, and ask again once he enters his real numbers
-**Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
+**Waiting for the user:** the Oracle account and the DuckDNS name. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
 | Phase | Status | Proof (test run, screenshot, commit) |
 |---|---|---|
@@ -172,5 +172,5 @@ Render (asked for on 28 December):
 - Bank statement layouts are guessed from column names. Not checked with a real file from any of the three banks
 - A real push from Apple was not tried. The encryption matches the example in the standard, and sending was tested against a stand-in
 - Face ID was tested with Chromium's test passkey, not on an iPhone. Nothing was tried on a real iPhone
-- The ARM images build (GitHub workflow, all three), but were not started on an ARM server
+- The Oracle server was tried on GitHub's ARM machine with Ubuntu 24.04, not at Oracle: its form, its network, DuckDNS and the real certificate are untested
 - `./start.sh` needs other base images in this workspace because of its proxy, so here the images were built with those

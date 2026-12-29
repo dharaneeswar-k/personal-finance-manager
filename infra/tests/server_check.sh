@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # The whole first start on a throwaway Ubuntu, as root, for GitHub. Never on a computer you use: it installs Docker and services.
-set -euo pipefail
+set -Eeuo pipefail
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo "Only for GitHub's throwaway machines." >&2; exit 1; }
 source=$(cd "$(dirname "$0")/../.." && pwd)
+why() {
+  echo "Failed at line $1"; docker ps -a || true; curl -sSk -m 5 https://localhost/api/health || true; echo; free -m; swapon --show || true
+  for part in api web ml db; do echo "== $part"; docker logs --tail 25 "money-$part-1" 2>&1 | cut -c1-220 || true; done
+  dmesg | grep -iE "out of memory|oom" | tail -5 || true
+}
+trap 'why $LINENO' ERR
 systemctl stop docker.socket docker containerd 2>/dev/null || true
 apt-get -qq -y purge 'docker-ce*' 'docker-buildx-plugin' 'docker-compose-plugin' 'containerd.io' 'moby-*' >/dev/null 2>&1 || true
 hash -r; ! command -v docker || { echo "Docker is still here, so its installation would not be tested." >&2; exit 1; }
