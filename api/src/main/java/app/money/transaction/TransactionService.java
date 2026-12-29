@@ -148,6 +148,27 @@ public class TransactionService {
         txn.setStatus(TxnStatus.OK);
     }
 
+    /** Money from a bank loan: he owes it, so it is not income. */
+    @Transactional
+    public void markAsBorrowed(long id, String from) {
+        Txn txn = find(id);
+        if (txn.getType() != TxnType.INCOME && txn.getType() != TxnType.BORROWED) throw ApiException.bad("INVALID", "Only money that came in can be a loan.");
+        splits.removeAllOf(id);
+        txn.setType(TxnType.BORROWED);
+        txn.setCategoryId(null);
+        txn.setMerchant(clean(from));
+        txn.setStatus(TxnStatus.OK);
+    }
+
+    /** Takes back markAsBorrowed. He chooses again where the money came from. */
+    @Transactional
+    public void markAsIncome(long id) {
+        txns.findById(id).filter(t -> !t.isDeleted() && t.getType() == TxnType.BORROWED && t.getPersonId() == null).ifPresent(t -> {
+            t.setType(TxnType.INCOME);
+            t.setStatus(TxnStatus.NEEDS_CHECK);
+        });
+    }
+
     @Transactional
     public TxnView restore(long id) {
         Txn txn = txns.findById(id).orElseThrow(() -> ApiException.notFound("entry"));

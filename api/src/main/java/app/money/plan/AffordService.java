@@ -6,6 +6,7 @@ import app.money.auth.AppUsers;
 import app.money.card.CardService;
 import app.money.common.IndiaTime;
 import app.money.invest.Holdings;
+import app.money.loan.LoanBook;
 import app.money.rules.MonthPeriod;
 import app.money.undiyal.UndiyalService;
 import java.time.LocalDate;
@@ -17,23 +18,25 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class AffordService {
     /** until is the day before the next salary, or the end of his month when no salary is planned. */
-    record View(long freePaise, long havePaise, long billsPaise, long cardsPaise, long sipsPaise, long goalsPaise, long undiyalPaise, long dailyPaise, long dailyLimitPaise,
+    record View(long freePaise, long havePaise, long billsPaise, long emisPaise, long cardsPaise, long sipsPaise, long goalsPaise, long undiyalPaise, long dailyPaise, long dailyLimitPaise,
                 LocalDate until, boolean salaryKnown) {}
 
     private final AccountService accounts;
     private final BillService bills;
     private final CardService cards;
     private final Holdings holdings;
+    private final LoanBook loans;
     private final GoalService goals;
     private final UndiyalService undiyal;
     private final AppUsers users;
     private final IndiaTime time;
 
-    AffordService(AccountService accounts, BillService bills, CardService cards, Holdings holdings, GoalService goals, UndiyalService undiyal, AppUsers users, IndiaTime time) {
+    AffordService(AccountService accounts, BillService bills, CardService cards, Holdings holdings, LoanBook loans, GoalService goals, UndiyalService undiyal, AppUsers users, IndiaTime time) {
         this.accounts = accounts;
         this.bills = bills;
         this.cards = cards;
         this.holdings = holdings;
+        this.loans = loans;
         this.goals = goals;
         this.undiyal = undiyal;
         this.users = users;
@@ -53,7 +56,7 @@ class AffordService {
         long limit = pot.today().limitPaise();
         // Today: only what is left of its limit. The money already spent has left the account.
         long daily = Math.max(0, limit - pot.today().spentPaise()) + limit * ChronoUnit.DAYS.between(today, until);
-        long due = bills.dueUntil(until), owed = cards.dueUntil(until), sips = holdings.sipsUntil(until).stream().mapToLong(Holdings.SipDue::amount).sum(), planned = goals.stillPlannedSince(month.from());
-        return new View(have - due - owed - sips - planned - pot.totalPaise() - daily, have, due, owed, sips, planned, pot.totalPaise(), daily, limit, until, known);
+        long due = bills.dueUntil(until), emis = loans.dueUntil(until), owed = cards.dueUntil(until), sips = holdings.sipsUntil(until).stream().mapToLong(Holdings.SipDue::amount).sum(), planned = goals.stillPlannedSince(month.from());
+        return new View(have - due - emis - owed - sips - planned - pot.totalPaise() - daily, have, due, emis, owed, sips, planned, pot.totalPaise(), daily, limit, until, known);
     }
 }

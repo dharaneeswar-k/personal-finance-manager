@@ -1,6 +1,5 @@
-package app.money.exchange;
+package app.money.common;
 
-import app.money.common.ApiException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -22,21 +21,21 @@ import org.dhatim.fastexcel.reader.ReadingOptions;
 import org.dhatim.fastexcel.reader.Row;
 
 /** Reads and writes CSV and Excel as plain rows of text. Knows nothing about money. */
-final class Sheets {
-    static final int MAX_ROWS = 5000;
+public final class Sheets {
+    public static final int MAX_ROWS = 5000;
 
     private Sheets() {}
 
-    static boolean isExcel(byte[] file) {
+    public static boolean isExcel(byte[] file) {
         return file.length > 3 && file[0] == 'P' && file[1] == 'K';
     }
 
     /** Old .xls, a file with a password, or a PDF. */
-    static boolean isOther(byte[] file) {
+    public static boolean isOther(byte[] file) {
         return file.length > 3 && ((file[0] & 0xFF) == 0xD0 && (file[1] & 0xFF) == 0xCF || file[0] == '%' && file[1] == 'P' && file[2] == 'D');
     }
 
-    static String text(byte[] file) {
+    public static String text(byte[] file) {
         try {
             String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(file)).toString();
             return text.startsWith("\uFEFF") ? text.substring(1) : text;
@@ -45,7 +44,7 @@ final class Sheets {
         }
     }
 
-    static List<List<String>> excel(byte[] file) {
+    public static List<List<String>> excel(byte[] file) {
         try (ReadableWorkbook book = new ReadableWorkbook(new ByteArrayInputStream(file), new ReadingOptions(true, false)); Stream<Row> rows = book.getFirstSheet().openStream()) {
             List<List<String>> out = rows.limit(MAX_ROWS + 1L).map(r -> r.stream().map(Sheets::cell).toList()).toList();
             return checked(out);
@@ -70,7 +69,7 @@ final class Sheets {
     }
 
     /** Commas, semicolons or tabs. Quotes may hold commas, quotes and new lines. */
-    static List<List<String>> csv(String text) {
+    public static List<List<String>> csv(String text) {
         String first = text.lines().filter(l -> !l.isBlank()).findFirst().orElse("");
         char gap = first.indexOf('\t') >= 0 ? '\t' : first.chars().filter(c -> c == ';').count() > first.chars().filter(c -> c == ',').count() ? ';' : ',';
         List<List<String>> rows = new ArrayList<>();
@@ -118,7 +117,7 @@ final class Sheets {
         return c == '=' || c == '+' || c == '-' || c == '@' || c == '\'';
     }
 
-    static byte[] toCsv(List<List<Object>> rows) {
+    public static byte[] toCsv(List<List<Object>> rows) {
         StringBuilder out = new StringBuilder("\uFEFF"); // so Excel reads ₹ and Tamil correctly
         for (List<Object> row : rows) {
             for (int i = 0; i < row.size(); i++) {
@@ -132,7 +131,7 @@ final class Sheets {
         return out.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    static byte[] toExcel(String name, List<List<Object>> rows) {
+    public static byte[] toExcel(String name, List<List<Object>> rows) {
         var out = new ByteArrayOutputStream();
         try (Workbook book = new Workbook(out, "Money", "1.0")) {
             Worksheet sheet = book.newWorksheet(name);
@@ -148,6 +147,7 @@ final class Sheets {
                             sheet.value(r, c, day);
                             sheet.style(r, c).format("yyyy-mm-dd").set();
                         }
+                        case Integer count -> sheet.value(r, c, count);
                         case Object other -> sheet.value(r, c, other.toString());
                     }
                 }

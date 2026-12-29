@@ -3,6 +3,7 @@ package app.money.insight;
 import app.money.auth.AppUsers;
 import app.money.common.IndiaTime;
 import app.money.common.Money;
+import app.money.loan.LoanBook;
 import app.money.notice.NoticeSource;
 import app.money.plan.BillService;
 import app.money.rules.MoneyRules.Spend;
@@ -36,15 +37,17 @@ class InsightService implements NoticeSource {
     private final Categoriser categoriser;
     private final Ledger ledger;
     private final BillService bills;
+    private final LoanBook loans;
     private final AppUsers users;
     private final JdbcClient db;
     private final IndiaTime time;
 
-    InsightService(MlClient ml, Categoriser categoriser, Ledger ledger, BillService bills, AppUsers users, JdbcClient db, IndiaTime time) {
+    InsightService(MlClient ml, Categoriser categoriser, Ledger ledger, BillService bills, LoanBook loans, AppUsers users, JdbcClient db, IndiaTime time) {
         this.ml = ml;
         this.categoriser = categoriser;
         this.ledger = ledger;
         this.bills = bills;
+        this.loans = loans;
         this.users = users;
         this.db = db;
         this.time = time;
@@ -62,7 +65,7 @@ class InsightService implements NoticeSource {
             Map<LocalDate, Long> spending = ledger.dailySpending(from, today.minusDays(1));
             for (LocalDate d = from; d.isBefore(today); d = d.plusDays(1)) daily.put(d, spending.getOrDefault(d, 0L));
         }
-        return ml.post("/forecast", new Month(today, month.to(), spent, bills.dueUntil(month.to()), daily), MonthAnswer.class)
+        return ml.post("/forecast", new Month(today, month.to(), spent, bills.dueUntil(month.to()) + loans.dueUntil(month.to()), daily), MonthAnswer.class)
                 .map(a -> a.ready() ? new Forecast("READY", month.to(), 0, a.lowPaise(), a.usualPaise(), a.highPaise())
                         : new Forecast("WAIT", month.to(), a.weeksNeeded(), 0, 0, 0))
                 .orElse(new Forecast("OFF", month.to(), 0, 0, 0, 0));
@@ -85,7 +88,8 @@ class InsightService implements NoticeSource {
         if (db.sql("select exists (select 1 from notice where notice_key = ?)").param(key).query(Boolean.class).single()) return List.of();
         List<Payment> large = db.sql("""
                         select t.id, t.amount, c.id, c.name, t.merchant from txn t join category c on c.id = t.category_id
-                        where t.deleted_at is null and t.type = 'EXPENSE' and t.status = 'OK' and t.txn_date = ? and t.amount > ? order by t.amount desc limit 3""")
+                        where t.deleted_at is null and t.type = 'EXPENSE' and t.status = 'OK' and t.txn_date = ? and t.amount > ?
+                          and not exists (select 1 from loan_payment l where l.txn_id = t.id) and not exists (select 1 from loan_change h where h.txn_id = t.id) order by t.amount desc limit 3""")
                 .param(today).param(ALWAYS_FINE)
                 .query((rs, n) -> new Payment(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getString(5))).list();
         for (Payment p : large) {

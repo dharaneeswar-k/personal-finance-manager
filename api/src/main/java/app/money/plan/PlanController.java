@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -26,9 +27,11 @@ class PlanController {
     private final BillService bills;
     private final GoalService goals;
     private final AffordService afford;
+    private final EmiCheckService emiCheck;
 
-    PlanController(BillService bills, GoalService goals, AffordService afford) {
+    PlanController(BillService bills, GoalService goals, AffordService afford, EmiCheckService emiCheck) {
         this.afford = afford;
+        this.emiCheck = emiCheck;
         this.bills = bills;
         this.goals = goals;
     }
@@ -151,5 +154,11 @@ class PlanController {
     @GetMapping("/afford")
     AffordService.View afford() {
         return afford.view();
+    }
+
+    @GetMapping("/emi-check")
+    EmiCheckService.View emiCheck(@RequestParam @Min(0) @Max(value = Money.MAX, message = Money.TOO_LARGE) long emiPaise,
+                                  @RequestParam(defaultValue = "0") @Min(0) @Max(value = Money.MAX, message = Money.TOO_LARGE) long amountPaise) {
+        return emiCheck.check(emiPaise, amountPaise);
     }
 }

@@ -148,7 +148,8 @@ public class BillService implements NoticeSource {
         return db.sql("""
                         select t.id from txn t where t.deleted_at is null and t.type = :type and t.amount = :amount
                           and t.txn_date between :from and :to and (t.category_id is null or t.category_id = :category)
-                          and not exists (select 1 from bill_payment p where p.txn_id = t.id) order by abs(t.txn_date - :due) limit 1""")
+                          and not exists (select 1 from bill_payment p where p.txn_id = t.id) and not exists (select 1 from loan_payment l where l.txn_id = t.id)
+                        order by abs(t.txn_date - :due) limit 1""")
                 .param("type", in ? "INCOME" : "EXPENSE").param("amount", b.amount()).param("category", b.categoryId())
                 .param("from", b.nextDue().minusDays(5)).param("to", b.nextDue().plusDays(5)).param("due", b.nextDue())
                 .query(Long.class).optional().map(transactions::one).orElse(null);
@@ -197,8 +198,8 @@ public class BillService implements NoticeSource {
     public record OtherPayment(String name, long amountPaise, LocalDate date) {}
 
     /**
-     * What he paid between two days that is not one of his bills, the largest first. Refunds are taken off.
-     * A payment with a bill's name, or its amount and category, is that bill, also when he never linked them.
+     * What he paid between two days that is not one of his bills or EMIs, the largest first. Refunds are taken off.
+     * A payment with the name of a bill or loan, or its amount and category, is that one, also when he never linked them.
      */
     @Transactional(readOnly = true)
     public List<OtherPayment> otherPayments(LocalDate from, LocalDate to) {
@@ -210,6 +211,8 @@ public class BillService implements NoticeSource {
                         where t.deleted_at is null and t.status <> 'REVERSED' and t.txn_date between :from and :to
                           and (t.type = 'EXPENSE' or t.type = 'REFUND' and t.refund_of is null)
                           and not exists (select 1 from bill_payment p where p.txn_id = t.id)
+                          and not exists (select 1 from loan_payment l where l.txn_id = t.id) and not exists (select 1 from loan_change h where h.txn_id = t.id)
+                          and not exists (select 1 from loan l where l.active and (lower(l.name) = lower(t.merchant) or l.emi = t.amount and l.category_id = t.category_id))
                           and not exists (select 1 from bill b where b.active and (lower(b.name) = lower(t.merchant) or b.amount = t.amount and b.category_id = t.category_id))
                         order by net desc, t.id""")
                 .param("from", from).param("to", to).query((rs, n) -> new OtherPayment(rs.getString(1), rs.getLong(2), rs.getObject(3, LocalDate.class))).list();
@@ -227,6 +230,14 @@ public class BillService implements NoticeSource {
 
     public Optional<ToCome> shouldHaveCome() {
         return moneyIn().filter(r -> !r.bill().nextDue().isAfter(time.today())).findFirst().map(r -> new ToCome(r.id(), r.bill().name(), r.bill().amount()));
+    }
+
+    /** Everything that comes back, as if it came every month: a yearly bill is one twelfth. Bills that come only once are left out. */
+    @Transactional(readOnly = true)
+    public long perMonth(boolean moneyIn) {
+        long year = rows().stream().filter(r -> (categories.findById(r.bill().categoryId()).orElseThrow().getKind() == Category.Kind.INCOME) == moneyIn)
+                .mapToLong(r -> r.bill().amount() * r.bill().repeats().timesAYear()).sum();
+        return year / 12;
     }
 
     public boolean hasRegularIncome() {

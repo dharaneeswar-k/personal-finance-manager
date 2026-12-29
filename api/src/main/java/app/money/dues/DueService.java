@@ -6,6 +6,7 @@ import app.money.card.CardService;
 import app.money.card.CardService.BillView;
 import app.money.common.IndiaTime;
 import app.money.invest.Holdings;
+import app.money.loan.LoanBook;
 import app.money.plan.BillService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -15,14 +16,14 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Everything that needs his money soon, in one list: bills, credit cards and SIPs. */
+/** Everything that needs his money soon, in one list: bills, EMIs, credit cards and SIPs. */
 @Service
 public class DueService {
     private static final int DAYS = 30;
 
-    public enum Kind { BILL, CARD, SIP }
+    public enum Kind { BILL, EMI, CARD, SIP }
 
-    /** id is the bill, the card or the fund. soFar: a card bill that is not made yet, so it can still grow. */
+    /** id is the bill, the loan, the card or the fund. soFar: a card bill that is not made yet, so it can still grow. */
     public record Due(Kind kind, long id, String name, String icon, long amountPaise, LocalDate date, long inDays, boolean soFar) {}
 
     /** havePaise: what is in his banks, wallets and cash to pay with. shortPaise: the most that is missing on any day, with his regular income counted from the day it comes. */
@@ -31,13 +32,15 @@ public class DueService {
     private final BillService bills;
     private final CardService cards;
     private final Holdings holdings;
+    private final LoanBook loans;
     private final AccountService accounts;
     private final IndiaTime time;
 
-    DueService(BillService bills, CardService cards, Holdings holdings, AccountService accounts, IndiaTime time) {
+    DueService(BillService bills, CardService cards, Holdings holdings, LoanBook loans, AccountService accounts, IndiaTime time) {
         this.bills = bills;
         this.cards = cards;
         this.holdings = holdings;
+        this.loans = loans;
         this.accounts = accounts;
         this.time = time;
     }
@@ -67,6 +70,7 @@ public class DueService {
         LocalDate today = time.today(), until = today.plusDays(DAYS);
         List<Due> out = new ArrayList<>();
         for (var b : bills.toPayUntil(until)) out.add(new Due(Kind.BILL, b.id(), b.name(), b.icon(), b.amountPaise(), b.due(), ChronoUnit.DAYS.between(today, b.due()), false));
+        for (var e : loans.toPayUntil(until)) out.add(new Due(Kind.EMI, e.loanId(), e.name(), e.icon(), e.amount(), e.date(), ChronoUnit.DAYS.between(today, e.date()), false));
         for (var c : cards.list()) {
             if (c.details() == null) continue;
             add(out, c, c.details().bill(), false, until);
