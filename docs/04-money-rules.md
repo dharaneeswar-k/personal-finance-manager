@@ -111,6 +111,22 @@ Keep where each entry came from, and never lose a note or category he typed.
 - He can type what is open on the last bill. That is kept for that bill only. The next one is worked out from the entries.
 - A card backed by an FD points to that FD. If the FD is renewed, the card points to the new one. If it is closed, the card page says so.
 
+## Loans and EMIs
+
+An EMI does not count in the daily limit. Code: `rules/LoanPlan`, `rules/PayOff`, `rules/NoCostEmi`, `plan/EmiCheckService`.
+
+- `EMI = P x r x (1 + r)^n / ((1 + r)^n - 1)`, `r` = yearly rate / 12, rounded to whole rupees. ₹60,000 for 12 months at 14% is ₹5,387
+- Each month: interest = what is left x r, in paise. The rest of the EMI pays back the loan. The last EMI is only what is left. His bank can differ by a few rupees, so he can type the amount his bank shows, and the plan goes on from there
+- He types the EMI or the rate. The app works out the other. Banks round the EMI, so the shortest rate that gives exactly this EMI is used
+- **Flat rate:** interest on the full amount for the whole time. The page shows the real rate. 10% flat for 3 years is really almost 18%
+- **Paid early:** all of it goes to the loan itself on that day. The interest of that month is counted day by day, before and after it, and stays in the next EMI. He chooses to finish earlier or to pay a smaller EMI. The saving is the interest of the old plan minus the interest of the new one, minus the charge
+- **Closing:** what is left + interest since the last EMI + the bank's charge + 18% GST on that charge. The charge is only used when he typed it. The bank's own amount counts
+- **Which first:** the EMIs stay as they are, the extra money goes to one loan, and the EMI of a finished loan helps the next one. Highest rate first costs the least. Smallest first ends one loan sooner. The page shows both, he chooses
+- **"No-cost" EMI:** the shop gives the interest back as a discount. What still costs: 18% GST on that interest, the fee, 18% GST on the fee, and the discount he loses by not paying at once
+- **Does it fit?** money in each month − bills − EMIs − SIPs − goals and big costs − other spending − the new EMI. *Too much*: below zero. *Tight*: less than 10% of his income is left, or all EMIs are above 40% of it. *Fits*: everything else. 40% is our own careful line: there is no legal limit, and many banks stop at 40 to 50%
+- **Net worth:** what is left of the loan is money owed. The loan coming in and the part that pays back do not change it, only the interest does. A year ahead counts only that interest
+- Marking an EMI as paid makes one entry in the bank he chose. When the bank message made the entry already, that entry is used, so it never counts twice
+
 ## Budgets
 
 - Limit per category per month. Left = limit minus spent. Warn at 80% and 100%.
@@ -128,4 +144,4 @@ Keep where each entry came from, and never lose a note or category he typed.
 
 ## Can I afford this?
 
-`free money` = total in bank and cash, minus bills, card bills and SIPs due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.
+`free money` = total in bank and cash, minus bills, EMIs, card bills and SIPs due before the next salary, minus goal savings planned this month, minus the Undiyal, minus the daily limit for the days left. Show the parts, not only yes or no. It is a calculation, not advice.

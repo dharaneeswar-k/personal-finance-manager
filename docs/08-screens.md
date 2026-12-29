@@ -87,6 +87,17 @@ Three parts with a switch at the top: History, Budgets, Reports.
 - The FD's own page shows "Used for your card", and warns before closing it
 - Never asks for a card number, PIN or CVV
 
+## Loans and EMIs (from Dues)
+
+- List: all EMIs of a month, what is left, the month he is free of loans, and a bar for each loan
+- One loan: left, next EMI with "I paid it" and "Other amount", the line till the end, interest paid and to come, and what he did, each with "Take back"
+- Pay early, once or every month: the saving first, now and then side by side, then "I paid it"
+- Close: the amount today with its sum, then what to get from the bank
+- The bank changed something: a new rate, or the amount the bank app shows
+- All EMIs by tax year, and as an Excel sheet
+- "Can I take this EMI?", "Is no-cost EMI free?" and "Which loan to close first?"
+- Never asks for a loan number or a password
+
 ## Add budget (opens from the dashed tile on Home)
 
 - Name, picture icon, monthly limit, and the switch "Counts in my daily limit"

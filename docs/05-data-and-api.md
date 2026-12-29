@@ -23,6 +23,9 @@ Money columns are `BIGINT` paise. Times are `TIMESTAMPTZ`; each transaction also
 | `budget` | id, category_id, amount, valid_from |
 | `bill` | id, name, amount, category_id, account_id, repeat rule, next_due, remind_days |
 | `credit_card` | account_id, credit_limit, statement_day, due_day, remind_days, investment_id (the FD behind it), the bill he typed. What he owes is the account's balance |
+| `loan` | name, kind, amount, rate, floating, months, emi, first_due, paid before he added it, account_id, fee, closing charge, remind_days. What is left is always counted, never saved |
+| `loan_payment` | loan_id, number (unique for a loan), paid_on, amount, txn_id |
+| `loan_change` | loan_id, changed_on, kind (paid early, new rate, new EMI, amount from the bank, closed), its numbers, txn_id |
 | `goal`, `goal_entry` | target, target date, saved amounts |
 | `person_balance`, `person_entry` | who, lent or borrowed, amounts |
 | `investment` | id, type (FD, STOCK, FUND, GOLD), name, symbol or scheme_code, account_id, active |

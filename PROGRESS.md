@@ -2,7 +2,7 @@
 
 Keep this file true. Update it at the end of every phase, and before you stop for any reason.
 
-**Current phase:** 2.0, steps 1 and 2 of 5 are done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
+**Current phase:** 2.0, steps 1, 2 and 3 of 5 are done. Steps: 1 menu and Home, 2 Net worth (graph, one year ahead), 3 EMI tracking and planning in Dues, 4 money coach (daily limit suggestion, warnings, where to save), 5 easier Settings and first setup
 **Before 27 January 2027:** move the data out of Render's free database, or take a backup. Render deletes it after 30 days
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
@@ -26,9 +26,11 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 | 2.0, step 2. Net worth | Done, not seen on the iPhone yet | Change this month, own and owe side by side, the line till now, one year ahead with its sum. `AheadTest`, `NetWorthTest`, `e2e/worth.spec.ts`, `e2e/screenshots/phase-14/` |
 | 2.0, his extra wish. Any bank, SIPs, calculator | Done, not seen on the iPhone yet | "Add another bank" in Add FD, "Add a SIP", one page with all SIPs, SIP calculator. SIPs are also in Dues, Net worth and "Can I afford this?". `SipTest`, `web/src/lib/sip.test.ts`, `e2e/sip.spec.ts`, `e2e/screenshots/phase-15/` |
 | 2.0, his extra wish. Gold price | Done on sample data. The first real change shows after the next market day | He types the shop price once, then it moves with the gold funds in AMFI's file. Change since the last market day, in a week, in a month, a line, the sum, and a notification from 2%. Fund names no longer end in ";;": AMFI added two columns. `GoldMarketTest`, `AmfiPricesTest`, `InvestmentTest`, `e2e/gold.spec.ts`, `e2e/screenshots/phase-16/` |
+| 2.0, step 3. Loans and EMIs | Done on sample data, not seen on the iPhone yet | Track, pay, pay early, close, new rate, all EMIs as a sheet. "Can I take this EMI?", no-cost EMI, which loan first. EMIs are in Dues, Home, Net worth, the year ahead, the month forecast and "Can I afford this?". `LoanPlanTest`, `LoanChoicesTest`, `LoanTest`, `e2e/loan.spec.ts`, `e2e/screenshots/phase-17/`. The new tables were put on a copy of the version 9 database |
 
-Browser tests: 46 pass in Chromium, 28 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
-Backend: 202 tests. Python: 12. Web units: 14.
+Browser tests: 51 pass in Chromium, 29 December. Before 2.0: 26 pass in WebKit, 3 are skipped there because they need Chromium. 24 pass on the finished containers
+Backend: 240 tests. Python: 12. Web units: 16.
+`compare.mjs investments` sometimes prints FAIL with 0.436%. The approved page itself draws one pixel lower in about one of three runs; the app's own picture is the same file each time. Run it again, do not change the limit
 28 December 2026, on his Windows PC through a free ngrok link: offline mode fixed for ngrok's warning page. In Chrome, 6 of 7 `e2e/phone.spec.ts` tests pass on the containers (1 needs the development server). Not checked in WebKit or on the iPhone
 
 ## Versions pinned
@@ -58,6 +60,8 @@ Chosen while building:
 - A new limit always starts today, never in the past
 - A refund he has not linked lowers that day's spending, so it can raise "left today" above the limit
 - An entry with no category yet counts in the daily limit
+- An EMI "fits" when 10% of the income stays free and all EMIs are at most 40% of it. The page says so
+- The app asks for the bank's charge for closing early only as a choice, and says when it is not known
 - Changing "counts in my daily limit" for a category also changes old days in the pot
 - A transfer shows as one line, except when the list is filtered to one account
 - "I moved this to savings" only lowers the pot. It does not change account balances: the bank transfer itself is a separate entry

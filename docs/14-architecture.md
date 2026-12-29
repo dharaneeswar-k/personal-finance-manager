@@ -23,6 +23,7 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 |---|---|
 | `rules` | How money is counted. Plain Java, no Spring, no database, so every rule is tested in milliseconds |
 | `account`, `category`, `transaction` | The ledger. Every number in the app comes from its entries; no total is typed or saved by hand |
+| `loan` | Loans. `LoanBook` is its only door for the other parts: Dues, Net worth, the forecast and "Can I afford this?" ask it and never read its tables |
 | `undiyal`, `budget`, `plan`, `people`, `invest`, `report`, `home` | One feature each, on top of the ledger |
 | `sms`, `exchange` | Ways in: bank messages, statements, sheets. Both use the same check for doubles |
 | `insight` | The only part that talks to Python |
@@ -35,7 +36,7 @@ Each folder in `api/src/main/java/app/money` is one part, with its own addresses
 
 - **Money** is whole paise in `long` and `bigint`. **Days** are always India's, from one clock that tests can set
 - **Nothing twice:** each entry has a key made on the phone, and a bank reference counts once. The database refuses a second one, so a lost answer, a repeated SMS or an old statement is safe
-- **Totals are counted, not kept.** Changing an old entry corrects every later number
+- **Totals are counted, not kept.** Changing an old entry corrects every later number. A loan saves only how it began and what happened; its table is counted again each time, so everything can be taken back
 - **Undo:** a deleted entry is only marked as deleted
 - **Tables only grow:** a new version adds, never drops, so going back to the old version works
 - **Private:** no message text, amounts or names in logs; messages with an OTP are dropped before saving; only Caddy has an open port; the database and Python do not
