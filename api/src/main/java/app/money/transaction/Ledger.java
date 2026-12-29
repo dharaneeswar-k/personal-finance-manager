@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -35,13 +36,17 @@ public class Ledger {
 
     /** Everything that counts as spending or income between two days. A linked refund counts on the day of its purchase. */
     public List<Movement> movements(LocalDate from, LocalDate to) {
+        return movements(from, to, "");
+    }
+
+    private List<Movement> movements(LocalDate from, LocalDate to, String only) {
         record Row(long id, Movement movement) {}
         String counted = """
                 from txn t
                 left join txn p on p.id = t.refund_of and p.deleted_at is null and p.status <> 'REVERSED'
                 where t.deleted_at is null and t.type in ('EXPENSE', 'REFUND', 'INCOME')
                   and coalesce(p.txn_date, t.txn_date) between :from and :to
-                """;
+                """ + only;
         Map<Long, List<Movement.Part>> parts = new HashMap<>();
         db.sql("select s.txn_id, s.category_id, s.amount from txn_split s where s.txn_id in (select t.id " + counted + ") order by s.id")
                 .param("from", from).param("to", to)
@@ -62,11 +67,20 @@ public class Ledger {
         return movements.stream().flatMap(m -> MoneyRules.spending(m).stream()).toList();
     }
 
-    /** Only spending in categories that count in the daily limit, by day. Spending with no category yet counts. */
+    /**
+     * Only spending in categories that count in the daily limit, by day. Spending with no category yet counts.
+     * The database adds up the plain payments of a day, because the pot asks for all days since it started. The rules see the sum as one payment.
+     */
     public Map<LocalDate, Long> dailySpending(LocalDate from, LocalDate to) {
         Set<Long> leftOut = categories.findAll().stream().filter(c -> !c.isCountsInDailyLimit())
                 .map(Category::getId).collect(Collectors.toSet());
-        return spending(movements(from, to)).stream()
+        List<Movement> plain = db.sql("""
+                        select t.txn_date, t.status, sum(t.amount) from txn t left join category c on c.id = t.category_id
+                        where t.deleted_at is null and t.type = 'EXPENSE' and t.txn_date between ? and ? and coalesce(c.counts_in_daily_limit, true)
+                          and not exists (select 1 from txn_split s where s.txn_id = t.id) group by 1, 2""").params(from, to)
+                .query((rs, n) -> new Movement(TxnType.EXPENSE, TxnStatus.valueOf(rs.getString(2)), rs.getLong(3), rs.getObject(1, LocalDate.class), null, null, null, List.of())).list();
+        List<Movement> others = movements(from, to, " and (t.type = 'REFUND' or t.type = 'EXPENSE' and exists (select 1 from txn_split s where s.txn_id = t.id))");
+        return Stream.concat(plain.stream(), others.stream()).flatMap(m -> MoneyRules.spending(m).stream())
                 .filter(s -> s.categoryId() == null || !leftOut.contains(s.categoryId()))
                 .collect(Collectors.groupingBy(Spend::date, Collectors.summingLong(Spend::amount)));
     }

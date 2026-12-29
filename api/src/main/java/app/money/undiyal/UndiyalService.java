@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -24,13 +25,15 @@ public class UndiyalService {
     private final AppUsers users;
     private final IndiaTime time;
     private final JdbcClient db;
+    private final JdbcTemplate many;
 
-    UndiyalService(DailyLimits limits, Ledger ledger, AppUsers users, IndiaTime time, JdbcClient db) {
+    UndiyalService(DailyLimits limits, Ledger ledger, AppUsers users, IndiaTime time, JdbcClient db, JdbcTemplate many) {
         this.limits = limits;
         this.ledger = ledger;
         this.users = users;
         this.time = time;
         this.db = db;
+        this.many = many;
     }
 
     public record Today(LocalDate date, long limitPaise, long spentPaise) {}
@@ -123,10 +126,9 @@ public class UndiyalService {
     public void saveDays() {
         if (users.count() == 0 || users.theUser().getUndiyalStart() == null) return;
         db.sql("delete from undiyal_day").update();
-        for (Undiyal.Day d : finishedDays()) {
-            db.sql("insert into undiyal_day (day, limit_amount, spent, change, moved_out, total) values (?, ?, ?, ?, ?, ?)")
-                    .params(d.day(), d.limit(), d.spent(), d.change(), d.movedOut(), d.total()).update();
-        }
+        // All in one go: after some years this is thousands of days, and the database is not on this machine.
+        many.batchUpdate("insert into undiyal_day (day, limit_amount, spent, change, moved_out, total) values (?, ?, ?, ?, ?, ?)",
+                finishedDays().stream().map(d -> new Object[] {d.day(), d.limit(), d.spent(), d.change(), d.movedOut(), d.total()}).toList());
     }
 
     private List<Undiyal.Day> finishedDays() {
