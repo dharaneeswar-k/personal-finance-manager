@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** "What if" for loans. It only counts and saves nothing. It shows numbers and never says what to do. */
 @Service
-class LoanPlanner {
+public class LoanPlanner {
     private final Loans loans;
     private final IndiaTime time;
 
@@ -83,9 +83,9 @@ class LoanPlanner {
     }
 
     /** savedPaise: interest he does not pay, less the charge. left: what is left after each EMI from now on. */
-    record Course(long emiPaise, long savedPaise, int fewer, LocalDate endsOn, List<Long> left) {}
+    public record Course(long emiPaise, long savedPaise, int fewer, LocalDate endsOn, List<Long> left) {}
     /** now: how it goes on without it. smaller is null when he pays more every month: then the EMI is what he changes. */
-    record Early(long chargePaise, LocalDate from, long leftPaise, Course now, Course shorter, Course smaller) {}
+    public record Early(long chargePaise, LocalDate from, long leftPaise, Course now, Course shorter, Course smaller) {}
 
     /** Pay some of it early: once, or a bit more every month. */
     @Transactional(readOnly = true)
@@ -109,10 +109,10 @@ class LoanPlanner {
         return new Course(emi, LoanPlan.interest(l.table()) - LoanPlan.interest(table) - charge, l.table().size() - table.size(), open.isEmpty() ? null : open.getLast().due(), open.stream().map(Month::left).toList());
     }
 
-    record Ends(long id, String name, String icon, LocalDate on) {}
-    record Plan(int months, LocalDate freeOn, long interestPaise, List<Ends> ends) {}
+    public record Ends(long id, String name, String icon, LocalDate on) {}
+    public record Plan(int months, LocalDate freeOn, long interestPaise, List<Ends> ends) {}
     /** now: every loan just runs. rate: the highest interest first. smallest: the smallest loan first. */
-    record Order(int loans, long extraPaise, Plan now, Plan rate, Plan smallest) {}
+    public record Order(int loans, long extraPaise, Plan now, Plan rate, Plan smallest) {}
 
     /** Some money extra each month: which loan should get it first? */
     @Transactional(readOnly = true)

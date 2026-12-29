@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** A real app on a real Postgres, with a clock the test can set. */
-@SpringBootTest(properties = {"app.user.username=ravi", "app.user.password=test-password-1", "app.user.name=Ravi"})
+@SpringBootTest(properties = {"app.user.username=ravi", "app.user.password=test-password-1", "app.user.name=Ravi", "app.outside.world-bank-on=false", "app.prices.history-on=false"})
 @AutoConfigureMockMvc
 @ActiveProfiles("e2e")
 abstract class ApiTest {

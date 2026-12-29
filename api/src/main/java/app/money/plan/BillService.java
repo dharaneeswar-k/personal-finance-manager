@@ -205,8 +205,17 @@ public class BillService implements NoticeSource {
     public record OtherPayment(String name, long amountPaise, LocalDate date) {}
 
     /**
+     * True for an entry t that is a bill or an EMI. Also one that he never linked: it has the name of a bill or loan, or its amount and category.
+     * A piece of SQL, so everything that leaves bills out leaves out the same ones.
+     */
+    public static final String IS_ONE = """
+            exists (select 1 from bill_payment p where p.txn_id = t.id)
+              or exists (select 1 from loan_payment l where l.txn_id = t.id) or exists (select 1 from loan_change h where h.txn_id = t.id)
+              or exists (select 1 from loan l where l.active and (lower(l.name) = lower(t.merchant) or l.emi = t.amount and l.category_id = t.category_id))
+              or exists (select 1 from bill b where b.active and (lower(b.name) = lower(t.merchant) or b.amount = t.amount and b.category_id = t.category_id))""";
+
+    /**
      * What he paid between two days that is not one of his bills or EMIs, the largest first. Refunds are taken off.
-     * A payment with the name of a bill or loan, or its amount and category, is that one, also when he never linked them.
      */
     @Transactional(readOnly = true)
     public List<OtherPayment> otherPayments(LocalDate from, LocalDate to) {
@@ -217,10 +226,8 @@ public class BillService implements NoticeSource {
                         from txn t left join category c on c.id = t.category_id
                         where t.deleted_at is null and t.status <> 'REVERSED' and t.txn_date between :from and :to
                           and (t.type = 'EXPENSE' or t.type = 'REFUND' and t.refund_of is null)
-                          and not exists (select 1 from bill_payment p where p.txn_id = t.id)
-                          and not exists (select 1 from loan_payment l where l.txn_id = t.id) and not exists (select 1 from loan_change h where h.txn_id = t.id)
-                          and not exists (select 1 from loan l where l.active and (lower(l.name) = lower(t.merchant) or l.emi = t.amount and l.category_id = t.category_id))
-                          and not exists (select 1 from bill b where b.active and (lower(b.name) = lower(t.merchant) or b.amount = t.amount and b.category_id = t.category_id))
+                          and not (""" + IS_ONE + """
+                          )
                         order by net desc, t.id""")
                 .param("from", from).param("to", to).query((rs, n) -> new OtherPayment(rs.getString(1), rs.getLong(2), rs.getObject(3, LocalDate.class))).list();
     }

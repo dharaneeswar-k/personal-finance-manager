@@ -131,12 +131,13 @@ public final class Replay {
 
     /** now: what he has. spentToday is gone from it already. The flows of one day are paid in this order, money that comes first. */
     public static Road road(Past past, Fit fit, long now, long spentToday, List<Flow> flows, int days, IntUnaryOperator sinceSalary, long seed) {
-        long[][] spent = spending(past, fit, spentToday, days, sinceSalary, RUNS, seed);
+        int runs = runs(days);
+        long[][] spent = spending(past, fit, spentToday, days, sinceSalary, runs, seed);
         List<Integer> order = IntStream.range(0, flows.size()).boxed().sorted(Comparator.comparing((Integer i) -> flows.get(i).day()).thenComparing(i -> flows.get(i).amount() < 0)).toList();
         int[] enough = new int[flows.size()];
-        long[][] ends = new long[RUNS][days];
+        long[][] ends = new long[runs][days];
         List<Integer> empty = new ArrayList<>();
-        for (int run = 0; run < RUNS; run++) {
+        for (int run = 0; run < runs; run++) {
             long sure = now;
             int next = 0;
             boolean below = false;
@@ -156,18 +157,23 @@ public final class Replay {
         }
         List<Band> bands = IntStream.range(0, days).mapToObj(d -> band(column(ends, d))).toList();
         empty.sort(null);
-        return new Road(bands, Arrays.stream(enough).map(n -> n * 100 / RUNS).toArray(), 100 - (int) Math.ceil(empty.size() * 100.0 / RUNS), empty.isEmpty() ? null : empty.get(empty.size() / 2));
+        return new Road(bands, Arrays.stream(enough).map(n -> n * 100 / runs).toArray(), 100 - (int) Math.ceil(empty.size() * 100.0 / runs), empty.isEmpty() ? null : empty.get(empty.size() / 2));
     }
 
-    /** All that he spends in the next days, from the low to the high end. */
-    public static Band spending(Past past, Fit fit, long spentToday, int days, IntUnaryOperator sinceSalary, long seed) {
-        return band(column(spending(past, fit, spentToday, days, sinceSalary, RUNS, seed), days - 1));
+    /** Far ahead, fewer runs are enough: many weeks together change little. */
+    private static int runs(int days) {
+        return days > 120 ? RUNS / 4 : RUNS;
     }
 
-    /** In how many of 100 runs he spends this much or less. */
-    public static int chanceBelow(Past past, Fit fit, long amount, int days, IntUnaryOperator sinceSalary, long seed) {
-        long[] sums = column(spending(past, fit, 0, days, sinceSalary, RUNS, seed), days - 1);
-        return (int) (Arrays.stream(sums).filter(s -> s <= amount).count() * 100 / sums.length);
+    /** The most he can spend on each day, the same every day, without ever going below zero before the last one. Minus: some day is short whatever he does. */
+    public static long safeADay(long now, long spentToday, List<Flow> flows, int days) {
+        long safe = Long.MAX_VALUE;
+        for (int day = 0; day < days; day++) {
+            int until = day;
+            long sure = now + spentToday + flows.stream().filter(f -> f.day() <= until).mapToLong(Flow::amount).sum();
+            safe = Math.min(safe, Math.floorDiv(sure, (day + 1L) * 100) * 100);
+        }
+        return safe;
     }
 
     /** Runs by days: spent from now up to the end of each day, with the range as wide as the checks ask for. */

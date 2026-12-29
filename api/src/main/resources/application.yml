@@ -40,3 +40,8 @@ app:
   prices:
     amfi-on: ${AMFI_ON:true}
     amfi-url: ${AMFI_URL:https://portal.amfiindia.com/spages/NAVAll.txt}
+    history-on: ${AMFI_HISTORY_ON:true} # old month-end prices of his funds, a few files a night
+    history-url: ${AMFI_HISTORY_URL:https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt={from}&todt={to}}
+  outside:
+    world-bank-on: ${WORLD_BANK_ON:true} # how much prices rise in India, asked once a month
+    world-bank-url: ${WORLD_BANK_URL:https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?format=json&per_page=12}
