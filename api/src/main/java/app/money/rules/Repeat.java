@@ -7,6 +7,16 @@ import java.time.YearMonth;
 public enum Repeat {
     ONCE, WEEKLY, MONTHLY, QUARTERLY, YEARLY;
 
+    public int timesAYear() {
+        return switch (this) {
+            case ONCE -> 0;
+            case WEEKLY -> 52;
+            case MONTHLY -> 12;
+            case QUARTERLY -> 4;
+            case YEARLY -> 1;
+        };
+    }
+
     /** dueDay is the day he chose. A short month uses its last day, and the next month goes back to dueDay. */
     public LocalDate after(LocalDate due, int dueDay) {
         return switch (this) {
