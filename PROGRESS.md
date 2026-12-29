@@ -4,6 +4,7 @@ Keep this file true. Update it at the end of every phase, and before you stop fo
 
 **Current phase:** 2.0 is complete, all five steps. Next: his feedback from the iPhone
 **Before 27 January 2027:** move the data out of Render's free database. The steps are in the app: Settings, Backup, "Your free database ends on 27 January"
+**The data on Render is only for testing** (he said so on 29 December 2026): losing it is no problem, so the move to Neon can start empty, without a backup. Still ask before deleting anything, and ask again once he enters his real numbers
 **Waiting for the user:** a server and a domain if they want it online. One masked statement per bank, one masked slice email, and SMS for card, ATM and failed payments
 
 | Phase | Status | Proof (test run, screenshot, commit) |
