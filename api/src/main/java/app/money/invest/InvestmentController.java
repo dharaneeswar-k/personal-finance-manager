@@ -34,9 +34,11 @@ class InvestmentController {
     private static final String RATE = "Type a rate from 0 to 20.", MONTHS = "Type 1 to 120 months.", COUNT = "Type how many, above 0.", PRICE = "Type a price above ₹0.";
     private final Holdings holdings;
     private final InvestmentView views;
+    private final FundMonths months;
     private final PriceService prices;
 
-    InvestmentController(Holdings holdings, InvestmentView views, PriceService prices) {
+    InvestmentController(Holdings holdings, InvestmentView views, PriceService prices, FundMonths months) {
+        this.months = months;
         this.holdings = holdings;
         this.views = views;
         this.prices = prices;
@@ -143,6 +145,11 @@ class InvestmentController {
     @GetMapping("/investments/{id}")
     InvestmentView.Detail detail(@PathVariable long id) {
         return views.detail(id);
+    }
+
+    @GetMapping("/investments/{id}/past")
+    FundMonths.Past past(@PathVariable long id) {
+        return months.past(id);
     }
 
     @DeleteMapping("/investments/{id}")

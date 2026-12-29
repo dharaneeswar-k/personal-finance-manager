@@ -246,4 +246,22 @@ class CoachTest extends ApiTest {
         assertThat(h.<List<String>>get("$.checks[?(@.id == 'LIMIT')].state")).as("he never set one").containsExactly("UNKNOWN");
         assertThat(h.num("$.known")).isLessThan(h.<List<Object>>get("$.checks").size());
     }
+
+    @Test
+    void whatHisFundDidBefore() throws Exception {
+        long id = send("POST", "/api/investments", "{\"type\":\"FUND\",\"name\":\"Madeup Index Fund\",\"code\":\"900001\",\"buy\":{\"quantity\":10,\"costPaise\":100000,\"date\":\"2027-01-05\",\"accountId\":%d}}".formatted(account("ICICI"))).num("$.id");
+        assertThat(send("GET", "/api/investments/" + id + "/past", null).num("$.months")).isZero();
+        // 10% every year, for 5 years. Before that the fund was split, so its price fell from 1000 to 100.
+        for (int m = 0; m <= 72; m++) {
+            double price = m > 60 ? 1000 : 100 * Math.pow(1.1, (60 - m) / 12.0);
+            db.sql("insert into fund_month (code, month, nav, nav_date) values ('900001', ?, ?, ?)").param(LocalDate.of(2026, 12, 1).minusMonths(m)).param(price).param(LocalDate.of(2026, 12, 1).minusMonths(m)).update();
+        }
+        Answer p = send("GET", "/api/investments/" + id + "/past", null);
+        assertThat(p.num("$.months")).isEqualTo(61);
+        assertThat(p.<List<Integer>>get("$.growth[*].perYear")).containsExactly(100, 100, 100);
+        assertThat(p.num("$.rolling.worst")).isEqualTo(100);
+        assertThat(p.num("$.sip.middle")).as("1000 a month at 10% a year for 5 years").isBetween(77_000_00L, 77_300_00L);
+        assertThat(p.<Boolean>get("$.all")).isFalse();
+        assertThat(send("GET", "/api/investments/999999/past", null).status()).isEqualTo(404);
+    }
 }
