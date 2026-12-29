@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { Amt, BackHeader, Box, Chips, DateBox, Problem, useBack, useSave, Wait } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Amt, BackHeader, Box, Chips, DateBox, DayBox, Problem, useBack, useSave, Wait } from '../../components/ui';
 import { api } from '../../lib/api';
 import { usable, useAccounts } from '../../lib/data';
-import { addDays, dayName, fullDay, indiaToday, longDay, nth } from '../../lib/dates';
+import { dayName, fullDay, indiaToday, longDay, nextOnDay, nth } from '../../lib/dates';
 import { whole, type HoldingDetail } from '../../lib/invest';
 import { rupees, signed, toInput, toPaise } from '../../lib/money';
 import { inDays } from '../../lib/plan';
@@ -48,7 +49,7 @@ function Open({ id, d }: { id: number; d: HoldingDetail }) {
         <div><span className="soft">You have</span><span className="label">{d.quantity.toLocaleString('en-IN', { maximumFractionDigits: 4 })} {d.quantity === 1 ? UNIT[h.type][0] : many}</span></div>
         {d.quantity > 0 && <div><span className="soft">Bought at</span><Amt className="label">{price(d.averagePrice)}</Amt></div>}
         {d.price !== null && <div><span className="soft">{d.priceTyped ? 'Your price' : 'Price'}, {dayName(d.priceDate!, today)}</span><Amt className="label">{price(d.price)}</Amt></div>}
-        {sip && <div><span className="soft">SIP on the {nth(sip.day)}, {inDays(sip.inDays)}</span><Amt className="label">{rupees(sip.amountPaise)}</Amt></div>}
+        {sip && <button type="button" onClick={() => setAction('sip')}><span className="soft">SIP on the {nth(sip.day)}, {inDays(sip.inDays)}</span><span className="row"><Amt className="label">{rupees(sip.amountPaise)}</Amt><Icon name="line-chevron" /></span></button>}
       </div>
       {d.priceOld && <p className="soft">There is no new price since {longDay(d.priceDate!)}. You can type one.</p>}
       {d.gold && <GoldPrice gold={d.gold} gramPaise={Math.round((d.price ?? 0) * 100)} />}
@@ -74,7 +75,13 @@ function ActionForm({ action, id, d, busy, save, setError, done }: FormProps) {
   const accounts = usable(useAccounts().data).filter((a) => a.type !== 'INVESTMENT');
   const [count, setCount] = useState('');
   const [money, setMoney] = useState(action === 'sip' && d.sip ? toInput(d.sip.amountPaise) : '');
-  const [date, setDate] = useState(action === 'sip' ? d.sip?.nextDue ?? addDays(indiaToday(), 30) : indiaToday());
+  const today = indiaToday();
+  const [date, setDate] = useState(today);
+  const [day, setDay] = useState(d.sip?.day ?? 5);
+  // The month stays: a SIP that is done for January goes on in February, also on its new day.
+  const nextSip = nextOnDay(day, d.sip?.nextDue ?? today, today);
+  const top = useRef<HTMLFormElement>(null);
+  useEffect(() => { top.current?.scrollIntoView({ block: 'center' }); }, []);
   const [chosen, setAccount] = useState<number | null>(d.sip?.accountId ?? null);
   const account = chosen ?? accounts[0]?.id;
   const back = useBack();
@@ -91,18 +98,18 @@ function ActionForm({ action, id, d, busy, save, setError, done }: FormProps) {
     if (action === 'buy') return save(() => api(`/investments/${id}/buy`, 'POST', { quantity, costPaise: paise, date, accountId: account }), 'Saved', { after: done });
     const all = Number(quantity) === d.quantity;
     if (action === 'sell') return save(() => api(`/investments/${id}/sell`, 'POST', { quantity, receivedPaise: paise, date, accountId: account }), 'Sale saved', all ? { gone: ['investments', id], after: () => back('/investments') } : { after: done });
-    return save(() => api(`/investments/${id}/sip`, 'PUT', { amountPaise: paise, day: Number(date.slice(8)), accountId: account, nextDue: date }), 'SIP saved', { after: done });
+    return save(() => api(`/investments/${id}/sip`, 'PUT', { amountPaise: paise, day, accountId: account, nextDue: nextSip }), 'SIP saved', { after: done });
   };
   const change = (set: (v: string) => void) => (v: string) => { set(v); setError(''); };
   return (
-    <form className="stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form ref={top} className="stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       {action !== 'price' && action !== 'sip' && <Box label={action === 'quantity' ? `How many ${many} do you have now?` : `How many ${many}?`} number value={count} onChange={change(setCount)} />}
       {action !== 'quantity' && <Box label={{ price: `Price for one ${UNIT[d.holding.type][0]} today`, buy: 'You paid in all, with charges', sell: 'You received, after charges', sip: 'Each month', quantity: '' }[action]} money value={money} onChange={change(setMoney)} />}
-      {(action === 'buy' || action === 'sell') && <DateBox label="Date" value={date} max={indiaToday()} onChange={setDate} />}
-      {action === 'sip' && <DateBox label="Next SIP" value={date} min={indiaToday()} onChange={setDate} />}
+      {(action === 'buy' || action === 'sell') && <DateBox label="Date" value={date} max={today} onChange={setDate} />}
+      {action === 'sip' && <><DayBox label="Day of the month" value={day} onChange={setDay} /><p className="soft">The next one is on {fullDay(nextSip)}.</p></>}
       {action !== 'price' && action !== 'quantity' && <Chips label="Account" small items={accounts} value={account ?? null} onChange={setAccount} />}
       {action === 'quantity' && <p className="soft">What you paid in all stays the same.</p>}
-      <button type="submit" className="wide" disabled={busy}>Save</button>
+      <button type="submit" className="wide" disabled={busy}>{action === 'sip' ? 'Save SIP' : 'Save'}</button>
       {action === 'sip' && d.sip && <button type="button" className="link danger" disabled={busy} onClick={() => save(() => api(`/investments/${id}/sip`, 'DELETE'), 'SIP stopped', d.quantity ? { after: done } : { gone: ['investments', id], after: () => back('/investments') })}>Stop this SIP</button>}
     </form>
   );

@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Amt, BackHeader, Box, Chips, DateBox, Problem, Switch, useBack, useSave, Wait } from '../../components/ui';
+import { Amt, BackHeader, Box, Chips, DateBox, DayBox, Problem, Switch, useBack, useSave, Wait } from '../../components/ui';
 import { api, refreshAll, type Account } from '../../lib/api';
 import { usable, useAccounts } from '../../lib/data';
-import { dayShort, indiaToday, nth } from '../../lib/dates';
-import { maturityDate, whole, type Scheme } from '../../lib/invest';
+import { dayShort, fullDay, indiaToday, nextOnDay } from '../../lib/dates';
+import { whole, type Scheme } from '../../lib/invest';
 import { commas, rupees, toPaise } from '../../lib/money';
 import { toCount } from './AddHolding';
 import { FundSearch } from './FundSearch';
-
-/** The next 5th, a day many SIPs use. */
-const next5th = (today: string) => { const this5 = `${today.slice(0, 8)}05`; return this5 > today ? this5 : maturityDate(this5, 1); };
 
 /** A fund he buys every month. New, or one that is already running. */
 export function AddSip() {
@@ -26,7 +23,8 @@ function Form({ banks }: { banks: Account[] }) {
   const [name, setName] = useState('');
   const [scheme, setScheme] = useState<Scheme | null>(null);
   const [amount, setAmount] = useState(commas(useSearchParams()[0].get('amount') ?? ''));
-  const [next, setNext] = useState(next5th(today));
+  const [day, setDay] = useState(5); // a day many SIPs use
+  const next = nextOnDay(day, today);
   const [bank, setBank] = useState(banks[0]?.id ?? 0);
   const [running, setRunning] = useState(false);
   const [units, setUnits] = useState('');
@@ -34,13 +32,12 @@ function Form({ banks }: { banks: Account[] }) {
   const [first, setFirst] = useState('');
   const monthly = toPaise(amount) ?? 0, putIn = toPaise(paid) ?? 0, count = toCount(units);
   const worth = running && scheme && count ? Math.round(Number(count) * scheme.nav * 100) : null;
-  const day = Number(next.slice(8)), year = rupees(Math.max(0, monthly) * 12);
+  const year = rupees(Math.max(0, monthly) * 12);
   const typed = (set: (v: string) => void) => (v: string) => { set(v); setError(''); };
 
   const submit = () => {
     if (!name.trim()) return setError('Search for your fund, or type its name.');
     if (monthly <= 0) return setError('Type the amount for each month.');
-    if (!next) return setError('Choose the next SIP date.');
     if (!bank) return setError('Add a bank account in Settings first.');
     if (running && !count) return setError('Type the units you have. Your fund app shows them.');
     if (running && putIn <= 0) return setError('Type what you put in till now.');
@@ -60,8 +57,8 @@ function Form({ banks }: { banks: Account[] }) {
       <FundSearch name={name} chosen={scheme} onName={(v) => { typed(setName)(v); setScheme(null); }} onChoose={(s) => { setScheme(s); typed(setName)(s.name); }} />
       <section className="stack">
         <Box label="Each month" money value={amount} onChange={(v) => typed(setAmount)(commas(v))} />
-        <DateBox label="Next SIP" value={next} min={today} onChange={typed(setNext)} />
-        {next && <p className="soft">Then on the {nth(day)} of every month{day > 28 && ', or the last day of a short month'}.</p>}
+        <DayBox label="Day of the month" value={day} onChange={setDay} />
+        <p className="soft">The next one is on {fullDay(next)}{day > 28 && '. In a short month it is the last day'}.</p>
       </section>
       <section><h2 className="label gap-under">From which bank?</h2><Chips label="From which bank?" small items={banks} value={bank} onChange={setBank} /></section>
       <div className="stack">
@@ -76,7 +73,7 @@ function Form({ banks }: { banks: Account[] }) {
         <Amt block className={`big ${year.length > 13 ? 'longest' : year.length > 9 ? 'long' : 'mid'}`}>{year}</Amt>
         <div className="card-line card-part">{worth !== null
           ? <><span>Worth today</span><Amt>{rupees(whole(worth))}</Amt></>
-          : <><span>Next SIP</span><span>{next && dayShort(next)}</span></>}</div>
+          : <><span>Next SIP</span><span>{dayShort(next)}</span></>}</div>
       </section>
       <div className="last">
         <Problem text={error} />

@@ -67,9 +67,9 @@ test('a new SIP: add it, see it everywhere, and confirm it on the day', async ({
   await expect(page.getByRole('alert')).toHaveText('Search for your fund, or type its name.');
   await page.getByLabel('Fund').fill('Sample Index Fund');
   await page.getByLabel('Each month').fill('2500');
-  await expect(page.getByLabel('Next SIP')).toHaveValue('2027-02-05');
-  await page.getByLabel('Next SIP').fill('2027-01-12');
-  await expect(page.getByText('Then on the 12th of every month.')).toBeVisible();
+  await expect(page.getByText('The next one is on 5 February 2027.')).toBeVisible();
+  await page.getByLabel('Day of the month').selectOption('12th');
+  await expect(page.getByText('The next one is on 12 January 2027.')).toBeVisible();
   await expect(page.locator('.card .big')).toHaveText('₹30,000');
   await noSidewaysScroll(page);
   await full(page, 'add-sip');

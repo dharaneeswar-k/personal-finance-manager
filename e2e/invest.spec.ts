@@ -72,8 +72,17 @@ test('stock, gold and a fund with a SIP', async ({ page }) => {
   await page.locator('#holdings a', { hasText: 'My index fund' }).tap();
   await page.getByRole('button', { name: 'Monthly SIP' }).tap();
   await page.getByLabel('Each month').fill('2500');
-  await page.getByLabel('Next SIP').fill('2027-01-10');
-  await page.getByRole('button', { name: 'Save' }).tap();
+  await page.getByLabel('Day of the month').selectOption('20th');
+  await page.getByRole('button', { name: 'Save SIP' }).tap();
+  await expect(page.getByText('SIP saved')).toBeVisible();
+  // Its row on the page opens the same form, and the day can change.
+  await page.getByRole('button', { name: /SIP on the 20th, in 10 days/ }).tap();
+  await expect(page.getByLabel('Each month')).toHaveValue('2500');
+  await page.getByLabel('Day of the month').selectOption('10th');
+  await expect(page.getByText('The next one is on 10 January 2027.')).toBeVisible();
+  await page.screenshot({ path: `e2e/screenshots/phase-7/change-sip-${test.info().project.name}.png`, fullPage: true, scale: 'css' });
+  await page.getByRole('button', { name: 'Save SIP' }).tap();
+  await expect(page.getByRole('button', { name: /SIP on the 10th, today/ })).toBeVisible();
   await expect(page.getByText('SIP saved')).toBeVisible();
   await page.goto('/investments');
   const coming = page.locator('section', { has: page.getByRole('heading', { name: 'Coming up' }) });

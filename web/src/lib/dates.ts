@@ -52,3 +52,13 @@ const INDIA = 5.5 * 3600_000;
 const DAY = 24 * 3600_000;
 export const indiaToday = (now = Date.now()) => new Date(now + INDIA).toISOString().slice(0, 10);
 export const untilIndiaMidnight = (now = Date.now()) => DAY - ((now + INDIA) % DAY);
+
+/** The first time a day of the month comes from "from" on. The 31st is the last day of a short month. */
+export function nextOnDay(day: number, from: string, today = from): string {
+  const [year, month] = from.split('-').map(Number) as [number, number];
+  for (let m = month; ; m++) {
+    const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+    const found = new Date(Date.UTC(year, m - 1, Math.min(day, last))).toISOString().slice(0, 10);
+    if (found >= today) return found;
+  }
+}

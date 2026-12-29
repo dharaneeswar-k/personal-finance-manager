@@ -2,7 +2,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { refreshAll } from '../lib/api';
-import { fullDay } from '../lib/dates';
+import { fullDay, nth } from '../lib/dates';
 import { Icon } from './Icon';
 
 /* Hidden amounts: remembered on this phone. */
@@ -173,11 +173,22 @@ export function Box({ label, value, onChange, money, number, unit, type = 'text'
   );
 }
 
+/** The input itself lies over the whole box: an iPhone opens its calendar only for a tap on the input, never from code. */
 export function DateBox({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
   return (
     <label className="glass box date">
       <span>{label}</span><span aria-hidden="true">{value ? fullDay(value) : 'Choose'}</span>
-      <input type="date" value={value} min={min} max={max} onChange={(e) => onChange(e.target.value)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* the phone opens it by itself */ } }} />
+      <input type="date" value={value} min={min} max={max} onChange={(e) => onChange(e.target.value)}
+        onClick={(e) => { if (window.matchMedia('(pointer: fine)').matches) try { e.currentTarget.showPicker(); } catch { /* it opens by itself */ } }} />
+    </label>
+  );
+}
+
+/** For what comes every month on the same day. A plain list, because he thinks "on the 5th", not of a date. */
+export function DayBox({ label, value, onChange }: { label: string; value: number; onChange: (day: number) => void }) {
+  return (
+    <label className="glass box line"><span className="soft">{label}</span>
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))}>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{nth(i + 1)}</option>)}</select>
     </label>
   );
 }
