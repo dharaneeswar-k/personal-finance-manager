@@ -12,6 +12,7 @@ spring:
     open-in-view: false
     hibernate.ddl-auto: validate
   web.error.include-message: never
+  session.jdbc.cleanup-cron: "0 20 7 * * *" # once a day: a free database may rest when nobody uses the app
   servlet.multipart:
     max-file-size: 5MB
     max-request-size: 6MB
@@ -30,8 +31,11 @@ management:
     base-path: /api
     exposure.include: health
 app:
+  database-ends-on: ${DATABASE_ENDS_ON:} # the day a free host deletes the database; the app reminds him before
   url: ${APP_URL:http://localhost:8080} # the address he opens; passkeys belong to it
-  push.hosts: push.apple.com, fcm.googleapis.com, push.services.mozilla.com, notify.windows.com
+  push:
+    hosts: push.apple.com, fcm.googleapis.com, push.services.mozilla.com, notify.windows.com
+    cron: "0 5/10 8-21 * * *"
   user:
     username: ${APP_USERNAME:}
     password: ${APP_PASSWORD:}

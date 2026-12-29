@@ -17,6 +17,7 @@ import app.money.rules.MoneyRules;
 import app.money.rules.MoneyRules.Spend;
 import app.money.rules.MonthPeriod;
 import app.money.rules.TxnStatus;
+import app.money.setup.SetupService;
 import app.money.sms.SmsInbox;
 import app.money.transaction.Ledger;
 import app.money.transaction.TransactionService;
@@ -50,10 +51,11 @@ public class HomeController {
     private final DueService dues;
     private final BillService bills;
     private final PayDayService payDay;
+    private final SetupService setup;
 
     HomeController(AppUsers users, AccountService accounts, Ledger ledger, Txns txns,
                    TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, SmsInbox inbox, BudgetService budgets, NoticeService notices,
-                   DueService dues, BillService bills, PayDayService payDay) {
+                   DueService dues, BillService bills, PayDayService payDay, SetupService setup) {
         this.users = users;
         this.accounts = accounts;
         this.ledger = ledger;
@@ -68,6 +70,7 @@ public class HomeController {
         this.dues = dues;
         this.bills = bills;
         this.payDay = payDay;
+        this.setup = setup;
     }
 
     public record Today(boolean limitSet, long leftPaise, long spentPaise, long limitPaise, long overPaise) {}
@@ -76,7 +79,10 @@ public class HomeController {
     public record AccountItem(long id, String name, long balancePaise) {}
     public record AccountList(long totalPaise, List<AccountItem> items) {}
     public record Recent(long id, String name, String when, String account, long amountPaise) {}
-    /** The one question Home asks him. SPLIT: his salary is here and not split yet. ARRIVED: did this regular money come? SALARY: nothing came this month, and I do not know his pay day. */
+    /**
+     * The one question Home asks him. SPLIT: his salary is here and not split yet. ARRIVED: did this regular money come?
+     * SETUP: the app is new and most of it is empty. SALARY: nothing came this month, and I do not know his pay day.
+     */
     public record Ask(String kind, Long billId, String name, Long amountPaise) {}
     public record Home(String name, LocalDate date, Today today, Month month, Pot undiyal, long toCheckCount, long unread, Ask ask, List<Due> payNext,
                        List<BudgetView> budgets, AccountList accounts, List<Recent> recent) {}
@@ -115,7 +121,8 @@ public class HomeController {
         if (salary.isPresent()) return new Ask("SPLIT", null, null, salary.get());
         var late = bills.shouldHaveCome();
         if (late.isPresent()) return new Ask("ARRIVED", late.get().id(), late.get().name(), late.get().amountPaise());
-        return income == 0 && !bills.hasRegularIncome() ? new Ask("SALARY", null, null, null) : null;
+        if (setup.isNew()) return new Ask("SETUP", null, null, null);
+        return income == 0 && setup.isOpen(SetupService.Step.SALARY) ? new Ask("SALARY", null, null, null) : null;
     }
 
     static String when(LocalDate date, LocalDate today) {

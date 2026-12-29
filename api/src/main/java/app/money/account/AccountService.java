@@ -61,8 +61,14 @@ public class AccountService {
         Account account = accounts.findById(id).orElseThrow(() -> ApiException.notFound("account"));
         if (account.isActive()) return false;
         account.setActive(true);
-        if (balance != null) account.setOpening(balance - ledger.movedByAccount().getOrDefault(id, 0L), time.today());
+        if (balance != null) holds(id, balance);
         return true;
+    }
+
+    /** What is in it now, as his bank shows it. What was there before his first entry follows from that. */
+    @Transactional
+    public void holds(long id, long balance) {
+        accounts.findById(id).orElseThrow(() -> ApiException.notFound("account")).setOpening(balance - ledger.movedByAccount().getOrDefault(id, 0L), time.today());
     }
 
     private static String plain(String name) {

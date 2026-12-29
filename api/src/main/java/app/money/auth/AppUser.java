@@ -13,6 +13,7 @@ public class AppUser {
     private Long id;
     private String username;
     private String passwordHash;
+    private String hostPasswordHash;
     private String displayName;
     private int monthStartDay = 1;
     private boolean overspendUsesUndiyal = true;
@@ -29,6 +30,9 @@ public class AppUser {
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    /** What the host's settings said last time. */
+    String getHostPasswordHash() { return hostPasswordHash; }
+    void setHostPasswordHash(String hash) { this.hostPasswordHash = hash; }
     public String getDisplayName() { return displayName; }
     public int getMonthStartDay() { return monthStartDay; }
     public void setMonthStartDay(int day) { this.monthStartDay = day; }

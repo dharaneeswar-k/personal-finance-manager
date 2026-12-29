@@ -60,6 +60,7 @@ class DuesTest extends ApiTest {
 
     @Test
     void homeAsksForTheSalaryOnlyWhenItHelps() throws Exception {
+        for (String step : java.util.List.of("BALANCES", "BILLS", "LIMIT")) send("POST", "/api/setup/" + step + "/skip", null); // else the whole setup comes first
         assertThat(home().<String>get("$.ask.kind")).isEqualTo("SALARY");
         long pay = bill("Salary", 32000, "Salary", "MONTHLY", "2027-02-01");
         assertThat(home().<Object>get("$.ask")).as("not pay day yet").isNull();

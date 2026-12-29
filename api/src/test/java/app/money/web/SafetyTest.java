@@ -67,8 +67,28 @@ class SafetyTest extends ApiTest {
         }
     }
 
+    /** The host only wins with a new password. Without that rule, every restart would undo what he chose in the app. */
+    @Test
+    void aPasswordChangedInTheAppStaysAfterARestart(@Autowired AppUsers users, @Autowired PasswordEncoder encoder) throws Exception {
+        String phone = login(PHONE), laptop = login(LAPTOP);
+        start(users, encoder, "test-password-1", true);
+        try {
+            assertThat(with(phone, "POST", "/api/auth/password", "{\"now\":\"test-password-1\",\"next\":\"chosen in the app\"}").status()).isEqualTo(200);
+            assertThat(with(phone, "GET", "/api/home", null).status()).as("this phone stays in").isEqualTo(200);
+            assertThat(with(laptop, "GET", "/api/home", null).status()).as("the others log in again").isEqualTo(401);
+            start(users, encoder, "test-password-1", true);
+            assertThat(encoder.matches("chosen in the app", users.theUser().getPasswordHash())).isTrue();
+            assertThat(with(phone, "GET", "/api/home", null).status()).isEqualTo(200);
+            start(users, encoder, "forgot it, new one", true);
+            assertThat(encoder.matches("forgot it, new one", users.theUser().getPasswordHash())).isTrue();
+            assertThat(with(phone, "GET", "/api/home", null).status()).isEqualTo(401);
+        } finally {
+            start(users, encoder, "test-password-1", true);
+        }
+    }
+
     private void start(AppUsers users, PasswordEncoder encoder, String password, boolean follow) {
-        new FirstUser(users, encoder, "ravi", password, "Ravi", follow, db).run(null);
+        new FirstUser(users, encoder, "ravi", password, "Ravi", follow, db, event -> { }).run(null);
     }
 
     @Test

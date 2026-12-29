@@ -34,20 +34,21 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 class SecurityConfig {
-    /** Checks its own key, never the login cookie, so CSRF does not apply. */
-    private static final String SMS = "/api/ingest/sms";
+    /** These check their own keys, never the login cookie, so CSRF does not apply. */
+    private static final String[] OWN_KEY = {"/api/ingest/sms", "/api/nightly-backup", "/api/nightly-backup/done"};
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, JsonMapper json, Environment env, @Value("${app.url}") String appUrl) throws Exception {
         if (env.acceptsProfiles(Profiles.of("e2e"))) {
-            http.csrf(c -> c.spa().ignoringRequestMatchers("/api/test/**", SMS));
+            http.csrf(c -> c.spa().ignoringRequestMatchers(OWN_KEY).ignoringRequestMatchers("/api/test/**"));
             http.authorizeHttpRequests(a -> a.requestMatchers("/api/test/**").permitAll());
         } else {
-            http.csrf(c -> c.spa().ignoringRequestMatchers(SMS));
+            http.csrf(c -> c.spa().ignoringRequestMatchers(OWN_KEY));
         }
         return http
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/login", "/api/health", SMS).permitAll()
+                        .requestMatchers("/api/auth/login", "/api/health").permitAll()
+                        .requestMatchers(OWN_KEY).permitAll()
                         .anyRequest().authenticated())
                 .webAuthn(w -> w.rpName("Money").rpId(URI.create(appUrl).getHost()).allowedOrigins(appUrl).disableDefaultRegistrationPage(true)
                         .withObjectPostProcessor(new ObjectPostProcessor<WebAuthnAuthenticationFilter>() {

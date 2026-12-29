@@ -24,8 +24,10 @@ class AuthController {
     private final SecurityContextRepository contexts;
     private final LoginThrottle throttle;
     private final AppUsers users;
+    private final Passwords passwords;
 
-    AuthController(AuthenticationManager manager, SecurityContextRepository contexts, LoginThrottle throttle, AppUsers users) {
+    AuthController(AuthenticationManager manager, SecurityContextRepository contexts, LoginThrottle throttle, AppUsers users, Passwords passwords) {
+        this.passwords = passwords;
         this.manager = manager;
         this.contexts = contexts;
         this.throttle = throttle;
@@ -35,14 +37,14 @@ class AuthController {
     record Login(@NotBlank(message = "Type your username.") String username,
                  @NotBlank(message = "Type your password.") String password) {}
 
+    record NewPassword(@NotBlank(message = "Type your password of now.") String now, @NotBlank(message = "Type a new password.") String next) {}
+
     record Me(String name) {}
 
     @PostMapping("/login")
     Me login(@Valid @RequestBody Login body, HttpServletRequest request, HttpServletResponse response) {
         String address = request.getRemoteAddr();
-        if (throttle.mustWait(address)) {
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "WAIT", "Too many wrong tries. Wait a few minutes, then try again.");
-        }
+        throttle.check(address);
         try {
             var auth = manager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(body.username().strip(), body.password()));
             throttle.right(address);
@@ -56,6 +58,11 @@ class AuthController {
             throttle.wrong(address);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "WRONG_LOGIN", "The username or password is wrong. Try again.");
         }
+    }
+
+    @PostMapping("/password")
+    void password(@Valid @RequestBody NewPassword body, HttpServletRequest request) {
+        passwords.change(body.now(), body.next(), request.getRemoteAddr(), request.getSession().getId());
     }
 
     @PostMapping("/logout")

@@ -13,13 +13,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Logins, passkeys and the last backup, all shown on one Settings page. */
+/** Logins and passkeys, shown on one Settings page. */
 @RestController
 @RequestMapping("/api")
 class DeviceController {
     record Passkey(String id, String name, Instant since, Instant lastUsed) {}
-    record Backup(Instant at, boolean offSite) {}
-    record Safety(List<Device> devices, List<Passkey> passkeys, Backup backup) {}
+    record Safety(List<Device> devices, List<Passkey> passkeys) {}
 
     private final Devices devices;
     private final JdbcClient db;
@@ -33,9 +32,7 @@ class DeviceController {
     Safety safety(HttpSession session) {
         var passkeys = db.sql("select credential_id, label, created, last_used from user_credentials order by created desc")
                 .query((rs, n) -> new Passkey(rs.getString(1), rs.getString(2), utc(rs.getObject(3, LocalDateTime.class)), utc(rs.getObject(4, LocalDateTime.class)))).list();
-        var backup = db.sql("select made_at, off_site from backup_log order by id desc limit 1")
-                .query((rs, n) -> new Backup(rs.getTimestamp(1).toInstant(), rs.getBoolean(2))).optional().orElse(null);
-        return new Safety(devices.list(session.getId()), passkeys, backup);
+        return new Safety(devices.list(session.getId()), passkeys);
     }
 
     @DeleteMapping("/devices/{id}")

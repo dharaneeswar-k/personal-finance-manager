@@ -27,11 +27,27 @@ def database(url: str) -> dict[str, str]:
     }
 
 
+def around(env: dict[str, str]) -> dict[str, str]:
+    """What the backend has to know about the place where the database is."""
+    if "." not in urlsplit(env["DB_URL"].removeprefix("jdbc:")).hostname:
+        return {}
+    # Neon's free database sleeps when nobody uses it, and only the hours awake count. So no connection is kept for nothing,
+    # and the search for new notifications runs twice an hour. The end date belongs to Render's own free database.
+    return {
+        "DATABASE_ENDS_ON": "",
+        "SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE": "0",
+        "SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT": "60000",
+        "SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME": "0",
+        "APP_PUSH_CRON": "0 5/30 8-21 * * *",
+    }
+
+
 def main() -> None:
     env = dict(os.environ)
     if len(env.get("APP_PASSWORD", "")) < 10:
         sys.exit("APP_PASSWORD must have 10 characters or more.")
     env.update(database(env.pop("DATABASE_URL", "")))
+    env.update(around(env))
     env["APP_URL"] = (env.get("APP_URL") or env.get("RENDER_EXTERNAL_URL") or "http://localhost:10000").rstrip("/")
     env.update(ML_URL="http://127.0.0.1:8000", SERVER_ADDRESS="127.0.0.1", SERVER_FORWARD_HEADERS_STRATEGY="native", APP_SLEEPS="true", APP_USER_FOLLOW="true")
     plain = {k: os.environ[k] for k in ("PATH", "PORT", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "LANG") if k in os.environ}

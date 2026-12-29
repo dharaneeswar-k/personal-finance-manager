@@ -33,6 +33,7 @@ class AccountController {
 
     record Change(@Size(max = 40, message = "Use a shorter name.") String name,
                   @Min(value = -MAX, message = "This amount is too large.") @Max(value = MAX, message = "This amount is too large.") Long openingBalancePaise,
+                  @Min(value = -MAX, message = "This amount is too large.") @Max(value = MAX, message = "This amount is too large.") Long balancePaise,
                   Boolean active, @Pattern(regexp = "|\\d{3,6}", message = "Type 3 to 6 digits, or leave it empty.") String lastDigits) {}
 
     @GetMapping
@@ -49,6 +50,7 @@ class AccountController {
     @PatchMapping("/{id}")
     List<AccountView> change(@PathVariable long id, @Valid @RequestBody Change body) {
         service.change(id, body.name(), body.openingBalancePaise(), body.active(), body.lastDigits());
+        if (body.balancePaise() != null) service.holds(id, body.balancePaise());
         return service.list();
     }
 }

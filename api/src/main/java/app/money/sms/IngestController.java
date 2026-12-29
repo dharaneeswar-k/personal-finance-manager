@@ -2,6 +2,7 @@ package app.money.sms;
 
 import app.money.common.ApiException;
 import app.money.common.IndiaTime;
+import app.money.common.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.time.Instant;
@@ -46,7 +47,7 @@ class IngestController {
     /** The key is checked before the body is read, so a stranger cannot make the server work. */
     @PostMapping("/api/ingest/sms")
     ResponseEntity<String> receive(@RequestHeader(name = "Authorization", required = false) String authorization, HttpServletRequest request) throws IOException {
-        String token = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7) ? authorization.substring(7).strip() : "";
+        String token = Keys.fromHeader(authorization);
         long id = tokens.find(token).orElseThrow(() -> {
             log.info("Bank SMS refused: {}", token.isEmpty() ? "no key" : "wrong key");
             return new ApiException(HttpStatus.UNAUTHORIZED, "BAD_TOKEN", "This key does not work. Make a new one in Settings.");

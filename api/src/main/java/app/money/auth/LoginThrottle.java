@@ -1,10 +1,12 @@
 package app.money.auth;
 
+import app.money.common.ApiException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /** After 5 wrong passwords from one address, each further one doubles the wait: 30 s up to 15 min. */
@@ -28,9 +30,11 @@ class LoginThrottle {
         this.clock = clock;
     }
 
-    synchronized boolean mustWait(String address) {
+    synchronized void check(String address) {
         Tries tries = byAddress.get(address);
-        return tries != null && clock.instant().isBefore(tries.waitUntil());
+        if (tries != null && clock.instant().isBefore(tries.waitUntil())) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "WAIT", "Too many wrong tries. Wait a few minutes, then try again.");
+        }
     }
 
     synchronized void wrong(String address) {

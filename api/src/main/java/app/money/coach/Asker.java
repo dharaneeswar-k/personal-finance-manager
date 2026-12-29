@@ -9,6 +9,7 @@ import app.money.card.CardService;
 import app.money.coach.Talk.Go;
 import app.money.coach.Talk.Line;
 import app.money.common.ApiException;
+import app.money.common.DataReplaced;
 import app.money.common.IndiaTime;
 import app.money.dues.DueService;
 import app.money.invest.InvestmentView;
@@ -42,6 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,6 +123,7 @@ class Asker {
         return words = new Words(all);
     }
 
+    @EventListener(DataReplaced.class)
     void forget() {
         words = null;
     }

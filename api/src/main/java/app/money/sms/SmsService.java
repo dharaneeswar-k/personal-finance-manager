@@ -4,6 +4,7 @@ import app.money.account.Account;
 import app.money.account.Accounts;
 import app.money.category.Category;
 import app.money.common.IndiaTime;
+import app.money.common.Keys;
 import app.money.insight.Categoriser;
 import app.money.rules.TxnStatus;
 import app.money.rules.TxnType;
@@ -76,7 +77,7 @@ public class SmsService {
         String text = SmsText.tidy(raw);
         if (SmsText.hasOtp(text)) return because(Result.IGNORED, "it has an OTP");
         inbox.lock();
-        String hash = IngestTokens.hash(text);
+        String hash = Keys.hash(text);
         if (inbox.seenInLastTwoMinutes(hash)) return because(Result.DUPLICATE, "the same text came in the last 2 minutes");
 
         List<BankParser> banks = banks(text);

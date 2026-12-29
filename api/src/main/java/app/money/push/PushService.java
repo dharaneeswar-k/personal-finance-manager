@@ -82,8 +82,8 @@ public class PushService {
         db.sql("delete from push_device where endpoint = ?").param(endpoint).update();
     }
 
-    /** Every ten minutes in the day, never at night. */
-    @Scheduled(cron = "0 5/10 8-21 * * *", zone = "Asia/Kolkata")
+    /** Every ten minutes in the day, never at night. Less often where a free database wants to sleep. */
+    @Scheduled(cron = "${app.push.cron}", zone = "Asia/Kolkata")
     public void sendNew() {
         List<Phone> phones = db.sql("select id, endpoint, p256dh, auth from push_device")
                 .query((rs, n) -> new Phone(rs.getLong(1), rs.getString(2), rs.getBytes(3), rs.getBytes(4))).list();
