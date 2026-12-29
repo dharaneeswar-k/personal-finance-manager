@@ -11,6 +11,7 @@ import app.money.common.IndiaTime;
 import app.money.dues.DueService;
 import app.money.dues.DueService.Due;
 import app.money.notice.NoticeService;
+import app.money.payday.PayDayService;
 import app.money.plan.BillService;
 import app.money.rules.MoneyRules;
 import app.money.rules.MoneyRules.Spend;
@@ -48,10 +49,11 @@ public class HomeController {
     private final SmsInbox inbox;
     private final DueService dues;
     private final BillService bills;
+    private final PayDayService payDay;
 
     HomeController(AppUsers users, AccountService accounts, Ledger ledger, Txns txns,
                    TransactionService transactions, DailyLimits limits, UndiyalService undiyal, IndiaTime time, SmsInbox inbox, BudgetService budgets, NoticeService notices,
-                   DueService dues, BillService bills) {
+                   DueService dues, BillService bills, PayDayService payDay) {
         this.users = users;
         this.accounts = accounts;
         this.ledger = ledger;
@@ -65,6 +67,7 @@ public class HomeController {
         this.inbox = inbox;
         this.dues = dues;
         this.bills = bills;
+        this.payDay = payDay;
     }
 
     public record Today(boolean limitSet, long leftPaise, long spentPaise, long limitPaise, long overPaise) {}
@@ -73,7 +76,7 @@ public class HomeController {
     public record AccountItem(long id, String name, long balancePaise) {}
     public record AccountList(long totalPaise, List<AccountItem> items) {}
     public record Recent(long id, String name, String when, String account, long amountPaise) {}
-    /** The one question Home asks him. ARRIVED: did this regular money come? SALARY: nothing came this month, and I do not know his pay day. */
+    /** The one question Home asks him. SPLIT: his salary is here and not split yet. ARRIVED: did this regular money come? SALARY: nothing came this month, and I do not know his pay day. */
     public record Ask(String kind, Long billId, String name, Long amountPaise) {}
     public record Home(String name, LocalDate date, Today today, Month month, Pot undiyal, long toCheckCount, long unread, Ask ask, List<Due> payNext,
                        List<BudgetView> budgets, AccountList accounts, List<Recent> recent) {}
@@ -108,6 +111,8 @@ public class HomeController {
     }
 
     private Ask ask(long income) {
+        var salary = payDay.salaryToSplit();
+        if (salary.isPresent()) return new Ask("SPLIT", null, null, salary.get());
         var late = bills.shouldHaveCome();
         if (late.isPresent()) return new Ask("ARRIVED", late.get().id(), late.get().name(), late.get().amountPaise());
         return income == 0 && !bills.hasRegularIncome() ? new Ask("SALARY", null, null, null) : null;

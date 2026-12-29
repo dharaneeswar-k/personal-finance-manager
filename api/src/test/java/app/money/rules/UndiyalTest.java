@@ -23,7 +23,7 @@ class UndiyalTest {
     }
 
     List<Undiyal.Day> days() {
-        return Undiyal.days(D1, D1.plusDays(5), limits, spent, moved, overspendTakes);
+        return Undiyal.days(D1, D1.plusDays(5), limits, spent, moved, overspendTakes, d -> false);
     }
 
     List<Long> totals() {
@@ -52,6 +52,13 @@ class UndiyalTest {
     }
 
     @Test
+    void daysThatShareTheirMoneyLeaveThePotAlone() {
+        var days = Undiyal.days(D1, D1.plusDays(5), limits, spent, moved, true, d -> d.isAfter(D1.plusDays(1)));
+        assertThat(days).extracting(Undiyal.Day::total).containsExactly(300L, 500L, 500L, 500L, 500L, 500L);
+        assertThat(days.get(3).over()).as("900 on a day of 400").isEqualTo(500);
+    }
+
+    @Test
     void overspendSwitchOff() {
         overspendTakes = false;
         assertThat(totals()).containsExactly(300L, 500L, 500L, 500L, 500L, 900L);
@@ -67,6 +74,6 @@ class UndiyalTest {
 
     @Test
     void nothingBeforeTheStartDay() {
-        assertThat(Undiyal.days(D1, D1.minusDays(1), limits, spent, moved, true)).isEmpty();
+        assertThat(Undiyal.days(D1, D1.minusDays(1), limits, spent, moved, true, d -> false)).isEmpty();
     }
 }

@@ -4,6 +4,7 @@ import app.money.auth.AppUser;
 import app.money.auth.AppUsers;
 import app.money.common.ApiException;
 import app.money.common.IndiaTime;
+import app.money.rules.SalarySplit;
 import app.money.rules.Undiyal;
 import app.money.transaction.Ledger;
 import java.time.LocalDate;
@@ -56,8 +57,45 @@ public class UndiyalService {
     /** The first limit he sets also starts the pot, that day, at ₹0. */
     @Transactional
     public void setLimit(long amount) {
+        limits.set(time.today(), amount);
+        startPot();
+    }
+
+    /** The money for daily spending, from today to a last day. nextDays: what he does not spend stays for the next days, else it goes into the pot. */
+    @Transactional
+    public void plan(LocalDate until, long pool, boolean nextDays) {
         LocalDate today = time.today();
-        limits.set(today, amount);
+        if (nextDays) limits.share(today, until, pool);
+        else limits.set(today, SalarySplit.daily(pool, 0, today, until).aDay());
+        startPot();
+    }
+
+    /** The limit he had set for today, or null. Keep it to be able to go back. */
+    public Long limitSetToday() {
+        return limits.setOn(time.today());
+    }
+
+    @Transactional
+    public void takeBackLimit(LocalDate from, Long before) {
+        limits.takeBack(from, before);
+    }
+
+    /** What some finished days took out of the money for daily spending: what he spent, and what went into the pot or came out of it. */
+    @Transactional(readOnly = true)
+    public Used used(LocalDate from, LocalDate to) {
+        if (to.isBefore(from) || users.theUser().getUndiyalStart() == null) return new Used(0, 0, 0);
+        List<Undiyal.Day> days = finishedDays().stream().filter(d -> !d.day().isBefore(from) && !d.day().isAfter(to)).toList();
+        return new Used(days.stream().mapToLong(Undiyal.Day::spent).sum(), days.stream().mapToLong(Undiyal.Day::change).sum(), days.stream().mapToLong(Undiyal.Day::over).sum());
+    }
+
+    public record Used(long spent, long intoPot, long over) {
+        public long total() {
+            return spent + intoPot;
+        }
+    }
+
+    private void startPot() {
+        LocalDate today = time.today();
         AppUser user = users.theUser();
         if (user.getUndiyalStart() == null) {
             user.setUndiyalStart(today);
@@ -95,7 +133,8 @@ public class UndiyalService {
         AppUser user = users.theUser();
         LocalDate start = user.getUndiyalStart(), yesterday = time.today().minusDays(1);
         if (yesterday.isBefore(start)) return List.of();
-        return Undiyal.days(start, yesterday, limits.all(), ledger.dailySpending(start, yesterday), moved(), user.isOverspendUsesUndiyal());
+        var pools = limits.pools();
+        return Undiyal.days(start, yesterday, limits.all(), ledger.dailySpending(start, yesterday), moved(), user.isOverspendUsesUndiyal(), day -> limits.inPool(day, pools));
     }
 
     private Map<LocalDate, Long> moved() {

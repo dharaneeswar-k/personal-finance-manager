@@ -23,7 +23,8 @@ public class GoalService {
     public record EntryView(long id, long amountPaise, LocalDate date) {}
     public record GoalView(long id, String name, boolean emergency, long targetPaise, LocalDate targetDate, long savedPaise,
                            long perMonthPaise, int barPercent, List<EntryView> entries) {}
-    public record CostView(long id, String name, long amountPaise, LocalDate dueOn, long perMonthPaise, boolean done) {}
+    /** setAsidePaise: put aside on earlier pay days. */
+    public record CostView(long id, String name, long amountPaise, LocalDate dueOn, long setAsidePaise, long perMonthPaise, boolean done) {}
     public record Year(long totalPaise, long perMonthPaise, List<CostView> costs) {}
 
     @Transactional(readOnly = true)
@@ -73,11 +74,12 @@ public class GoalService {
     @Transactional(readOnly = true)
     public Year year() {
         LocalDate today = time.today();
-        List<CostView> costs = db.sql("select id, name, amount, due_on, done from planned_cost order by done, due_on, id")
+        List<CostView> costs = db.sql("select id, name, amount, due_on, done, set_aside from planned_cost order by done, due_on, id")
                 .query((rs, n) -> {
                     LocalDate due = rs.getObject(4, LocalDate.class);
                     boolean done = rs.getBoolean(5);
-                    return new CostView(rs.getLong(1), rs.getString(2), rs.getLong(3), due, done ? 0 : Saving.perMonth(rs.getLong(3), today, due), done);
+                    long aside = rs.getLong(6);
+                    return new CostView(rs.getLong(1), rs.getString(2), rs.getLong(3), due, aside, done ? 0 : Saving.perMonth(rs.getLong(3) - aside, today, due), done);
                 }).list();
         return new Year(costs.stream().filter(c -> !c.done()).mapToLong(CostView::amountPaise).sum(),
                 costs.stream().mapToLong(CostView::perMonthPaise).sum(), costs);
@@ -92,6 +94,12 @@ public class GoalService {
     public void changeCost(long id, String name, long amount, LocalDate due, boolean done) {
         found(db.sql("update planned_cost set name = ?, amount = ?, due_on = ?, done = ? where id = ?")
                 .param(name.strip()).param(amount).param(due).param(done).param(id).update(), "cost");
+    }
+
+    /** Counts money as put aside for a big cost. Minus takes it back. */
+    @Transactional
+    public void setAside(long id, long amount) {
+        db.sql("update planned_cost set set_aside = greatest(0, set_aside + ?) where id = ?").param(amount).param(id).update();
     }
 
     @Transactional

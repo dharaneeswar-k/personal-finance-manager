@@ -64,10 +64,15 @@ public class DueService {
         return most;
     }
 
-    /** Late ones first, then by date. */
     @Transactional(readOnly = true)
     public List<Due> next30Days() {
-        LocalDate today = time.today(), until = today.plusDays(DAYS);
+        return until(time.today().plusDays(DAYS));
+    }
+
+    /** Late ones first, then by date. */
+    @Transactional(readOnly = true)
+    public List<Due> until(LocalDate until) {
+        LocalDate today = time.today();
         List<Due> out = new ArrayList<>();
         for (var b : bills.toPayUntil(until)) out.add(new Due(Kind.BILL, b.id(), b.name(), b.icon(), b.amountPaise(), b.due(), ChronoUnit.DAYS.between(today, b.due()), false));
         for (var e : loans.toPayUntil(until)) out.add(new Due(Kind.EMI, e.loanId(), e.name(), e.icon(), e.amount(), e.date(), ChronoUnit.DAYS.between(today, e.date()), false));

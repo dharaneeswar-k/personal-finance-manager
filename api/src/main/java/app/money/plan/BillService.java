@@ -14,6 +14,7 @@ import app.money.transaction.TxnView;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -103,6 +104,12 @@ public class BillService implements NoticeSource {
                     b.accountId(), null, b.categoryId(), b.name(), null, null, null, null, null, TxnSource.Source.RECURRING)).id();
         }
         moveOn(row, entry, txnId == null);
+    }
+
+    /** The entry of the last time it was paid or arrived, or null. */
+    public Long lastEntry(long id) {
+        Payment last = lastPayment(id);
+        return last == null ? null : last.txnId();
     }
 
     @Transactional
@@ -246,6 +253,17 @@ public class BillService implements NoticeSource {
 
     private Stream<Row> moneyIn() {
         return rows().stream().filter(r -> categories.findById(r.bill().categoryId()).orElseThrow().getKind() == Category.Kind.INCOME);
+    }
+
+    /** next: when it should come. after: the one after that. */
+    public record Salary(long billId, String name, long amountPaise, long categoryId, LocalDate next, LocalDate after) {}
+
+    /** His regular Salary. Without one, the largest money that comes regularly. */
+    @Transactional(readOnly = true)
+    public Optional<Salary> salary() {
+        return moneyIn().filter(r -> r.bill().repeats() != Repeat.ONCE)
+                .max(Comparator.comparing((Row r) -> categories.findById(r.bill().categoryId()).orElseThrow().getName().equalsIgnoreCase("Salary")).thenComparing(r -> r.bill().amount()))
+                .map(r -> new Salary(r.id(), r.bill().name(), r.bill().amount(), r.bill().categoryId(), r.bill().nextDue(), r.bill().repeats().after(r.bill().nextDue(), r.dueDay())));
     }
 
     /** The next regular Salary, or null when he has not added one. */

@@ -30,8 +30,9 @@ class AffordService {
     private final UndiyalService undiyal;
     private final AppUsers users;
     private final IndiaTime time;
+    private final SetAside setAside;
 
-    AffordService(AccountService accounts, BillService bills, CardService cards, Holdings holdings, LoanBook loans, GoalService goals, UndiyalService undiyal, AppUsers users, IndiaTime time) {
+    AffordService(AccountService accounts, BillService bills, CardService cards, Holdings holdings, LoanBook loans, GoalService goals, UndiyalService undiyal, AppUsers users, IndiaTime time, SetAside setAside) {
         this.accounts = accounts;
         this.bills = bills;
         this.cards = cards;
@@ -41,6 +42,7 @@ class AffordService {
         this.undiyal = undiyal;
         this.users = users;
         this.time = time;
+        this.setAside = setAside;
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +58,7 @@ class AffordService {
         long limit = pot.today().limitPaise();
         // Today: only what is left of its limit. The money already spent has left the account.
         long daily = Math.max(0, limit - pot.today().spentPaise()) + limit * ChronoUnit.DAYS.between(today, until);
-        long due = bills.dueUntil(until), emis = loans.dueUntil(until), owed = cards.dueUntil(until), sips = holdings.sipsUntil(until).stream().mapToLong(Holdings.SipDue::amount).sum(), planned = goals.stillPlannedSince(month.from());
+        long due = bills.dueUntil(until), emis = loans.dueUntil(until), owed = cards.dueUntil(until), sips = holdings.sipsUntil(until).stream().mapToLong(Holdings.SipDue::amount).sum(), planned = setAside.stillToPutAside().orElseGet(() -> goals.stillPlannedSince(month.from()));
         return new View(have - due - emis - owed - sips - planned - pot.totalPaise() - daily, have, due, emis, owed, sips, planned, pot.totalPaise(), daily, limit, until, known);
     }
 }

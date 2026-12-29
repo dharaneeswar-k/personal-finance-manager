@@ -114,6 +114,23 @@ public class Ledger {
         return effects(accountId, ">", day).stream().filter(e -> e > 0).mapToLong(Long::longValue).sum();
     }
 
+    /**
+     * What left his banks, wallets and cash after a moment, more than came in. Moves between them add up to nothing.
+     * What he spent from them today is left out when it counts in the daily limit: today still has its own limit.
+     */
+    public long goneAfter(Instant moment, LocalDate today) {
+        long net = db.sql("""
+                        select t.type, t.status, sum(t.amount) from txn t join account a on a.id = t.account_id
+                        where t.deleted_at is null and t.txn_at > ? and a.type in ('BANK', 'WALLET', 'CASH') group by 1, 2""").param(Timestamp.from(moment))
+                .query((rs, n) -> MoneyRules.balanceEffect(TxnType.valueOf(rs.getString(1)), TxnStatus.valueOf(rs.getString(2)), rs.getLong(3)))
+                .list().stream().mapToLong(Long::longValue).sum();
+        long byCard = db.sql("""
+                        select coalesce(sum(t.amount), 0) from txn t join account a on a.id = t.account_id left join category c on c.id = t.category_id
+                        where t.deleted_at is null and t.status <> 'REVERSED' and t.type = 'EXPENSE' and t.txn_date = ? and a.type = 'CARD' and coalesce(c.counts_in_daily_limit, true)""")
+                .param(today).query(Long.class).single();
+        return Math.max(0, -net - Math.max(0, dailySpending(today, today).getOrDefault(today, 0L) - byCard));
+    }
+
     private List<Long> effects(long accountId, String when, LocalDate day) {
         return db.sql("select type, status, amount from txn where deleted_at is null and account_id = ? and txn_date " + when + " ?").param(accountId).param(day)
                 .query((rs, n) -> MoneyRules.balanceEffect(TxnType.valueOf(rs.getString(1)), TxnStatus.valueOf(rs.getString(2)), rs.getLong(3))).list();
